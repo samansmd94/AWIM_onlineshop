@@ -1,0 +1,28 @@
+@import "tailwindcss" source(none);
+@source "../../templates";
+@source "../../apps";
+
+@theme {
+  --font-sans: "Vazirmatn Variable", sans-serif;
+  --color-brand: #4b6858;
+  --color-accent: #42f2f7;
+  --color-canvas: #faf8f3;
+  --color-ink: #232822;
+}
+
+@font-face {
+  font-family: "Vazirmatn Variable";
+  src: url("./vazirmatn-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn Variable";
+  src: url("./vazirmatn-arabic-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}

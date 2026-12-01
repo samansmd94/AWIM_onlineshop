@@ -1,0 +1,16 @@
+{
+  "name": "green-jewelry",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/copy-fonts.mjs && tailwindcss -i ./assets/css/store.css -o ./static/generated/store.css --minify",
+    "dev": "node scripts/copy-fonts.mjs && tailwindcss -i ./assets/css/store.css -o ./static/generated/store.css --watch"
+  },
+  "dependencies": {
+    "@fontsource-variable/vazirmatn": "^5.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

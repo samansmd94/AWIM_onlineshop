@@ -1,0 +1,71 @@
+# Local environment secrets and approved example naming conventions
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local database backups and dumps
+/backups/
+/db_backups/
+/dumps/
+/*.sql
+/*.sql.gz
+/*.sql.zst
+/*.dump
+/*.dump.gz
+/*.dump.zst
+/*.backup
+/*.backup.gz
+/*.backup.zst
+/*.pgdump
+
+# Local patch and diff exports
+/*.patch
+/*.diff
+/.patches/
+
+# Python environments, bytecode, and tooling caches
+.venv/
+/venv/
+/.venv-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pytype/
+/.uv-cache/
+
+# Node dependencies and local caches
+node_modules/
+/.npm/
+/.pnpm-store/
+/.yarn/cache/
+
+# Coverage and browser test output
+/.coverage
+/.coverage.*
+!/.coverage.toml
+/coverage.xml
+/htmlcov/
+/coverage/
+/playwright-report/
+/playwright/.cache/
+/playwright/.auth/
+/test-results/
+/blob-report/
+
+# Generated assets and runtime data
+/static/generated/
+/staticfiles/
+/media/
+/logs/
+/*.log
+/*.log.*
+
+# Operating system and editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
