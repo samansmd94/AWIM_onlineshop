@@ -9,7 +9,7 @@
 | Order snapshots and reservations | Live links alone cannot preserve history. Reserve before redirecting, reconcile late verified payments, and avoid network calls inside transactions |
 | Docker Compose for local PostgreSQL | Native PostgreSQL can be used explicitly. Compose limits host-wide installation and aligns the major version |
 | Django storage abstraction | Local storage serves the MVP. Provider-specific storage calls would couple catalog operations to infrastructure |
-| Library-first toasts in Phase 4 | Evaluate Notyf for RTL, Django messages, HTMX, accessibility, CSP, safe text and local assets. Propose an alternative before implementation if it fails these checks |
+| Storefront toasts use Django messages and lightweight JavaScript | Phase 2.2 covers RTL, escaped text, dismissal and isolated feedback without an added dependency |
 
 ## Persian administration labels
 
@@ -35,3 +35,44 @@ The atomic migration preflights existing mobile values and reports invalid or
 colliding account IDs without including phone numbers. It converts the existing
 values before reducing the field length. Reversal widens the field first and
 restores the original international representation.
+
+## Customer sign-in and saved addresses
+
+Use session-bound UUID challenges and SHA-256 keyed digests using a dedicated OTP secret in production. Development can fall back to Django's secret. Serialize OTP issuance with PostgreSQL locks on the mobile scope followed by the network scope. Verification uses the same mobile scope to serialize counters, consume challenges and provision customers. Use rolling one-hour windows and retain failed attempts across resends. Use a digest of the server-provided remote address for the network scope. Proxy deployments must establish the correct trusted client address before enabling dispatch. Deliver outside the database transaction and close a challenge if delivery fails. The development console displays the code and a masked number. Production dispatch stays disabled until a real SMS adapter is configured.
+
+Addresses reference cities, with provinces derived through the city relationship. Staff manage the geography in Django admin. Confirm coverage before checkout depends on these records. Address writes lock the owner row and a conditional unique constraint enforces at most one default. The first address becomes the default and deleting the default promotes the oldest remaining address.
+
+## Phase 2.1 session isolation
+
+Route the /admin/ mount to a dedicated host-only admin cookie scoped to /admin/. All other routes use a separate host-only storefront cookie. A server-side context marker rejects legacy sessions and prevents reuse of a session ID under the other cookie name. Django's session middleware selects the store before CSRF and AuthenticationMiddleware run. The two stores have independent session keys, CSRF secrets, login rotation and logout. Cookies are HttpOnly and SameSite=Lax, with Secure enabled in production. Admin cookies expire at browser close with Django's normal server-side expiry. Customer cookies use Django's configured session age.
+
+Django admin uses its password workflow and expects the password backend. The storefront expects the OTP backend and exposes a permissionless customer principal, even for an identity with staff permissions. Customer views use the underlying identity only for explicitly owner-scoped data and profile fields. Keep the existing unique User identity and password data. The old shared session cookie is ignored after rollout, so both contexts require a fresh sign-in. Existing session rows are left to expire normally.
+
+## Geographic dataset research
+
+The development loader contains four hand-entered city examples across two provinces. It ships no imported dataset and creates missing rows while preserving existing records. It is intentionally incomplete and is for development verification only.
+
+[OpenStreetMap](https://www.openstreetmap.org/copyright) offers data under ODbL with attribution and applicable share-alike obligations. Place records would need reconciliation against current official city status, names, province membership and delivery coverage. [geoBoundaries gbOpen](https://www.geoboundaries.org/api.html) publishes CC BY 4.0–compliant administrative boundary data. Its administrative levels do not establish a complete delivery-city roster. [UNFPA Iran census material](https://iran.unfpa.org/sites/default/files/pub-pdf/pocket_info_card-en.pdf) provides historical census reference information. No complete current official roster with confirmed reuse terms was verified. Obtain and validate current Ministry of Interior or Statistical Center records and reuse terms before production import.
+
+## Phase 2.2 OTP lifecycle and account feedback
+
+A successful OTP records consumption in the same PostgreSQL transaction as
+closure and identity verification. Consumed challenges still count toward
+hourly mobile and network limits. The resend cooldown applies to recent
+unconsumed rows across sessions, including legacy rows with unknown outcomes.
+Logout only affects the customer session. Persian retry messages distinguish a
+cooldown from hourly restrictions using the latest applicable wait time.
+`otp_status` uses the issuance rules to give a read-only snapshot for operators.
+
+Postal input accepts ASCII, Persian, and Arabic digits and stores ten ASCII
+characters with leading zeros. The address form preserves raw whitespace
+through validation and shares the model format validator. All current
+customer address writes use the owner-scoped form and address service. A
+database format constraint is advisable as a separate guarded migration once
+deployment data has been audited. Format validation alone does not establish
+delivery validity.
+
+The storefront uses a reusable native RTL confirmation dialog and a server
+confirmation page without JavaScript. Django messages stay in their respective
+sessions and the storefront renders escaped toast text. City selection updates
+automatically, with a no-script submit and a recovery control on request failure.

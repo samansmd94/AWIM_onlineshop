@@ -26,3 +26,91 @@
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
+
+@theme {
+  --color-brand-blue: #46acc2;
+  --color-brand-teal: #498c8a;
+  --color-brand-earth: #4d4730;
+}
+
+@layer components {
+  .account-card {
+    @apply rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8;
+  }
+  .account-form {
+    @apply space-y-5;
+  }
+  .account-form label {
+    @apply font-semibold text-ink;
+  }
+  .account-form :is(input:not([type="hidden"], [type="checkbox"]), select, textarea) {
+    @apply block min-h-12 w-full rounded-lg border border-stone-500 bg-stone-50 px-3 py-2 text-ink;
+  }
+  .account-form input[type="checkbox"] {
+    @apply size-5 accent-brand;
+  }
+  .account-form [aria-invalid="true"] {
+    @apply border-red-700;
+  }
+  .account-form :disabled {
+    @apply bg-stone-100 text-stone-600;
+  }
+  .account-error {
+    @apply rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900;
+  }
+  .account-primary, .account-secondary, .account-danger {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-2 font-semibold;
+  }
+  .account-primary {
+    @apply border-brand bg-brand text-white hover:bg-brand-earth;
+  }
+  .account-secondary {
+    @apply border-brand-teal bg-white text-ink hover:bg-brand-blue/15;
+  }
+  .account-danger {
+    @apply border-red-700 bg-red-50 text-red-900 hover:bg-red-100;
+  }
+  .account-link {
+    @apply font-medium text-brand-earth underline underline-offset-4;
+  }
+  .account-form :is(input, select, textarea):focus-visible,
+  :is(.account-primary, .account-secondary, .account-danger, .account-link):focus-visible {
+    @apply outline-2 outline-offset-3 outline-brand;
+  }
+  .account-form input.otp-input {
+    @apply max-w-64 text-center font-mono text-2xl tracking-[0.45em];
+  }
+}
+
+@layer components {
+  .confirm-dialog {
+    @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-brand/30 bg-white p-6 text-ink shadow-xl;
+  }
+  .confirm-dialog::backdrop {
+    @apply bg-stone-950/60;
+  }
+  .store-toasts {
+    @apply relative z-50 mb-4 flex max-w-md flex-col gap-2 sm:fixed sm:end-5 sm:top-4 sm:w-88;
+  }
+  .store-toast {
+    @apply flex items-center justify-between gap-3 rounded-xl border border-brand/40 bg-white p-3 text-ink shadow-md;
+  }
+  .store-toast[data-toast="success"] {
+    @apply border-brand bg-emerald-50;
+  }
+  .store-toast[data-toast="error"] {
+    @apply border-red-700 bg-red-50 text-red-900;
+  }
+  .store-toast[data-toast="warning"] {
+    @apply border-amber-700 bg-amber-50 text-amber-950;
+  }
+  .store-toast[data-toast="info"] {
+    @apply border-brand-teal bg-cyan-50;
+  }
+  .store-toast button {
+    @apply min-h-11 min-w-11 rounded-lg border border-current text-xl focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+  .city-recovery[hidden] {
+    display: none;
+  }
+}

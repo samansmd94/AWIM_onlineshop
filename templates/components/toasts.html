@@ -1,0 +1,14 @@
+{% if messages %}
+  <ul class="store-toasts" aria-label="پیام‌ها" dir="rtl">
+    {% for message in messages %}
+      <li class="store-toast" data-toast="{{ message.level_tag }}">
+        {% if message.level_tag == "error" or message.level_tag == "warning" %}
+          <p role="alert">{{ message|force_escape }}</p>
+        {% else %}
+          <p role="status">{{ message|force_escape }}</p>
+        {% endif %}
+        <button hidden type="button" data-toast-close aria-label="بستن پیام">×</button>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

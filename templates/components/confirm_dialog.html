@@ -1,0 +1,10 @@
+<dialog id="{{ dialog_id }}" class="confirm-dialog" dir="rtl"
+        aria-labelledby="{{ dialog_id }}-title" aria-describedby="{{ dialog_id }}-prompt">
+  <h2 class="mb-3 text-xl font-bold" id="{{ dialog_id }}-title">{{ title }}</h2>
+  <p class="mb-6" id="{{ dialog_id }}-prompt">{{ prompt }}</p>
+  <form method="post" action="{{ action }}" class="flex flex-wrap gap-3" data-confirm-form>
+    {% csrf_token %}
+    <button class="account-secondary" type="button" data-confirm-cancel autofocus>انصراف</button>
+    <button class="account-danger" type="submit">{{ confirm_label }}</button>
+  </form>
+</dialog>

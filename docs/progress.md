@@ -2,7 +2,7 @@
 
 ## Phase 1 status
 
-The owner accepted the Phase 1 implementation, documentation, local technical verification, and Git ignore hardening. The initial Git commit is the only remaining step before formal Phase 1 closure. Git is initialized on `main` and both lockfiles are present. Phase 2 awaits explicit approval.
+The owner accepted the Phase 1 implementation, documentation, local technical verification, and Git ignore hardening. Phase 1 is formally closed at initial Git commit `b7e2b27`.
 
 The foundation includes a Persian RTL homepage and native Django admin with Persian branding, dashboard heading, accounts and user labels. Staff sign in with a mobile number and password. Mobile identifiers are unique 11-character ASCII strings in the form `09xxxxxxxxx`. The shared normalizer handles domestic and international input, Persian and Arabic digits, and ordinary spaces.
 
@@ -30,4 +30,25 @@ The owner verified these results in the normal local terminal.
 
 - The owner approved the final Git ignore hardening.
 - The ignore rules cover local environment variants, database backups and dumps, patch and diff exports, Python and Node environments and caches, coverage and browser test output, generated assets, runtime media and logs, and common operating system and editor artifacts. Use the root-level `backups/`, `dumps/`, or `.patches/` directories for local artifacts kept inside the repository.
-- Git ignore checks verified both exclusions and tracking eligibility. Approved secret-free templates use `.env.example` or `.env.<environment>.example`. Manifests, lockfiles, migrations, source files, fixtures, and documentation remain eligible. The initial Git commit is pending.
+- Git ignore checks verified both exclusions and tracking eligibility. Approved secret-free templates use `.env.example` or `.env.<environment>.example`. Manifests, lockfiles, migrations, source files, fixtures, and documentation remain eligible.
+
+## Phase 2 implementation and verification
+
+- Implemented Persian customer OTP sign-in and registration, session-based authentication and logout, profile editing, province and city administration, and customer-owned saved addresses with a default.
+- Added shipping migration `0001_initial` and accounts migration `0004_otpchallenge_otpscope_otpfailure_address`. The accounts Phase 1 migrations and both dependency lockfiles are unchanged. The Phase 1 migration test still exercises forward and reverse conversion and now restores the latest migration state during teardown.
+- Django system checks, Ruff lint and formatting, the offline uv lockfile check, Tailwind and font build, countdown JavaScript syntax, Compose configuration validation, and Git whitespace checks passed. The migration dry run reported no model changes. PostgreSQL denied the history check.
+- Pytest collected 41 tests, including the 31 Phase 1 cases. The database-independent run passed 24 cases. The PostgreSQL run stopped during test database setup because loopback access was denied. Docker Compose could not connect to the Docker Desktop socket. The subsequent acceptance record below supersedes these initial managed-session limitations.
+- Production SMS remains disabled. Geography is staff-managed and requires verified coverage before checkout. OTP event and scope records currently have no automated retention job. Guest cart integration is deferred to the cart phase. Phase 3 awaits explicit approval.
+
+## Phase 2.1 corrections
+
+- The owner verified the original Phase 2 locally with all 23 migrations applied, 41 passing PostgreSQL tests, and successful lint, format, dependency, build, Django, migration, whitespace and startup checks. Manual testing prompted the Phase 2.1 corrections.
+- Added separate admin and customer session contexts, password-only admin access, OTP for active staff identities as customers, optional profile editing, reusable Persian customer layouts and form styling, and dependent active province and city selection. Added development geography loading and opt-in OTP retention cleanup.
+- The Phase 2.1 managed session passed 31 database-independent cases and collected 56 total cases. The owner subsequently verified the full PostgreSQL suite and reported 37 of 39 browser checks for Phase 2.1.
+
+## Phase 2.2 acceptance
+
+The owner verified Phase 2.1 with 56 PostgreSQL tests, four concurrency tests
+and 37 of 39 browser checks. Phase 2.2 implementation and automated verification
+are now recorded in the [verification report](phase-2-verification.md).
+The owner passed 31 of 31 Phase 2.2 browser checks. The closure review confirmed that accounts.0005 is applied, the migration plan is empty, and all 76 PostgreSQL tests pass, including four concurrency cases. Phase 2 is accepted and awaits only the final Git commit. Phase 3 awaits explicit approval.

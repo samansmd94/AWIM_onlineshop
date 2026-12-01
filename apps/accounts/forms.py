@@ -1,8 +1,13 @@
+import re
+
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
 from django.utils.translation import gettext_lazy as _
 
-from .mobile import MOBILE_HELP_TEXT, normalize_mobile
+from apps.shipping.models import City, Province
+
+from .mobile import MOBILE_HELP_TEXT, ascii_digits, normalize_mobile
+from .models import Address, User, postal_code_validator
 
 
 class MobileFormField(forms.CharField):
@@ -34,3 +39,92 @@ class StaffAuthenticationForm(AdminAuthenticationForm):
         super().__init__(*args, **kwargs)
         # Django sets the browser limit from the stored field length.
         self.fields["username"].widget.attrs.pop("maxlength", None)
+
+
+class OtpRequestForm(forms.Form):
+    mobile = MobileFormField(autocomplete="username")
+
+
+class OtpCodeForm(forms.Form):
+    code = forms.CharField(
+        label="رمز یک‌بارمصرف",
+        help_text="هر پنج رقم رمز را وارد یا جای‌گذاری کنید.",
+        max_length=5,
+        widget=forms.TextInput(
+            attrs={
+                "dir": "ltr",
+                "inputmode": "numeric",
+                "autocomplete": "one-time-code",
+                "class": "otp-input",
+            }
+        ),
+    )
+
+    def clean_code(self):
+        code = ascii_digits(self.cleaned_data["code"])
+        if not re.fullmatch(r"[0-9]{5}", code):
+            raise forms.ValidationError("رمز پنج‌رقمی وارد کنید.")
+        return code
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ["first_name", "last_name", "email"]
+
+
+def active_cities(province):
+    return City.objects.filter(province=province, province__is_active=True, is_active=True)
+
+
+class CityChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return obj.name
+
+
+class AddressForm(forms.ModelForm):
+    province = forms.ModelChoiceField(
+        label="استان", queryset=Province.objects.filter(is_active=True), empty_label="انتخاب استان"
+    )
+    city = CityChoiceField(
+        label="شهر",
+        queryset=City.objects.none(),
+        empty_label="ابتدا استان را انتخاب کنید",
+        error_messages={"invalid_choice": "شهر معتبر برای استان انتخاب‌شده را انتخاب کنید."},
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial.setdefault("province", self.instance.city.province_id)
+        raw_province = self.data.get("province") if self.is_bound else self.initial.get("province")
+        try:
+            province = self.fields["province"].clean(raw_province)
+        except forms.ValidationError:
+            return
+        field = self.fields["city"]
+        field.queryset = active_cities(province)
+        field.empty_label = (
+            "انتخاب شهر" if field.queryset.exists() else "شهری برای این استان ثبت نشده است"
+        )
+
+    mobile = MobileFormField()
+    postal_code = forms.CharField(
+        label="کد پستی",
+        strip=False,
+        help_text="ده رقم بدون فاصله وارد کنید.",
+        error_messages={"required": "کد پستی را وارد کنید."},
+        widget=forms.TextInput(
+            attrs={"dir": "ltr", "inputmode": "numeric", "autocomplete": "postal-code"}
+        ),
+    )
+
+    def clean_postal_code(self):
+        value = ascii_digits(self.cleaned_data["postal_code"])
+        postal_code_validator(value)
+        return value
+
+    class Meta:
+        model = Address
+        fields = ["recipient", "mobile", "province", "city", "postal_code", "street", "is_default"]
+        widgets = {"street": forms.Textarea(attrs={"rows": 3})}

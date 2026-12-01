@@ -12,3 +12,12 @@ DATABASES = postgres_config()
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+
+OTP_DIGEST_SECRET = required_env("OTP_DIGEST_SECRET")
+if (
+    len(OTP_DIGEST_SECRET) < 32
+    or OTP_DIGEST_SECRET != OTP_DIGEST_SECRET.strip()
+    or OTP_DIGEST_SECRET == SECRET_KEY
+    or OTP_DIGEST_SECRET.startswith("replace-")
+):
+    raise ImproperlyConfigured("Set a distinct, randomly generated OTP_DIGEST_SECRET")

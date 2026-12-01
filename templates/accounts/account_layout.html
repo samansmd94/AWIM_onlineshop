@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+    <nav aria-label="حساب کاربری" class="account-card self-start">
+      <ul class="flex flex-wrap gap-3 md:flex-col">
+        <li><a class="account-link" href="{% url 'accounts:dashboard' %}">نمای کلی حساب</a></li>
+        <li><a class="account-link" href="{% url 'accounts:profile' %}">اطلاعات شخصی</a></li>
+        <li><a class="account-link" href="{% url 'accounts:addresses' %}">نشانی‌های من</a></li>
+        <li><a class="account-link" href="{% url 'home' %}">بازگشت به فروشگاه</a></li>
+      </ul>
+    </nav>
+    <section class="account-card min-w-0" aria-labelledby="account-title">
+      {% block account_content %}{% endblock %}
+    </section>
+  </div>
+{% endblock %}

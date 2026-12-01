@@ -39,13 +39,15 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "apps.accounts.apps.AccountsConfig",
+    "apps.shipping.apps.ShippingConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
+    "apps.accounts.session.ContextSessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.session.CustomerPrincipalMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -86,3 +88,21 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+OTP_CONSOLE_SMS = False
+OTP_TTL_SECONDS = 120
+OTP_RESEND_SECONDS = 60
+OTP_MOBILE_SEND_LIMIT = 5
+OTP_NETWORK_SEND_LIMIT = 20
+OTP_CHALLENGE_ATTEMPTS = 5
+OTP_MOBILE_FAILURE_LIMIT = 10
+
+SESSION_COOKIE_NAME = "gj_customer_session"
+ADMIN_SESSION_COOKIE_NAME = "gj_admin_session"
+CSRF_USE_SESSIONS = True
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "apps.accounts.session.CustomerBackend",
+]
+OTP_DIGEST_SECRET = None
+MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"

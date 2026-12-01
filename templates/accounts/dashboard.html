@@ -1,0 +1,10 @@
+{% extends "accounts/account_layout.html" %}
+{% block title %}حساب کاربری{% endblock %}
+{% block account_content %}
+  <h1 id="account-title" class="mb-4 text-2xl font-bold">حساب کاربری</h1>
+  <p class="mb-6 text-stone-600">از اینجا می‌توانید اطلاعات شخصی و نشانی‌های خود را مدیریت کنید.</p>
+  <div class="flex flex-wrap gap-3">
+    <a class="account-primary" href="{% url 'home' %}">ادامه خرید</a>
+    <a class="account-secondary" href="{% url 'accounts:profile' %}">ویرایش اطلاعات شخصی</a>
+  </div>
+{% endblock %}

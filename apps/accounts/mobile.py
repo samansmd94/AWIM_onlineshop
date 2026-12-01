@@ -15,10 +15,14 @@ _input_pattern = re.compile(r"(?:0|\+98|0098)(9[0-9]{9})")
 _digit_translation = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 
 
+def ascii_digits(value):
+    return value.translate(_digit_translation)
+
+
 def normalize_mobile(value):
     """Return a domestic ASCII mobile number from a supported input string."""
     if isinstance(value, str):
-        match = _input_pattern.fullmatch(value.translate(_digit_translation).replace(" ", ""))
+        match = _input_pattern.fullmatch(ascii_digits(value).replace(" ", ""))
         if match:
             return "0" + match[1]
     raise ValidationError(INVALID_MOBILE_MESSAGE, code="invalid_mobile")

@@ -9,6 +9,7 @@ def test_domestic_mobile_migration_preserves_staff_record():
     previous = [("accounts", "0002_localize_user_labels")]
     target = [("accounts", "0003_domestic_mobile")]
     executor = MigrationExecutor(connection)
+    latest = executor.loader.graph.leaf_nodes()
     executor.migrate(previous)
     try:
         apps = executor.loader.project_state(previous).apps
@@ -40,4 +41,4 @@ def test_domestic_mobile_migration_preserves_staff_record():
         MigrationExecutor(connection).migrate(previous)
         assert old_user.objects.get(pk=user.pk).mobile == "+989123456789"
     finally:
-        MigrationExecutor(connection).migrate(target)
+        MigrationExecutor(connection).migrate(latest)

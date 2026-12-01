@@ -1,0 +1,30 @@
+{% extends "accounts/account_layout.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block account_content %}
+  <h1 id="account-title" class="mb-6 text-2xl font-bold">{{ title }}</h1>
+  {% if not geography %}<p class="mb-5 text-stone-600">تکمیل این اطلاعات اختیاری است.</p>{% endif %}
+  <form method="post" class="account-form max-w-xl"
+        {% if geography %}data-city-endpoint="{% url 'accounts:cities' 0 %}"{% endif %}>
+    {% csrf_token %}
+    {% if geography and not form.fields.province.queryset %}
+      <p class="account-error" role="status">هنوز هیچ استان فعالی برای ثبت نشانی در دسترس نیست.</p>
+    {% endif %}
+    {% include "components/form_fields.html" %}
+    {% if geography %}
+      <p class="text-sm text-stone-600" role="status" data-city-status></p>
+      <noscript>
+        <button class="account-secondary" name="refresh_cities" value="1" formnovalidate type="submit">
+          نمایش شهرهای استان
+        </button>
+      </noscript>
+      <button hidden class="account-secondary city-recovery" data-city-recovery
+              name="refresh_cities" value="1" formnovalidate type="submit">تلاش دوباره</button>
+    {% endif %}
+    <div class="flex flex-wrap gap-3 border-t border-stone-200 pt-4">
+      <button class="account-primary" type="submit">ذخیره</button>
+      {% if geography %}<a class="account-secondary" href="{% url 'accounts:addresses' %}">انصراف</a>{% endif %}
+    </div>
+  </form>
+  {% if geography %}<script defer src="{% static 'accounts/geography.js' %}"></script>{% endif %}
+{% endblock %}

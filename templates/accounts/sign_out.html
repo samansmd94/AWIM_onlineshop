@@ -1,0 +1,11 @@
+{% extends "accounts/account_layout.html" %}
+{% block title %}خروج از حساب کاربری{% endblock %}
+{% block account_content %}
+  <h1 id="account-title" class="mb-4 text-2xl font-bold">خروج از حساب کاربری</h1>
+  <p class="mb-6">آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟</p>
+  <form method="post" action="{% url 'accounts:sign_out' %}" class="flex flex-wrap gap-3" data-confirm-form>
+    {% csrf_token %}
+    <a class="account-secondary" href="{% url 'accounts:dashboard' %}">انصراف</a>
+    <button class="account-danger" type="submit">بله، خروج</button>
+  </form>
+{% endblock %}

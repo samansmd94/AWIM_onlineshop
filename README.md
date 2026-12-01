@@ -1,6 +1,6 @@
 # Green Jewelry
 
-The owner accepted the Phase 1 implementation, documentation, local technical verification, and Git ignore hardening. The initial Git commit is the only remaining step before formal Phase 1 closure. Phase 2 awaits explicit approval. See [progress](docs/progress.md) for verification status and [AGENTS.md](AGENTS.md) for development rules.
+Phase 1 is closed at baseline commit `b7e2b27`. Phase 2 customer authentication and accounts are accepted and await only the final Git commit. All 76 PostgreSQL tests passed, including four concurrency tests, and the owner passed all 31 manual browser checks. The development database has no pending migrations. See [progress](docs/progress.md) for verification status and [AGENTS.md](AGENTS.md) for development rules.
 
 ## Local setup
 
@@ -51,6 +51,78 @@ If the managed session blocks local PostgreSQL or Docker, use the normal local t
 
 The Git ignore rules cover local environment files and variants, backups and dumps in the designated local directories or under the covered root-level names, root-level patch and diff exports, and generated assets. Approved secret-free templates such as `.env.example` and `.env.<environment>.example` remain eligible for tracking.
 
-Open [the local homepage](http://127.0.0.1:8000/) on narrow and wide viewports. Check RTL, keyboard focus, the skip link, and loading of the compiled stylesheet and local Vazirmatn font. Visit [local admin](http://127.0.0.1:8000/admin/), sign in with the staff phone and password, and verify the admin branding (مدیریت پنل ادمین), dashboard heading (داشبورد مدیریت), and the کاربران link under حساب‌های کاربری. OTP belongs to Phase 2.
+Open [the local homepage](http://127.0.0.1:8000/) on narrow and wide viewports. Check RTL, keyboard focus, the skip link, and loading of the compiled stylesheet and local Vazirmatn font. Visit [local admin](http://127.0.0.1:8000/admin/), sign in with the staff phone and password, and verify the admin branding (مدیریت پنل ادمین), dashboard heading (داشبورد مدیریت), and the کاربران link under حساب‌های کاربری.
 
 Production settings read secrets from the process environment. Proxy, CSP, HSTS, production media, and hosting decisions are deployment work.
+
+## Phase 2.1 local verification
+
+Open Docker Desktop. The checks below use the existing PostgreSQL database and its separate pytest test database.
+
+```sh
+docker compose up -d --wait db
+uv run --locked python manage.py migrate --plan
+uv run --locked python manage.py migrate
+uv run --locked python manage.py showmigrations accounts shipping
+uv run --locked python manage.py makemigrations --check --dry-run
+uv run --locked python manage.py shell -c 'from apps.shipping.models import Province, City; print("Provinces:", Province.objects.count(), "Cities:", City.objects.count())'
+uv run --locked python manage.py load_sample_geography
+uv run --locked python manage.py cleanup_otp --dry-run
+uv run --locked pytest -q
+npm run build
+uv run --locked python manage.py runserver
+```
+
+Generate a separate `OTP_DIGEST_SECRET` with `uv run --locked python -c 'import secrets; print(secrets.token_urlsafe(64))'`. Set it in the production process environment alongside the Django secret. In local development a missing or example value uses the Django secret. Rotating the OTP key invalidates outstanding codes. Run `uv run --locked python manage.py cleanup_otp --dry-run` to preview cleanup. Run the same command without `--dry-run` to purge expired challenges and old failures using the seven-day default retention window. Lock scope rows stay in place to coordinate concurrent operations.
+
+Browser checklist:
+
+1. At desktop and mobile widths, open the sign-in page and verify that `/static/generated/store.css` and the Vazirmatn fonts return HTTP 200 in the Network panel. Check visible input borders, keyboard focus, required indicators, Persian RTL, and storefront navigation.
+2. Enter a new customer mobile and paste a Persian or Arabic-digit code from the development terminal. Confirm landing at the homepage and optional profile editing through the account dashboard. Test valid return paths, an external return URL, expired and wrong codes, and resend cooldown.
+3. In the same browser, sign in with a staff or superuser mobile via storefront OTP. Confirm that admin still prompts for a password. Sign in to admin and verify both contexts stay active. Log out of admin and confirm the storefront stays signed in. Log into admin again and log out of the storefront, then confirm admin stays active. Also test password login first with the storefront signed out.
+4. Create two addresses. Change provinces and verify city options reset, then check edit preselection, validation feedback, default switching, deletion confirmation and promotion of the remaining default. Test the “نمایش شهرهای استان” button with JavaScript disabled. Use a second customer to confirm owner-only address access.
+5. Existing shared-session cookies from Phase 2 are ignored. Sign in again in each context after deploying Phase 2.1. No existing session rows or user records need to be removed.
+
+## Phase 2.2 local acceptance
+
+From the repository root, with the development PostgreSQL service running:
+
+```sh
+docker compose up -d --wait db
+uv run --locked python manage.py migrate --plan
+uv run --locked python manage.py migrate
+uv run --locked python manage.py showmigrations accounts shipping
+uv run --locked python manage.py makemigrations --check --dry-run
+uv run --locked pytest -q
+npm run build
+uv run --locked python manage.py runserver
+```
+
+If OTP issuance is restricted, run
+`uv run --locked python manage.py otp_status --remote-address 127.0.0.1`
+in an interactive terminal and enter the mobile at the hidden prompt. Use the
+server-observed remote address (`::1` for IPv6 loopback when applicable). Run
+while the restriction is active. The command reports counts, times, and the
+latest challenge state without sending an SMS or changing records.
+
+For a read-only postal-format audit, run:
+
+```sh
+uv run --locked python manage.py shell -c 'from apps.accounts.models import Address; print("Invalid postal codes:", Address.objects.exclude(postal_code__regex=r"^[0-9]{10}$").count())'
+```
+
+1. Request and verify a storefront OTP for an active superuser. Confirm admin
+   still requires its own password sign-in. Keep both sessions open afterward.
+2. Trigger logout. Cancel and press Escape in separate attempts. Confirm focus
+   returns to logout and both sessions stay signed in. Confirm logout and
+   check that the storefront shows the Persian success toast once and admin
+   stays signed in. Repeat the confirmation flow with JavaScript disabled.
+3. Sign in again immediately within the hourly limits. Start a separate
+   incomplete challenge and retry from another browser session. Confirm the
+   Persian wait time and that retry becomes available after cooldown.
+4. Check city changes, the no-JavaScript refresh button, and the recovery
+   control after a failed city request. Create and edit addresses using
+   Persian and Arabic digits and a leading zero. Reject spaced or malformed
+   postal codes. Check successful account-action toasts and dismissal.
+
+See the [remaining production and later-phase requirements](docs/development-roadmap.md#outstanding-requirements). Phase 3 awaits explicit approval.

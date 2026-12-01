@@ -1,5 +1,7 @@
 import pytest
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model
+from django.contrib.sessions.backends.db import SessionStore
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.urls import reverse
@@ -91,7 +93,8 @@ def test_staff_password_authentication_accepts_equivalent_format(client):
         {"username": " +۹۸ ۹۱۲۳۴۵۶۷۸۹ ", "password": "staff-test-password"},
     )
     assert response.status_code == 302
-    assert client.session["_auth_user_id"] == str(user.pk)
+    session = SessionStore(client.cookies[settings.ADMIN_SESSION_COOKIE_NAME].value)
+    assert session["_auth_user_id"] == str(user.pk)
 
 
 @pytest.mark.django_db

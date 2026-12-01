@@ -48,6 +48,7 @@ def test_persian_accounts_metadata():
     assert user_model._meta.verbose_name_plural == "کاربران"
 
 
+@pytest.mark.django_db
 def test_admin_login_renders_persian_branding_and_rtl(client):
     response = client.get(reverse("admin:login"))
     assert response.status_code == 200

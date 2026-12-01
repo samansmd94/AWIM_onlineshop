@@ -1,0 +1,11 @@
+{% extends "accounts/account_layout.html" %}
+{% block title %}حذف نشانی{% endblock %}
+{% block account_content %}
+  <h1 id="account-title" class="mb-4 text-2xl font-bold">حذف نشانی</h1>
+  <p class="mb-6 break-words">نشانی «{{ address.street }}» حذف شود؟</p>
+  <form method="post" class="flex flex-wrap gap-3">
+    {% csrf_token %}
+    <button class="account-danger" type="submit">حذف نشانی</button>
+    <a class="account-secondary" href="{% url 'accounts:addresses' %}">انصراف</a>
+  </form>
+{% endblock %}

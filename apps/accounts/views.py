@@ -1,0 +1,249 @@
+import math
+from datetime import timedelta
+from functools import wraps
+from posixpath import normpath
+from urllib.parse import unquote, urlsplit
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.encoding import iri_to_uri
+from django.utils.http import url_has_allowed_host_and_scheme, urlencode
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods, require_POST
+
+from apps.notifications.sms import SmsUnavailable
+from apps.shipping.models import Province
+
+from . import address_service, otp
+from .forms import AddressForm, OtpCodeForm, OtpRequestForm, ProfileForm, active_cities
+from .models import OtpChallenge, User
+from .session import CUSTOMER_BACKEND
+
+OTP_SESSION = "customer_otp"
+PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+
+
+def customer_required(view):
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            query = urlencode({"next": request.get_full_path()})
+            return redirect(f"{reverse('accounts:sign_in')}?{query}")
+        return view(request, *args, **kwargs)
+
+    return never_cache(wrapped)
+
+
+def safe_next(target):
+    if (
+        target
+        and target.startswith("/")
+        and url_has_allowed_host_and_scheme(target, allowed_hosts=set(), require_https=True)
+    ):
+        path = normpath("/" + unquote(urlsplit(target).path).lstrip("/").replace(chr(92), "/"))
+        admin_root = reverse("admin:index")
+        if (
+            path != admin_root.rstrip("/")
+            and not path.startswith(admin_root)
+            and path
+            not in {
+                reverse("accounts:sign_in").rstrip("/"),
+                reverse("accounts:verify").rstrip("/"),
+            }
+        ):
+            return iri_to_uri(target)
+    return reverse("home")
+
+
+def send(request, mobile, target, previous_id=None):
+    challenge = otp.issue(mobile, otp.network_key(request.META.get("REMOTE_ADDR")), previous_id)
+    request.session[OTP_SESSION] = {
+        "id": str(challenge.pk),
+        "mobile": mobile,
+        "next": target,
+    }
+
+
+def retry_feedback(error):
+    seconds = str(error.retry_after).translate(PERSIAN_DIGITS)
+    if error.cooldown_only:
+        return f"ارسال دوباره رمز تا {seconds} ثانیه دیگر ممکن است."
+    return f"درخواست رمز موقتاً محدود شده است. پس از {seconds} ثانیه دوباره تلاش کنید."
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def sign_in(request):
+    target = safe_next(request.POST.get("next") or request.GET.get("next"))
+    if request.user.is_authenticated:
+        return redirect(target)
+    form = OtpRequestForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        previous = request.session.get(OTP_SESSION, {})
+        mobile = form.cleaned_data["mobile"]
+        try:
+            send(request, mobile, target, previous.get("id"))
+        except otp.SendLimited as error:
+            form.add_error(None, retry_feedback(error))
+        except SmsUnavailable:
+            form.add_error(None, "ارسال رمز موقتاً در دسترس نیست.")
+        else:
+            return redirect("accounts:verify")
+    return render(request, "accounts/sign_in.html", {"form": form, "next": target})
+
+
+def verification_page(request, pending, form, notice=None):
+    challenge = OtpChallenge.objects.filter(pk=pending["id"], mobile=pending["mobile"]).first()
+    if challenge is None:
+        request.session.pop(OTP_SESSION, None)
+        return redirect("accounts:sign_in")
+    now = timezone.now()
+    resend_at = challenge.created_at + timedelta(seconds=settings.OTP_RESEND_SECONDS)
+    mobile = pending["mobile"]
+    remaining = max(0, math.ceil((challenge.expires_at - now).total_seconds()))
+    resend_wait = max(0, math.ceil((resend_at - now).total_seconds()))
+    return render(
+        request,
+        "accounts/verify.html",
+        {
+            "form": form,
+            "mobile": f"{mobile[:4]}***{mobile[-2:]}".translate(PERSIAN_DIGITS),
+            "remaining": remaining,
+            "resend_wait": resend_wait,
+            "remaining_display": str(remaining).translate(PERSIAN_DIGITS),
+            "resend_display": str(resend_wait).translate(PERSIAN_DIGITS),
+            "next": pending["next"],
+            "notice": notice,
+        },
+    )
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def verify(request):
+    pending = request.session.get(OTP_SESSION)
+    if pending is None:
+        return redirect("accounts:sign_in")
+    form = OtpCodeForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        result = otp.verify(
+            pending["id"], pending["mobile"], form.cleaned_data["code"], detailed=True
+        )
+        if isinstance(result, User):
+            request.session.pop(OTP_SESSION, None)
+            login(request, result, backend=CUSTOMER_BACKEND)
+            messages.success(request, "با موفقیت وارد حساب کاربری شدید.")
+            return redirect(safe_next(pending["next"]))
+        feedback = {
+            otp.VerificationStatus.INVALID: "رمز واردشده معتبر نیست.",
+            otp.VerificationStatus.EXPIRED: "زمان اعتبار رمز تمام شده است. رمز تازه بگیرید.",
+            otp.VerificationStatus.CLOSED: "این رمز دیگر قابل استفاده نیست. رمز تازه بگیرید.",
+            otp.VerificationStatus.LIMITED: "تعداد تلاش‌ها بیش از حد مجاز است. کمی صبر کنید.",
+        }
+        form.add_error("code", feedback[result])
+    return verification_page(request, pending, form)
+
+
+@never_cache
+@require_POST
+def resend(request):
+    pending = request.session.get(OTP_SESSION)
+    if pending is None:
+        return redirect("accounts:sign_in")
+    try:
+        send(request, pending["mobile"], pending["next"], pending["id"])
+    except otp.SendLimited as error:
+        notice = retry_feedback(error)
+    except SmsUnavailable:
+        notice = "ارسال رمز موقتاً در دسترس نیست."
+    else:
+        return redirect("accounts:verify")
+    return verification_page(request, pending, OtpCodeForm(), notice)
+
+
+@customer_required
+@require_http_methods(["GET"])
+def confirm_sign_out(request):
+    return render(request, "accounts/sign_out.html")
+
+
+@require_POST
+def sign_out(request):
+    if request.user.is_authenticated:
+        logout(request)
+        messages.success(request, "با موفقیت از حساب کاربری خارج شدید.")
+    return redirect("home")
+
+
+@customer_required
+@require_http_methods(["GET", "POST"])
+def profile(request):
+    form = ProfileForm(
+        request.POST if request.method == "POST" else None, instance=request.customer_identity
+    )
+    if request.method == "POST" and form.is_valid():
+        profile_user = form.save(commit=False)
+        profile_user.save(update_fields=form.fields)
+        messages.success(request, "اطلاعات حساب ذخیره شد.")
+        return redirect("accounts:profile")
+    return render(request, "accounts/form.html", {"form": form, "title": "اطلاعات حساب کاربری"})
+
+
+@customer_required
+@require_http_methods(["GET"])
+def addresses(request):
+    records = request.customer_identity.addresses.select_related("city__province")
+    return render(request, "accounts/addresses.html", {"addresses": records})
+
+
+@customer_required
+@require_http_methods(["GET", "POST"])
+def address_edit(request, pk=None):
+    address = (
+        get_object_or_404(request.customer_identity.addresses, pk=pk) if pk is not None else None
+    )
+    refresh = request.method == "POST" and "refresh_cities" in request.POST
+    if refresh:
+        initial = {
+            name: request.POST.get(name, "") for name in AddressForm.base_fields if name != "city"
+        }
+        initial["city"] = None
+        form = AddressForm(instance=address, initial=initial)
+    else:
+        data = request.POST if request.method == "POST" else None
+        form = AddressForm(data, instance=address)
+    if request.method == "POST" and not refresh and form.is_valid():
+        address_service.save_address(request.customer_identity, form)
+        messages.success(request, "نشانی ذخیره شد.")
+        return redirect("accounts:addresses")
+    title = "ویرایش نشانی" if address else "افزودن نشانی"
+    return render(request, "accounts/form.html", {"form": form, "title": title, "geography": True})
+
+
+@customer_required
+@require_http_methods(["GET"])
+def cities(request, province_id):
+    province = get_object_or_404(Province, pk=province_id, is_active=True)
+    return JsonResponse({"cities": list(active_cities(province).values("id", "name"))})
+
+
+@customer_required
+@require_http_methods(["GET", "POST"])
+def address_delete(request, pk):
+    if request.method == "POST":
+        address_service.delete_address(request.customer_identity, pk)
+        messages.success(request, "نشانی حذف شد.")
+        return redirect("accounts:addresses")
+    address = get_object_or_404(request.customer_identity.addresses, pk=pk)
+    return render(request, "accounts/address_delete.html", {"address": address})
+
+
+@customer_required
+@require_http_methods(["GET"])
+def dashboard(request):
+    return render(request, "accounts/dashboard.html")

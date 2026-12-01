@@ -1,10 +1,12 @@
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from .mobile import DOMESTIC_MOBILE_PATTERN, MOBILE_HELP_TEXT, canonical_mobile, normalize_mobile
+from .otp_models import OtpChallenge, OtpFailure, OtpScope  # noqa: F401
 
 
 class UserManager(BaseUserManager):
@@ -83,5 +85,36 @@ class User(AbstractUser):
             models.CheckConstraint(
                 condition=models.Q(mobile__regex=DOMESTIC_MOBILE_PATTERN),
                 name="accounts_user_canonical_mobile",
+            )
+        ]
+
+
+postal_code_validator = RegexValidator(r"\A[0-9]{10}\Z", "کد پستی باید ده رقم باشد.")
+
+
+class Address(models.Model):
+    owner = models.ForeignKey(
+        "accounts.User", on_delete=models.CASCADE, related_name="addresses", verbose_name="کاربر"
+    )
+    recipient = models.CharField("نام گیرنده", max_length=150)
+    mobile = models.CharField("موبایل گیرنده", max_length=11, validators=[canonical_mobile])
+    city = models.ForeignKey("shipping.City", on_delete=models.PROTECT, verbose_name="شهر")
+    postal_code = models.CharField(
+        "کد پستی",
+        max_length=10,
+        validators=[postal_code_validator],
+    )
+    street = models.CharField("نشانی کامل", max_length=400)
+    is_default = models.BooleanField("نشانی پیش‌فرض", default=False)
+
+    class Meta:
+        ordering = ["-is_default", "pk"]
+        verbose_name = "نشانی"
+        verbose_name_plural = "نشانی‌ها"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner"],
+                condition=models.Q(is_default=True),
+                name="accounts_one_default_address",
             )
         ]
