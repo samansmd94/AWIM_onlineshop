@@ -51,4 +51,28 @@ The owner verified these results in the normal local terminal.
 The owner verified Phase 2.1 with 56 PostgreSQL tests, four concurrency tests
 and 37 of 39 browser checks. Phase 2.2 implementation and automated verification
 are now recorded in the [verification report](phase-2-verification.md).
-The owner passed 31 of 31 Phase 2.2 browser checks. The closure review confirmed that accounts.0005 is applied, the migration plan is empty, and all 76 PostgreSQL tests pass, including four concurrency cases. Phase 2 is accepted and awaits only the final Git commit. Phase 3 awaits explicit approval.
+The owner passed 31 of 31 Phase 2.2 browser checks. The closure review confirmed that accounts.0005 is applied, the migration plan is empty, and all 76 PostgreSQL tests pass, including four concurrency cases. Phase 2 is closed at commit `48dcdce`. Phase 3 awaits explicit approval.
+
+## Phase 3 catalog
+
+Phase 3 catalog recovery and implementation are documented in the [catalog verification guide](phase-3-verification.md). Phase 3 awaits owner acceptance and a final Git commit. Phase 4 remains gated on separate approval.
+
+## Phase 3.1
+
+The owner reported 51/64 Phase 3 browser checks passed. The fresh Phase 3.1 isolated PostgreSQL run passed 101 tests in 4.80 seconds. See the [acceptance guide](phase-3.1-verification.md).
+
+## Phase 3.2
+
+The single assigned category is authoritative; legacy extra relationships are retained. Product kind derives from variation configuration, with existing SKU conversions guarded. The refined Persian administration and its verification are recorded in [Phase 3.2 verification](phase-3.2-verification.md). Phase 3 awaits final owner acceptance.
+
+## Phase 3.3
+
+The parent SKU is editable through the locked shared-namespace allocator; simple products share their default variant SKU and variable parent edits preserve variant SKUs. The consolidated variation editor infers dimensions from validated combinations, with pricing and inventory in a separate synchronized section. Existing descriptive specifications remain read-only, and new inline discounts are product-wide while legacy targeted discounts remain unchanged. No new migration or dependency is needed. See [Phase 3.3 verification](phase-3.3-verification.md) for actual checks, limitations and owner acceptance. Phase 3 remains open; Phase 4 is not authorized.
+
+## Phase 3.4
+
+Integrated descriptive attributes, controlled draft-only variation correction/conversion, and permission-checked transactional deletion of eligible catalog products preserve sellable identity and physical media. Additive catalog.0004 introduces durable retired SKU reservations; owner migration pending. See [Phase 3.4 verification](phase-3.4-verification.md) for results, historical fingerprint discrepancy, limitations and acceptance instructions. Phase 3 remains open.
+
+### Final Phase 3.4 closure preparation
+
+The product changelist omits the type column only; internal type and filtering remain. Owner applied catalog.0004 and verified 116 tests; final managed run passed 117 PostgreSQL tests and all technical checks. See [verification](phase-3.4-verification.md) for fresh database preservation evidence, owner checklist status, browser evidence and limitations. Phase 3 awaits formal acceptance and commit; Phase 4 remains unauthorized.

@@ -1,0 +1,1076 @@
+from django import forms
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import Exists, F, OuterRef
+from django.shortcuts import redirect
+from django.template.response import TemplateResponse
+from django.urls import path
+from django.utils import timezone
+from django.utils.html import format_html
+
+from .images import optimized_image
+from .models import (
+    Attribute,
+    AttributeValue,
+    Category,
+    Discount,
+    Product,
+    ProductImage,
+    Specification,
+    Variant,
+    normalized,
+)
+from .services import (
+    adjust_stock,
+    assign_parent_sku,
+    delete_catalog_product,
+    display_image,
+    effective_price,
+    price_range,
+    reconfigure_variant,
+    save_variant,
+    set_status,
+    stock_status,
+)
+
+LABELS = {"out": "ناموجود", "low": "کم‌موجود", "in": "موجود"}
+
+
+class ProtectedAdmin(admin.ModelAdmin):
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            blocked = {self.instance.pk}
+            parents = list(Category.objects.values_list("pk", "parent_id"))
+            while True:
+                descendants = {pk for pk, parent in parents if parent in blocked}
+                if descendants <= blocked:
+                    break
+                blocked.update(descendants)
+            self.fields["parent"].queryset = Category.objects.exclude(pk__in=blocked)
+        self.fields["parent"].error_messages["invalid_choice"] = (
+            "دسته نمی‌تواند والد خودش یا یکی از زیرمجموعه‌هایش باشد؛ چرخه مجاز نیست."
+        )
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    form = CategoryForm
+    list_display = ("name", "parent", "active", "position")
+    list_select_related = ("parent",)
+    list_filter = ("active", "parent")
+    search_fields = ("name", "slug")
+
+    @transaction.atomic
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        if request.method == "POST":
+            list(Category.objects.order_by("pk").select_for_update().values_list("pk", flat=True))
+        return super().changeform_view(request, object_id, form_url, extra_context)
+
+
+class AttributeValueFormSet(forms.BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        names = [
+            normalized(form.cleaned_data["name"])
+            for form in self.forms
+            if getattr(form, "cleaned_data", {}).get("name")
+        ]
+        if len(set(names)) != len(names):
+            raise ValidationError("مقدارهای ویژگی نباید تکراری باشند.")
+
+
+class AttributeValueInline(admin.TabularInline):
+    formset = AttributeValueFormSet
+    model = AttributeValue
+    extra = 1
+    can_delete = False
+
+
+@admin.register(Attribute)
+class AttributeAdmin(admin.ModelAdmin):
+    inlines = (AttributeValueInline,)
+    search_fields = ("name",)
+
+
+@admin.register(AttributeValue)
+class AttributeValueAdmin(admin.ModelAdmin):
+    def get_model_perms(self, request):
+        return {}
+
+    list_display = ("name", "attribute")
+    list_select_related = ("attribute",)
+    list_filter = ("attribute",)
+    search_fields = ("name", "attribute__name")
+
+
+class ProductForm(forms.ModelForm):
+    descriptive_values = forms.ModelMultipleChoiceField(
+        label="مشخصات توصیفی ثبت‌شده",
+        queryset=AttributeValue.objects.select_related("attribute"),
+        required=False,
+    )
+    descriptive_present = forms.BooleanField(required=False, initial=True, widget=forms.HiddenInput)
+
+    parent_code = forms.CharField(label="کد محصول", required=False, max_length=64)
+    publication = forms.ChoiceField(
+        label="وضعیت انتشار", choices=Product.Status.choices, required=False
+    )
+    confirm_archive = forms.BooleanField(label="بایگانی محصول را تأیید می‌کنم", required=False)
+    simple_price = forms.IntegerField(
+        label="قیمت پایه (تومان)", min_value=1, max_value=9223372036854775807, required=False
+    )
+    simple_stock = forms.IntegerField(
+        label="موجودی", min_value=0, max_value=2147483647, required=False
+    )
+    simple_threshold = forms.IntegerField(
+        label="آستانهٔ کم‌موجودی", min_value=0, max_value=2147483647, required=False
+    )
+
+    class Meta:
+        model = Product
+        exclude = (
+            "categories",
+            "variation_attributes",
+            "status",
+            "published_at",
+            "demo_key",
+            "kind",
+            "featured",
+        )
+        labels = {"primary_category": "دسته‌بندی"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        product = self.instance
+        self.fields["descriptive_values"].widget = AttributeSelectMultiple(
+            choices=self.fields["descriptive_values"].choices
+        )
+        if product.pk:
+            self.initial["descriptive_values"] = AttributeValue.objects.filter(
+                specification__product=product
+            )
+        self.initial["publication"] = product.status
+        self.initial["selling_enabled"] = product.selling_enabled
+        if product.pk:
+            self.initial["parent_code"] = product.catalog_sku
+            self.fields["parent_code"].widget.attrs["dir"] = "ltr"
+            if product.kind == Product.Kind.SIMPLE:
+                variant = product.variants.first()
+                if variant:
+                    self.initial.update(
+                        simple_price=variant.price, simple_threshold=variant.low_stock_threshold
+                    )
+                    self.fields["simple_stock"].help_text = f"موجودی فعلی: {variant.stock}"
+
+        self.fields["parent_code"].widget.attrs["dir"] = "ltr"
+
+    def clean(self):
+        data = super().clean()
+        values = data.get("descriptive_values")
+        if data.get("descriptive_present") and values is not None:
+            attributes = [value.attribute_id for value in values]
+            if len(attributes) != len(set(attributes)):
+                self.add_error(
+                    "descriptive_values", "برای هر ویژگی توصیفی فقط یک مقدار انتخاب کنید."
+                )
+        status = data.get("publication") or self.instance.status
+        if status == Product.Status.ARCHIVED and not data.get("confirm_archive"):
+            self.add_error("confirm_archive", "برای بایگانی، تأیید را انتخاب کنید.")
+        primary = data.get("primary_category")
+        if primary and status == Product.Status.PUBLISHED:
+            if not primary.hierarchy_active():
+                self.add_error("primary_category", "دسته و والدهای آن باید فعال باشند.")
+        return data
+
+
+PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+
+
+def show_price(price):
+    effective = f"{price.effective:,}".translate(PERSIAN_DIGITS)
+    if price.discount_amount:
+        original = f"{price.original:,}".translate(PERSIAN_DIGITS)
+        return format_html(
+            '<del class="catalog-original">{}</del> <strong class="catalog-effective">'
+            "{}</strong> تومان",
+            original,
+            effective,
+        )
+    return format_html("{} تومان", effective)
+
+
+class ProductStockFilter(admin.SimpleListFilter):
+    title = "وضعیت موجودی محصول"
+    parameter_name = "product_stock"
+
+    def lookups(self, request, model_admin):
+        return tuple(LABELS.items())
+
+    def queryset(self, request, queryset):
+        variants = Variant.objects.filter(product_id=OuterRef("pk"), active=True, stock__gt=0)
+        normal = Exists(variants.filter(stock__gt=F("low_stock_threshold")))
+        stocked = Exists(variants)
+        if self.value() == "in":
+            return queryset.filter(normal)
+        if self.value() == "low":
+            return queryset.filter(stocked, ~normal)
+        if self.value() == "out":
+            return queryset.filter(~stocked)
+        return queryset
+
+
+@admin.register(Product)
+class ProductAdmin(ProtectedAdmin):
+    form = ProductForm
+    readonly_fields = (
+        "published_at",
+        "created_at",
+        "updated_at",
+        "prices",
+        "availability",
+    )
+    change_form_template = "admin/catalog/product/change_form.html"
+    delete_confirmation_template = "admin/catalog/product/delete_confirmation.html"
+
+    def has_delete_permission(self, request, obj=None):
+        return admin.ModelAdmin.has_delete_permission(self, request, obj)
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
+    @transaction.atomic
+    def delete_view(self, request, object_id, extra_context=None):
+        product = self.get_object(request, object_id)
+        if not product or not self.has_delete_permission(request, product):
+            raise PermissionDenied
+        if request.method == "POST":
+            product = Product.objects.select_for_update().get(pk=product.pk)
+        permissions = [
+            model._meta.model_name
+            for model, rows in (
+                (Variant, product.variants),
+                (Discount, product.discounts),
+                (ProductImage, product.images),
+            )
+            if rows.exists()
+            and not request.user.has_perm(f"catalog.delete_{model._meta.model_name}")
+        ]
+        error = None
+        if request.method == "POST" and request.POST.get("post") == "yes":
+            if permissions:
+                raise PermissionDenied
+            try:
+                with transaction.atomic():
+                    self.log_deletions(request, [product])
+                    delete_catalog_product(product.pk)
+            except ValidationError as exc:
+                error = " ".join(exc.messages)
+            else:
+                self.message_user(request, "محصول با موفقیت حذف شد.")
+                return redirect("admin:catalog_product_changelist")
+        return TemplateResponse(
+            request,
+            self.delete_confirmation_template,
+            {
+                **self.admin_site.each_context(request),
+                "title": "حذف محصول",
+                "object": product,
+                "opts": self.opts,
+                "object_name": "محصول",
+                "perms_lacking": permissions,
+                "protected": [error] if error else [],
+            },
+        )
+
+    def get_urls(self):
+        return [
+            path(
+                "<path:object_id>/reconfigure/",
+                self.admin_site.admin_view(self.reconfigure_view),
+                name="catalog_product_reconfigure",
+            ),
+        ] + super().get_urls()
+
+    def reconfigure_view(self, request, object_id):
+        product = self.get_object(request, object_id)
+        if (
+            not product
+            or not self.has_change_permission(request, product)
+            or not request.user.has_perm("catalog.change_variant")
+        ):
+            raise PermissionDenied
+        form = ReconfigureForm(request.POST if request.method == "POST" else None, product=product)
+        if request.method == "POST" and form.is_valid():
+            try:
+                reconfigure_variant(
+                    product.pk,
+                    form.cleaned_data["variant"].pk,
+                    form.cleaned_data["values"],
+                    form.cleaned_data["confirm"],
+                )
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                self.message_user(request, "ترکیب محصول با حفظ شناسه و موجودی تغییر کرد.")
+                return redirect("admin:catalog_product_change", product.pk)
+        return TemplateResponse(
+            request,
+            "admin/catalog/product/reconfigure.html",
+            {
+                **self.admin_site.each_context(request),
+                "title": "اصلاح ترکیب یا تبدیل محصول",
+                "product": product,
+                "form": form,
+                "variants": product.variants.all(),
+            },
+        )
+
+    class Media:
+        css = {"all": ("catalog/admin.css",)}
+        js = ("catalog/admin.js",)
+
+    list_display = (
+        "title",
+        "parent_sku",
+        "status",
+        "cover_preview",
+        "prices",
+        "inventory",
+        "availability",
+    )
+    list_filter = ("status", "kind", "primary_category", ProductStockFilter)
+    search_fields = ("title", "slug", "reserved_sku", "variants__sku")
+    actions = ("publish", "draft", "archive")
+    fieldsets = (
+        (
+            "اطلاعات محصول",
+            {
+                "fields": (
+                    "title",
+                    "slug",
+                    "primary_category",
+                    "parent_code",
+                    "summary",
+                    "description",
+                    "seo_title",
+                    "seo_description",
+                )
+            },
+        ),
+        (
+            "ویژگی‌های توصیفی",
+            {
+                "fields": ("descriptive_values", "descriptive_present"),
+                "classes": ("catalog-descriptive",),
+            },
+        ),
+        (
+            "قیمت‌گذاری و موجودی",
+            {
+                "fields": ("simple_price", "simple_stock", "simple_threshold", "prices"),
+                "classes": ("catalog-pricing",),
+            },
+        ),
+        (
+            "وضعیت انتشار و فروش",
+            {
+                "fields": (
+                    "publication",
+                    "selling_enabled",
+                    "confirm_archive",
+                    "published_at",
+                    "availability",
+                ),
+                "classes": ("catalog-publication",),
+            },
+        ),
+    )
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        try:
+            with transaction.atomic():
+                if request.method == "POST" and object_id:
+                    product = self.get_object(request, object_id)
+                    if product:
+                        Product.objects.select_for_update().get(pk=product.pk)
+                return super().changeform_view(request, object_id, form_url, extra_context)
+        except ValidationError as error:
+            request.catalog_save_error = error
+            return super().changeform_view(request, object_id, form_url, extra_context)
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        base = super().get_form(request, obj, change=change, **kwargs)
+        error = getattr(request, "catalog_save_error", None)
+        if error is None:
+            return base
+
+        class RejectedForm(base):
+            def clean(self):
+                data = super().clean()
+                if hasattr(error, "error_dict"):
+                    for field, errors in error.error_dict.items():
+                        self.add_error(field if field in self.fields else "publication", errors)
+                else:
+                    self.add_error(None, error)
+                return data
+
+        return RejectedForm
+
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and (
+            obj is None or obj.status != Product.Status.ARCHIVED
+        )
+
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .select_related("primary_category")
+            .prefetch_related("variants", "discounts__variants", "images")
+        )
+
+    @admin.display(description="کد محصول")
+    def parent_sku(self, product):
+        return product.catalog_sku
+
+    @admin.display(description="وضعیت فروش")
+    def availability(self, product):
+        if not product or product.status != Product.Status.PUBLISHED:
+            return product.get_status_display() if product else "—"
+        if not product.selling_enabled:
+            return "فروش غیرفعال"
+        return (
+            "موجود" if any(v.active and v.stock > 0 for v in product.variants.all()) else "ناموجود"
+        )
+
+    @admin.display(description="تصویر")
+    def cover_preview(self, product):
+        image = display_image(product)
+        if not image and product.status == Product.Status.DRAFT:
+            image = next(
+                (row for row in product.images.all() if not row.variant_id and row.file), None
+            )
+        if image and image.file:
+            return format_html(
+                '<img class="catalog-thumb" src="{}" alt="{}" width="56" height="56">',
+                image.file.url,
+                image.alt,
+            )
+        return "بدون تصویر"
+
+    @admin.display(description="قیمت (تومان)")
+    def prices(self, product):
+        bounds = price_range(product) if product and product.pk else None
+        if not bounds:
+            return "—"
+        low, high = bounds
+        return (
+            show_price(low)
+            if low == high
+            else format_html("{} تا {}", show_price(low), show_price(high))
+        )
+
+    @admin.display(description="کالاهای موجود")
+    def inventory(self, product):
+        return sum(item.active and item.stock > 0 for item in product.variants.all())
+
+    def save_related(self, request, form, formsets, change):
+        form.save_m2m()
+        product = form.instance
+        data = form.cleaned_data
+        final_status = data.get("publication") or product.status
+        if final_status == Product.Status.ARCHIVED:
+            assign_parent_sku(product)
+            set_status(product.pk, final_status)
+            for formset in formsets:
+                formset.new_objects = []
+                formset.changed_objects = []
+                formset.deleted_objects = []
+            return
+        if product.status == Product.Status.PUBLISHED:
+            Product.objects.filter(pk=product.pk).update(status=Product.Status.DRAFT)
+            product.status = Product.Status.DRAFT
+        if data.get("descriptive_present"):
+            values = data["descriptive_values"]
+            Specification.objects.filter(product=product).exclude(value__in=values).delete()
+            for value in values:
+                Specification.objects.get_or_create(product=product, value=value)
+        dimensions = set(product.variation_attributes.values_list("pk", flat=True))
+        existing = product.variants.exists()
+        proposed = []
+        for formset in formsets:
+            if formset.model is Variant:
+                for row in formset.forms:
+                    if row.instance.pk or row.has_changed():
+                        values = list(row.cleaned_data.get("selected_values", ()))
+                        ids = {value.attribute_id for value in values}
+                        if not ids or len(ids) != len(values):
+                            raise ValidationError("برای هر ویژگی دقیقاً یک مقدار انتخاب کنید.")
+                        proposed.append(ids)
+        if proposed:
+            if any(ids != proposed[0] for ids in proposed):
+                raise ValidationError("همهٔ تنوع‌ها باید ویژگی‌های یکسان داشته باشند.")
+            if existing and (product.kind != Product.Kind.VARIABLE or dimensions != proposed[0]):
+                raise ValidationError(
+                    "برای تغییر نوع یا ابعاد کالای موجود، ابتدا از گزینهٔ "
+                    "اصلاح ترکیب یا تبدیل محصول استفاده کنید."
+                )
+            if not existing:
+                product.kind = Product.Kind.VARIABLE
+                product.variation_attributes.set(proposed[0])
+        elif not existing and product.kind != Product.Kind.VARIABLE:
+            product.kind = Product.Kind.SIMPLE
+            product.variation_attributes.clear()
+        product.save(update_fields=["kind"])
+        if (
+            existing
+            and product.kind == Product.Kind.SIMPLE
+            and data["parent_code"]
+            and normalized(data["parent_code"]).upper() != product.catalog_sku
+            and not request.user.has_perm("catalog.change_variant")
+        ):
+            raise ValidationError({"parent_code": "مجوز تغییر کد کالا را ندارید."})
+        try:
+            assign_parent_sku(product, data["parent_code"])
+        except ValidationError as error:
+            raise ValidationError({"parent_code": error.messages}) from error
+        if product.kind == Product.Kind.VARIABLE:
+            if any(
+                data.get(field) is not None
+                for field in ("simple_price", "simple_stock", "simple_threshold")
+            ):
+                raise ValidationError("قیمت و موجودی را در ردیف تنوع وارد کنید.")
+        elif data.get("simple_price") is None and any(
+            data.get(field) is not None for field in ("simple_stock", "simple_threshold")
+        ):
+            raise ValidationError({"simple_price": "قیمت پایه را وارد کنید."})
+
+        if (
+            product.kind == Product.Kind.SIMPLE
+            and data.get("simple_price") is not None
+            and {"simple_price", "simple_stock", "simple_threshold"}.intersection(form.changed_data)
+        ):
+            variant = product.variants.first()
+            permission = "change" if variant else "add"
+            if not request.user.has_perm(f"catalog.{permission}_variant"):
+                raise ValidationError("مجوز تغییر کالای قابل فروش را ندارید.")
+            variant = variant or Variant(product=product)
+            variant.price = data["simple_price"]
+            if data["simple_threshold"] is not None:
+                variant.low_stock_threshold = data["simple_threshold"]
+            save_variant(variant, [])
+            if data["simple_stock"] is not None:
+                adjust_stock(variant.pk, quantity=data["simple_stock"])
+        for formset in formsets:
+            self.save_formset(request, form, formset, change)
+        set_status(product.pk, final_status)
+
+    def get_inlines(self, request, obj):
+        return (PriceInline, ImageInline, DiscountInline)
+
+    def save_formset(self, request, form, formset, change):
+        save_product_formset(formset, form.instance)
+
+    def update_status(self, request, queryset, status):
+        for product in queryset:
+            if not self.has_change_permission(request, product):
+                continue
+            try:
+                set_status(product.pk, status)
+            except ValidationError as error:
+                self.message_user(request, f"{product}: {' '.join(error.messages)}", messages.ERROR)
+            else:
+                self.message_user(request, f"{product}: وضعیت تغییر کرد.")
+
+    @admin.action(description="انتشار محصولات", permissions=["change"])
+    def publish(self, request, queryset):
+        self.update_status(request, queryset, Product.Status.PUBLISHED)
+
+    @admin.action(description="بازگشت به پیش‌نویس", permissions=["change"])
+    def draft(self, request, queryset):
+        self.update_status(request, queryset, Product.Status.DRAFT)
+
+    @admin.action(description="بایگانی محصولات", permissions=["change"])
+    def archive(self, request, queryset):
+        if request.POST.get("confirm_archive") == "yes":
+            self.update_status(request, queryset, Product.Status.ARCHIVED)
+            return None
+        return TemplateResponse(
+            request,
+            "admin/catalog/archive.html",
+            {
+                **self.admin_site.each_context(request),
+                "title": "تأیید بایگانی",
+                "products": queryset,
+            },
+        )
+
+
+class RelatedAdmin(admin.ModelAdmin):
+    def get_model_perms(self, request):
+        return {}
+
+    @transaction.atomic
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        if request.method == "POST":
+            current = self.get_object(request, object_id) if object_id else None
+            raw = str(current.product_id if current else request.POST.get("product", ""))
+            if raw.isascii() and raw.isdecimal() and len(raw) <= 19:
+                Product.objects.select_for_update().filter(pk=raw).first()
+        return super().changeform_view(request, object_id, form_url, extra_context)
+
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and (
+            obj is None or obj.product.status != Product.Status.ARCHIVED
+        )
+
+
+class VariantForm(forms.ModelForm):
+    selected_values = forms.ModelMultipleChoiceField(
+        label="مقادیر تنوع",
+        queryset=AttributeValue.objects.select_related("attribute"),
+        required=False,
+    )
+    quantity = forms.IntegerField(
+        label="موجودی نهایی",
+        min_value=0,
+        max_value=2147483647,
+        required=False,
+        help_text="برای حفظ موجودی فعلی این قسمت را خالی بگذارید.",
+    )
+
+    class Meta:
+        model = Variant
+        exclude = ("values", "stock")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["selected_values"] = self.instance.values.all()
+            for field in ("product", "sku", "selected_values"):
+                self.fields[field].disabled = True
+
+    def clean_sku(self):
+        return normalized(self.cleaned_data["sku"]).upper()
+
+    def clean(self):
+        data = super().clean()
+        product, values = data.get("product"), data.get("selected_values")
+        if not product or values is None:
+            return data
+        attributes = [value.attribute_id for value in values]
+        configured = set(product.variation_attributes.values_list("pk", flat=True))
+        if (
+            len(attributes) != len(set(attributes))
+            or set(attributes) != configured
+            or (product.kind == Product.Kind.VARIABLE) != bool(attributes)
+        ):
+            self.add_error("selected_values", "برای هر ویژگی تنوع محصول یک مقدار انتخاب کنید.")
+        if not self.instance.pk:
+            if (
+                product.kind == Product.Kind.SIMPLE
+                and product.reserved_sku
+                and data.get("sku")
+                and data["sku"] != product.reserved_sku
+            ):
+                self.add_error("sku", "کد کالای ساده باید با کد محصول یکسان باشد.")
+            if product.status != Product.Status.DRAFT:
+                self.add_error("product", "افزودن کالا فقط در وضعیت پیش‌نویس ممکن است.")
+            candidates = product.variants.prefetch_related("values")
+            selected = {value.pk for value in values}
+            if any({value.pk for value in item.values.all()} == selected for item in candidates):
+                self.add_error("selected_values", "ترکیب کالا تکراری است.")
+        elif product.status == Product.Status.PUBLISHED and not data.get("active"):
+            if not product.variants.filter(active=True).exclude(pk=self.instance.pk).exists():
+                self.add_error("active", "محصول منتشرشده باید کالای فعال داشته باشد.")
+        return data
+
+
+class StockFilter(admin.SimpleListFilter):
+    title = "وضعیت موجودی"
+    parameter_name = "stock_status"
+
+    def lookups(self, request, model_admin):
+        return tuple(LABELS.items())
+
+    def queryset(self, request, queryset):
+        if self.value() == "out":
+            return queryset.filter(stock=0)
+        if self.value() == "low":
+            return queryset.filter(stock__gt=0, stock__lte=F("low_stock_threshold"))
+        if self.value() == "in":
+            return queryset.filter(stock__gt=F("low_stock_threshold"))
+        return queryset
+
+
+@admin.register(Variant)
+class VariantAdmin(RelatedAdmin, ProtectedAdmin):
+    form = VariantForm
+    list_display = ("sku", "product", "price", "stock", "low_stock_threshold", "active", "status")
+    list_select_related = ("product",)
+    list_filter = (StockFilter, "active", "product")
+    search_fields = ("sku", "product__title")
+    autocomplete_fields = ("product",)
+    readonly_fields = ("stock",)
+
+    @admin.display(description="وضعیت موجودی")
+    def status(self, variant):
+        return LABELS[stock_status(variant)]
+
+    def save_model(self, request, obj, form, change):
+        save_variant(obj, form.cleaned_data["selected_values"])
+        if form.cleaned_data["quantity"] is not None:
+            adjust_stock(obj.pk, quantity=form.cleaned_data["quantity"])
+
+
+class ImageForm(forms.ModelForm):
+    file = forms.FileField(label="تصویر")
+
+    class Meta:
+        model = ProductImage
+        fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["product"].disabled = True
+            if self.instance.product.status == Product.Status.PUBLISHED and self.instance.cover:
+                self.fields["cover"].disabled = self.fields["variant"].disabled = True
+
+    def clean_file(self):
+        file = self.cleaned_data["file"]
+        if "file" in self.changed_data:
+            try:
+                return optimized_image(file)
+            finally:
+                file.seek(0)
+        return file
+
+    def clean(self):
+        data = super().clean()
+        if data.get("product") and data["product"].status == Product.Status.ARCHIVED:
+            self.add_error("product", "محصول بایگانی‌شده قابل تغییر نیست.")
+        return data
+
+
+@admin.register(ProductImage)
+class ProductImageAdmin(RelatedAdmin):
+    form = ImageForm
+    list_display = ("product", "variant", "alt", "cover", "position")
+    list_select_related = ("product", "variant")
+    list_filter = ("product", "cover")
+    search_fields = ("product__title", "alt")
+    autocomplete_fields = ("product", "variant")
+    actions = None
+
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and (
+            obj is None
+            or (
+                obj.product.status != Product.Status.ARCHIVED
+                and (not obj.cover or obj.product.status != Product.Status.PUBLISHED)
+            )
+        )
+
+    @transaction.atomic
+    def delete_view(self, request, object_id, extra_context=None):
+        image = self.get_object(request, object_id)
+        if request.method == "POST" and image:
+            Product.objects.select_for_update().get(pk=image.product_id)
+        return super().delete_view(request, object_id, extra_context)
+
+
+class DiscountForm(forms.ModelForm):
+    class Meta:
+        model = Discount
+        fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["product"].disabled = True
+
+    def clean(self):
+        data = super().clean()
+        product, variants = data.get("product"), data.get("variants")
+        if not product or variants is None:
+            return data
+        if product.status == Product.Status.ARCHIVED:
+            self.add_error("product", "محصول بایگانی‌شده قابل تغییر نیست.")
+        if variants.exclude(product=product).exists():
+            self.add_error("variants", "همهٔ کالاها باید متعلق به همین محصول باشند.")
+        targets = variants if variants.exists() else product.variants.all()
+        value = data.get("value")
+        if value and data.get("kind") == Discount.Kind.FIXED:
+            if targets.filter(price__lte=value).exists():
+                self.add_error("value", "تخفیف باید از قیمت کالا کمتر باشد.")
+        return data
+
+
+@admin.register(Discount)
+class DiscountAdmin(RelatedAdmin, ProtectedAdmin):
+    form = DiscountForm
+    list_display = ("product", "kind", "value", "active", "starts_at", "ends_at", "current")
+    list_select_related = ("product",)
+    list_filter = ("kind", "active", "product")
+    search_fields = ("product__title",)
+    autocomplete_fields = ("product", "variants")
+
+    @admin.display(description="در بازهٔ فعال", boolean=True)
+    def current(self, discount):
+        now = timezone.now()
+        return (
+            discount.active
+            and (not discount.starts_at or discount.starts_at <= now)
+            and (not discount.ends_at or now < discount.ends_at)
+        )
+
+
+class InlineVariantForm(forms.ModelForm):
+    selected_values = forms.ModelMultipleChoiceField(
+        label="مقادیر ویژگی‌ها",
+        queryset=AttributeValue.objects.select_related("attribute"),
+        required=False,
+    )
+    quantity = forms.IntegerField(
+        label="موجودی نهایی",
+        min_value=0,
+        max_value=2147483647,
+        required=False,
+        help_text="خالی بگذارید تا موجودی تغییر نکند.",
+    )
+
+    class Meta:
+        model = Variant
+        fields = ("sku", "price", "low_stock_threshold")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["selected_values"].widget = AttributeSelectMultiple(
+            choices=self.fields["selected_values"].choices
+        )
+        if self.instance.pk:
+            self.initial["selected_values"] = self.instance.values.all()
+            self.fields["sku"].disabled = self.fields["selected_values"].disabled = True
+            self.fields["quantity"].help_text = f"موجودی فعلی: {self.instance.stock}"
+
+    def clean(self):
+        data = super().clean()
+        if self.instance.pk and self.add_prefix("selected_values") in self.data:
+            submitted = set(self.data.getlist(self.add_prefix("selected_values")))
+            expected = {str(value.pk) for value in self.instance.values.all()}
+            if submitted != expected:
+                self.add_error("selected_values", "ترکیب کالای موجود قابل تغییر نیست.")
+        return data
+
+    def _get_validation_exclusions(self):
+        # The allocator validates submitted SKU values and supports multiple blank rows.
+        return super()._get_validation_exclusions() | {"sku"}
+
+    def clean_sku(self):
+        return normalized(self.cleaned_data["sku"]).upper()
+
+
+class AttributeSelectMultiple(forms.SelectMultiple):
+    def create_option(self, name, value, *args, **kwargs):
+        option = super().create_option(name, value, *args, **kwargs)
+        if hasattr(value, "instance"):
+            option["attrs"]["data-attribute"] = value.instance.attribute_id
+        return option
+
+
+class PriceInline(admin.StackedInline):
+    model = Variant
+    form = InlineVariantForm
+    fields = (
+        "selected_values",
+        "sku",
+        "price",
+        "quantity",
+        "low_stock_threshold",
+        "current_price",
+    )
+    readonly_fields = ("current_price",)
+    verbose_name = "تنوع محصول"
+    verbose_name_plural = "ویژگی‌ها و تنوع‌ها"
+    can_delete = False
+    extra = 0
+
+    def get_extra(self, request, obj=None, **kwargs):
+        return 1 if request.GET.get("add_variant") == "1" else 0
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(product__kind=Product.Kind.VARIABLE)
+
+    @admin.display(description="قیمت فعلی")
+    def current_price(self, variant):
+        return show_price(effective_price(variant)) if variant.pk else "—"
+
+
+class InlineImageForm(ImageForm):
+    def __init__(self, *args, **kwargs):
+        forms.ModelForm.__init__(self, *args, **kwargs)
+        self.fields["cover"].label = "تصویر اصلی"
+        self.fields["cover"].help_text = "در نبود تصویر اصلی، نخستین تصویر مشترک تازه انتخاب می‌شود."
+        self.fields["file"].help_text = "پس از خطای فرم، فایل تازه را دوباره انتخاب کنید."
+
+    confirm_remove = forms.BooleanField(label="حذف تصویر را تأیید می‌کنم", required=False)
+
+    def _get_validation_exclusions(self):
+        # The final formset validates the shared cover after removals and replacements.
+        return super()._get_validation_exclusions() | {"cover"}
+
+
+class ProductScopedFormSet(forms.BaseInlineFormSet):
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        for name in ("variant", "variants"):
+            if name in form.fields:
+                form.fields[name].queryset = (
+                    self.instance.variants.all() if self.instance.pk else Variant.objects.none()
+                )
+
+    def clean(self):
+        for form in self.forms:
+            if (
+                getattr(form, "cleaned_data", {}).get("DELETE")
+                and "confirm_remove" in form.fields
+                and not form.cleaned_data.get("confirm_remove")
+            ):
+                raise ValidationError("حذف تصویر را تأیید کنید.")
+        super().clean()
+
+
+class ImageInline(admin.StackedInline):
+    model = ProductImage
+    form = InlineImageForm
+    formset = ProductScopedFormSet
+    extra = 0
+    verbose_name = "تصویر"
+    verbose_name_plural = "تصاویر محصول"
+
+    def get_extra(self, request, obj=None, **kwargs):
+        return 1 if request.GET.get("add_image") == "1" else 0
+
+    fields = ("preview", "file", "alt", "cover", "position", "variant", "confirm_remove")
+    readonly_fields = ("preview",)
+
+    @admin.display(description="پیش‌نمایش و نقش تصویر")
+    def preview(self, image):
+        if image and image.file:
+            return format_html(
+                '<img class="catalog-thumb" src="{}" alt="{}" width="72"> <span>{}</span>',
+                image.file.url,
+                image.alt,
+                "تصویر اصلی" if image.cover else "تصویر گالری",
+            )
+        return "—"
+
+
+class DiscountInline(admin.StackedInline):
+    model = Discount
+    formset = ProductScopedFormSet
+    extra = 0
+    can_delete = False
+    verbose_name = "تخفیف"
+    verbose_name_plural = "تخفیف‌ها"
+
+    def get_extra(self, request, obj=None, **kwargs):
+        return 1 if request.GET.get("add_discount") == "1" else 0
+
+    fields = ("kind", "value", "active", "starts_at", "ends_at", "scope")
+    readonly_fields = ("scope",)
+
+    @admin.display(description="دامنهٔ تخفیف")
+    def scope(self, discount):
+        if discount and discount.pk and discount.variants.exists():
+            return "تخفیف محدود به کالاهای قبلی"
+        return "تمام کالاهای محصول"
+
+
+def save_product_formset(formset, product):
+    instances = formset.save(commit=False)
+    if formset.model is Variant:
+        if product.kind != Product.Kind.VARIABLE and instances:
+            raise ValidationError("کالای محصول ساده را در بخش قیمت‌گذاری وارد کنید.")
+        edits = {row.instance.pk: row for row in formset.forms if row.instance.pk}
+        new_rows = iter(row for row in formset.extra_forms if row.has_changed())
+        for variant in instances:
+            row = edits[variant.pk] if variant.pk else next(new_rows)
+            if not variant.pk:
+                last = (
+                    product.variants.order_by("-position")
+                    .values_list("position", flat=True)
+                    .first()
+                )
+                variant.position = 0 if last is None else last + 1
+            save_variant(variant, row.cleaned_data["selected_values"])
+            quantity = row.cleaned_data["quantity"]
+            if quantity is not None:
+                adjust_stock(variant.pk, quantity=quantity)
+        return
+    for instance in formset.deleted_objects:
+        instance.delete()
+    if formset.model is ProductImage:
+        changing = [image.pk for image in instances if image.pk]
+        if (
+            not product.images.filter(cover=True).exists()
+            and not formset.deleted_objects
+            and not any(image.cover for image in instances)
+        ):
+            shared = next(
+                (
+                    image
+                    for image in instances
+                    if not image.pk and not image.variant_id and image.file
+                ),
+                None,
+            )
+            if shared:
+                shared.cover = True
+        covers = ProductImage.objects.filter(product=product, cover=True)
+        if covers.exclude(pk__in=changing).count() + sum(image.cover for image in instances) > 1:
+            raise ValidationError("فقط یک تصویر اصلی انتخاب کنید.")
+        covers.filter(pk__in=changing).update(cover=False)
+        for image in instances:
+            image.clean()
+    for instance in instances:
+        instance.save()
+    formset.save_m2m()
+    if formset.model is Discount:
+        for discount in instances:
+            targets = discount.variants.all()
+            if not targets.exists():
+                targets = product.variants.all()
+            if (
+                discount.kind == Discount.Kind.FIXED
+                and targets.filter(price__lte=discount.value).exists()
+            ):
+                raise ValidationError("تخفیف ثابت باید کمتر از قیمت همهٔ کالاهای مشمول باشد.")
+
+
+class ReconfigureForm(forms.Form):
+    variant = forms.ModelChoiceField(label="کالای قابل فروش", queryset=Variant.objects.none())
+    values = forms.ModelMultipleChoiceField(
+        label="ترکیب جدید (برای محصول ساده خالی بگذارید)",
+        queryset=AttributeValue.objects.select_related("attribute"),
+        required=False,
+    )
+    confirm = forms.BooleanField(label="تغییر ترکیب یا نوع و پیامدهای آن را تأیید می‌کنم")
+
+    def __init__(self, *args, product, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["variant"].queryset = product.variants.all()

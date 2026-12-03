@@ -13,3 +13,5 @@ otp_secret = os.environ.get("OTP_DIGEST_SECRET", "")
 OTP_DIGEST_SECRET = (
     otp_secret if len(otp_secret) >= 32 and not otp_secret.startswith("replace-") else None
 )
+
+CATALOG_DEMO_ENABLED = True

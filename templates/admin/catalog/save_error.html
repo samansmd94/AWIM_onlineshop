@@ -1,0 +1,5 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <ul class="errorlist" role="alert">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  <p>تغییرات ذخیره نشد. برای اصلاح اطلاعات به فرم محصول برگردید.</p>
+{% endblock %}

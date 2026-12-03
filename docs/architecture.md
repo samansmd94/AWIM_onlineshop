@@ -25,3 +25,23 @@ Phase 2 adds shipping geography and a development SMS adapter. Customer sign-in 
 Shared customer account and authentication layouts wrap reusable form fields, validation feedback, and action styles. The address form filters cities by province on the server. A same-origin endpoint enhances selection with JavaScript and a standard form submission reloads city choices when scripting is unavailable.
 
 Django session selection runs before CSRF and authentication. The storefront principal provides an identity key and customer status with no staff privileges. Owner-scoped operations use the underlying identity explicitly. Django messages are session-backed, so storefront and admin feedback remain in their corresponding contexts.
+
+## Phase 3 catalog
+
+Catalog owns Category, Product, Variant, ProductImage, and Discount. Catalog services control publication, price resolution and locked inventory changes. Public selectors provide visibility, category, stock, featured, offer, search and SKU lookups for the later storefront. The development loader prepares sample products and original images without introducing orders or reviews.
+
+## Phase 3.1
+
+The catalog admin uses Django related formsets and one transaction that validates publication after related changes. Price and inventory remain owned by the SKU.
+
+## Phase 3.2
+
+The single assigned category is authoritative; legacy extra relationships are retained. Product kind derives from variation configuration, with existing SKU conversions guarded. The refined Persian administration and its verification are recorded in [Phase 3.2 verification](phase-3.2-verification.md). Phase 3 awaits final owner acceptance.
+
+## Phase 3.3
+
+The parent SKU is editable through the locked shared-namespace allocator; simple products share their default variant SKU and variable parent edits preserve variant SKUs. The consolidated variation editor infers dimensions from validated combinations, with pricing and inventory in a separate synchronized section. Existing descriptive specifications remain read-only, and new inline discounts are product-wide while legacy targeted discounts remain unchanged. No new migration or dependency is needed. See [Phase 3.3 verification](phase-3.3-verification.md) for actual checks, limitations and owner acceptance. Phase 3 remains open; Phase 4 is not authorized.
+
+## Phase 3.4
+
+Integrated descriptive attributes, controlled draft-only variation correction/conversion, and permission-checked transactional deletion of eligible catalog products preserve sellable identity and physical media. Additive catalog.0004 introduces durable retired SKU reservations; owner migration pending. See [Phase 3.4 verification](phase-3.4-verification.md) for results, historical fingerprint discrepancy, limitations and acceptance instructions. Phase 3 remains open.

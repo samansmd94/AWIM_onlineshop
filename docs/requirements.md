@@ -15,3 +15,27 @@ Use selective glassmorphism with graceful fallback, self-hosted fonts and icons,
 Customers may browse and shop with an incomplete profile. After OTP verification the storefront honors a validated storefront destination or returns home. Profile details are optional from the account dashboard. Phase 6 must collect missing customer and delivery details when checkout starts from the cart, before order confirmation and payment-provider redirection, and reuse saved profile and address information where appropriate.
 
 Staff and superuser identities may use OTP in the storefront as ordinary customers. The administrator context requires a separate password login. The contexts have isolated server-side sessions, cookies, CSRF secrets, login rotation, and logout. Inactive users are ineligible in both contexts. Address forms require an active province and an active city belonging to that province.
+
+## Phase 3 catalog
+
+Phase 3 supports one primary and optional additional categories, SKU-level fixed Toman pricing and inventory, percentage and fixed Toman promotions with scheduling, visible out-of-stock products, cover/gallery and variant images, dynamic attributes, automatic or manually supplied SKU identifiers, archival, and per-SKU low-stock thresholds. The development catalog contains 100 parent products across the seven approved primary categories.
+
+## Phase 3.1
+
+Phase 3.1 adds parent product administration, independent selling controls, a shared logical SKU for simple products, and integrated pricing, inventory, variations, images and discounts.
+
+## Phase 3.2
+
+The single assigned category is authoritative; legacy extra relationships are retained. Product kind derives from variation configuration, with existing SKU conversions guarded. The refined Persian administration and its verification are recorded in [Phase 3.2 verification](phase-3.2-verification.md). Phase 3 awaits final owner acceptance.
+
+## Phase 3.3
+
+The parent SKU is editable through the locked shared-namespace allocator; simple products share their default variant SKU and variable parent edits preserve variant SKUs. The consolidated variation editor infers dimensions from validated combinations, with pricing and inventory in a separate synchronized section. Existing descriptive specifications remain read-only, and new inline discounts are product-wide while legacy targeted discounts remain unchanged. No new migration or dependency is needed. See [Phase 3.3 verification](phase-3.3-verification.md) for actual checks, limitations and owner acceptance. Phase 3 remains open; Phase 4 is not authorized.
+
+## Phase 3.4
+
+Integrated descriptive attributes, controlled draft-only variation correction/conversion, and permission-checked transactional deletion of eligible catalog products preserve sellable identity and physical media. Additive catalog.0004 introduces durable retired SKU reservations; owner migration pending. See [Phase 3.4 verification](phase-3.4-verification.md) for results, historical fingerprint discrepancy, limitations and acceptance instructions. Phase 3 remains open.
+
+### Final Phase 3.4 closure preparation
+
+The product changelist omits the type column only; internal type and filtering remain. Owner applied catalog.0004 and verified 116 tests; final managed run passed 117 PostgreSQL tests and all technical checks. See [verification](phase-3.4-verification.md) for fresh database preservation evidence, owner checklist status, browser evidence and limitations. Phase 3 awaits formal acceptance and commit; Phase 4 remains unauthorized.

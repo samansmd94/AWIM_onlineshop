@@ -4,8 +4,8 @@
 |---|---|
 | 0 | Architecture and approval |
 | 1 | Environment, settings, assets, custom user, Persian admin labels, domestic mobile migration, documentation and tests. Closed at baseline commit `b7e2b27` |
-| 2 | OTP using existing domestic mobile identifiers, development SMS, profiles, geography foundation and addresses. Accepted. Final Git commit pending |
-| 3 | Catalog, SKU inventory and pricing, discounts, storage, administration, 100 demo products |
+| 2 | OTP using existing domestic mobile identifiers, development SMS, profiles, geography foundation and addresses. Closed at commit `48dcdce` |
+| 3 | Catalog, SKU inventory and pricing, discounts, storage, administration, 100 demo products. Awaiting owner acceptance |
 | 4 | Obtain visual approval covering homepage, cards, product detail, cart, auth, desktop/mobile navigation, typography, tokens, spacing, forms and motion. Then implement storefront, discovery and notifications |
 | 5 | Cart, guest cart merging, wishlist, saved items and HTMX |
 | 6 | Shipping rules, checkout collection of missing required customer and delivery information and reuse of saved details, reservations, orders, history and fulfillment |
@@ -23,3 +23,23 @@ At each gate report files, migrations, dependency changes, commands and verified
 - Schedule OTP cleanup using the existing retention command.
 - Add automated browser testing with Playwright.
 - Merge guest carts in Phase 5 and collect missing required customer and delivery information in Phase 6 checkout.
+
+## Phase 3.1
+
+Phase 3 and Phase 3.1 await final owner acceptance after development migration and browser verification. Phase 4 requires separate approval.
+
+## Phase 3.2
+
+The single assigned category is authoritative; legacy extra relationships are retained. Product kind derives from variation configuration, with existing SKU conversions guarded. The refined Persian administration and its verification are recorded in [Phase 3.2 verification](phase-3.2-verification.md). Phase 3 awaits final owner acceptance.
+
+## Phase 3.3
+
+The parent SKU is editable through the locked shared-namespace allocator; simple products share their default variant SKU and variable parent edits preserve variant SKUs. The consolidated variation editor infers dimensions from validated combinations, with pricing and inventory in a separate synchronized section. Existing descriptive specifications remain read-only, and new inline discounts are product-wide while legacy targeted discounts remain unchanged. No new migration or dependency is needed. See [Phase 3.3 verification](phase-3.3-verification.md) for actual checks, limitations and owner acceptance. Phase 3 remains open; Phase 4 is not authorized.
+
+## Phase 3.4
+
+Integrated descriptive attributes, controlled draft-only variation correction/conversion, and permission-checked transactional deletion of eligible catalog products preserve sellable identity and physical media. Additive catalog.0004 introduces durable retired SKU reservations; owner migration pending. See [Phase 3.4 verification](phase-3.4-verification.md) for results, historical fingerprint discrepancy, limitations and acceptance instructions. Phase 3 remains open.
+
+### Final Phase 3.4 closure preparation
+
+The product changelist omits the type column only; internal type and filtering remain. Owner applied catalog.0004 and verified 116 tests; final managed run passed 117 PostgreSQL tests and all technical checks. See [verification](phase-3.4-verification.md) for fresh database preservation evidence, owner checklist status, browser evidence and limitations. Phase 3 awaits formal acceptance and commit; Phase 4 remains unauthorized.

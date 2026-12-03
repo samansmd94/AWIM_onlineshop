@@ -76,3 +76,27 @@ The storefront uses a reusable native RTL confirmation dialog and a server
 confirmation page without JavaScript. Django messages stay in their respective
 sessions and the storefront renders escaped toast text. City selection updates
 automatically, with a no-script submit and a recovery control on request failure.
+
+## Phase 3 catalog
+
+Phase 3 uses UUID-derived uppercase SKU codes with a normalized manual override and database uniqueness. Sorted value IDs form a hashed unique combination signature. Price ranges include every active SKU including zero-stock SKUs. Promotions use inclusive start and exclusive end, choose the lowest positive effective price, and break ties by promotion ID. Percentage prices round half up in integer Toman. Fixed reductions that are no longer valid after a price change are ignored. Price and inventory belong to the SKU. Public visibility excludes products whose primary category has an inactive ancestor. See the [catalog verification guide](phase-3-verification.md) for storage and operational limits.
+
+## Phase 3.1
+
+Phase 3.1 separates sales from visibility, keeps featured flags for future homepage merchandising, and applies product-wide discounts to later SKUs. See the [SKU and storage decisions](phase-3.1-verification.md).
+
+## Phase 3.2
+
+The single assigned category is authoritative; legacy extra relationships are retained. Product kind derives from variation configuration, with existing SKU conversions guarded. The refined Persian administration and its verification are recorded in [Phase 3.2 verification](phase-3.2-verification.md). Phase 3 awaits final owner acceptance.
+
+## Phase 3.3
+
+The parent SKU is editable through the locked shared-namespace allocator; simple products share their default variant SKU and variable parent edits preserve variant SKUs. The consolidated variation editor infers dimensions from validated combinations, with pricing and inventory in a separate synchronized section. Existing descriptive specifications remain read-only, and new inline discounts are product-wide while legacy targeted discounts remain unchanged. No new migration or dependency is needed. See [Phase 3.3 verification](phase-3.3-verification.md) for actual checks, limitations and owner acceptance. Phase 3 remains open; Phase 4 is not authorized.
+
+## Phase 3.4
+
+Integrated descriptive attributes, controlled draft-only variation correction/conversion, and permission-checked transactional deletion of eligible catalog products preserve sellable identity and physical media. Additive catalog.0004 introduces durable retired SKU reservations; owner migration pending. See [Phase 3.4 verification](phase-3.4-verification.md) for results, historical fingerprint discrepancy, limitations and acceptance instructions. Phase 3 remains open.
+
+### Final Phase 3.4 closure preparation
+
+The product changelist omits the type column only; internal type and filtering remain. Owner applied catalog.0004 and verified 116 tests; final managed run passed 117 PostgreSQL tests and all technical checks. See [verification](phase-3.4-verification.md) for fresh database preservation evidence, owner checklist status, browser evidence and limitations. Phase 3 awaits formal acceptance and commit; Phase 4 remains unauthorized.

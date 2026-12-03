@@ -26,3 +26,23 @@ their existing closure state and contribution to rate limiting. The migration
 adds one column and does not backfill or delete challenge records.
 
 Model and form validation enforce the postal-code format. A database constraint remains pending deployment data audits.
+
+## Phase 3 catalog
+
+Catalog migration `0001_initial` adds parent categories, primary and additional category assignments, normalized attributes/values, product specifications, variation configuration and SKU value assignments, variants, promotions with optional SKU targets, and images. PostgreSQL constrains duplicate identifiers, combinations and covers, monetary positivity and discount windows. Product status and publication time support paginated public queries. Cross-relation consistency is checked by admin forms and locked workflows.
+
+## Phase 3.1
+
+Catalog migration `0002_product_selling_and_sku` adds a nullable parent code, sale flag and PostgreSQL sequence. Existing simple SKU values remain the source of their product codes.
+
+## Phase 3.2
+
+The single assigned category is authoritative; legacy extra relationships are retained. Product kind derives from variation configuration, with existing SKU conversions guarded. The refined Persian administration and its verification are recorded in [Phase 3.2 verification](phase-3.2-verification.md). Phase 3 awaits final owner acceptance.
+
+## Phase 3.3
+
+The parent SKU is editable through the locked shared-namespace allocator; simple products share their default variant SKU and variable parent edits preserve variant SKUs. The consolidated variation editor infers dimensions from validated combinations, with pricing and inventory in a separate synchronized section. Existing descriptive specifications remain read-only, and new inline discounts are product-wide while legacy targeted discounts remain unchanged. No new migration or dependency is needed. See [Phase 3.3 verification](phase-3.3-verification.md) for actual checks, limitations and owner acceptance. Phase 3 remains open; Phase 4 is not authorized.
+
+## Phase 3.4
+
+Integrated descriptive attributes, controlled draft-only variation correction/conversion, and permission-checked transactional deletion of eligible catalog products preserve sellable identity and physical media. Additive catalog.0004 introduces durable retired SKU reservations; owner migration pending. See [Phase 3.4 verification](phase-3.4-verification.md) for results, historical fingerprint discrepancy, limitations and acceptance instructions. Phase 3 remains open.

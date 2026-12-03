@@ -55,4 +55,4 @@ The owner reported **31 of 31 Phase 2.2 manual browser checks passed** with no r
 
 The closure session independently verified that development PostgreSQL lists accounts migrations 0001 through 0005 and shipping migrations 0001 through 0002 as applied. The migration plan is empty and the model consistency check found no changes. The full PostgreSQL suite rerun passed **76 tests in 1.13 seconds**, including the four concurrency cases. The original superuser OTP restriction remains historically unconfirmed.
 
-Phase 2 is accepted and awaits only the final Git commit. The [outstanding requirements](development-roadmap.md#outstanding-requirements) remain open.
+Phase 2 is closed at commit `48dcdce`. The [outstanding requirements](development-roadmap.md#outstanding-requirements) remain open.

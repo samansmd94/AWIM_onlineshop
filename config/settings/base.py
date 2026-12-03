@@ -32,6 +32,7 @@ def postgres_config():
 
 DEBUG = False
 INSTALLED_APPS = [
+    "apps.catalog.apps.CatalogConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",

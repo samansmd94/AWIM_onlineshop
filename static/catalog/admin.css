@@ -1,0 +1,32 @@
+.catalog-original { color: #b82028; }
+.catalog-effective { color: #16763f; }
+.catalog-option-picker { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .4rem; }
+
+.catalog-original { text-decoration: line-through; }
+.catalog-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
+#images-group, #variants-group, #discounts-group { min-width: 0; max-width: 100%; }
+#images-group .inline-related, #variants-group .inline-related, #discounts-group .inline-related {
+    min-width: 0; max-width: 100%; overflow-wrap: anywhere;
+}
+#images-group .form-row, #variants-group .form-row, #discounts-group .form-row { min-width: 0; }
+#images-group input, #images-group select, #variants-group input, #variants-group select,
+#discounts-group input, #discounts-group select { max-width: 100%; box-sizing: border-box; }
+#images-group .file-upload { overflow-wrap: anywhere; word-break: break-word; }
+.catalog-option-picker select { max-width: 100%; min-width: 0; }
+.catalog-option-picker ul { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .4rem; }
+.catalog-option-picker button { white-space: normal; }
+@media (max-width: 767px) {
+    #images-group .form-row > div, #variants-group .form-row > div, #discounts-group .form-row > div {
+        display: block; min-width: 0; width: auto;
+    }
+}
+.catalog-option-picker { align-items: center; }
+.catalog-option-picker button { flex: 0 0 auto; min-height: 32px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.catalog-option-picker select { flex: 0 1 auto; min-height: 32px; }
+.catalog-option-picker button:focus-visible { outline: 2px solid var(--link-fg); outline-offset: 2px; }
+.catalog-price-card { border: 1px solid var(--border-color); margin: 12px; min-width: 0; overflow-wrap: anywhere; }
+.catalog-price-card input { max-width: 100%; box-sizing: border-box; }
+.catalog-pricing [hidden], .catalog-option-picker + select[hidden] { display: none !important; }
+.catalog-descriptive { margin: 12px; max-width: 100%; min-width: 0; }
+.catalog-descriptive .catalog-option-picker { max-width: 100%; }
+.catalog-descriptive select[hidden] { display: none !important; }
