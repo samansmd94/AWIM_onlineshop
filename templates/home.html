@@ -1,5 +1,11 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static storefront %}
 {% block content %}
-  <h1 class="text-3xl font-bold text-brand">گرین جولری</h1>
-  <p class="mt-4">فروشگاه در حال آماده‌سازی است.</p>
+<section class="hero">
+  <div class="hero-copy"><p class="eyebrow">گرین جولری · زیورآلات و اکسسوری</p><h1>درخشش در<br>سادگی</h1><p>زیبایی در جزئیات کوچک؛ زیورآلاتی برای بیان سبک شخصی شما.</p><div class="hero-actions"><a class="store-button" href="{% url 'catalog:products' %}">کشف محصولات ←</a><a class="store-button secondary-button" href="#collections">مشاهده مجموعه‌ها</a></div></div>
+  <div class="hero-art"><img src="{% static 'storefront/photos/hero.webp' %}" alt="تصویر هنری نمایشی از زیورآلات طلایی در نور طبیعی" width="1440" height="960" fetchpriority="high"></div>
+</section>
+<section class="store-section" id="collections"><div class="section-heading"><div><p class="eyebrow">انتخاب به سبک شما</p><h2>دنیای زیورآلات</h2></div><a href="{% url 'catalog:products' %}">همه محصولات ←</a></div><div class="category-grid">{% for category in categories %}<a class="category-tile" href="{% url 'catalog:category' category.slug %}"><img src="{% static category.slug|category_photo %}" alt="" width="512" height="512" loading="lazy"><span>{{ category.name }} ←</span></a>{% empty %}<p>دسته‌بندی‌ها به‌زودی نمایش داده می‌شوند.</p>{% endfor %}</div></section>
+{% for title, items in groups %}{% if items %}<section class="store-section"><div class="section-heading"><h2>{{ title }}</h2><a href="{% if title == 'پیشنهادهای ویژه' %}{% url 'catalog:offers' %}{% else %}{% url 'catalog:products' %}{% endif %}">مشاهده همه ←</a></div><div class="product-grid">{% for item in items %}{% include "components/product_card.html" %}{% endfor %}</div></section>{% endif %}{% endfor %}
+<section class="editorial"><img src="{% static 'storefront/photos/editorial.webp' %}" alt="چیدمان هنری نمایشی زیورآلات" width="512" height="418"><div><p class="eyebrow">انتخابی برای هر روز</p><h2>داستان سبک شما</h2><p>سبک خود را با ترکیب زیورآلات و اکسسوری‌های دلخواه بسازید.</p><a class="store-button" href="{% url 'catalog:products' %}">مشاهده مجموعه‌ها</a></div></section>
+<section class="store-section brand-story"><p class="eyebrow">درباره گرین جولری</p><h2>زیبایی در جزئیات است.</h2><p>سادگی، ظرافت و توجه به جزئیات؛ برای انتخاب‌هایی که به سبک شما نزدیک‌اند.</p><a href="{% url 'catalog:info' 'about' %}">آشنایی بیشتر ←</a></section>
 {% endblock %}

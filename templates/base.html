@@ -10,11 +10,13 @@
 <body class="flex min-h-screen flex-col bg-canvas font-sans text-ink">
   <a class="sr-only focus:not-sr-only" href="#main">رفتن به محتوای اصلی</a>
   {% include "components/header.html" %}
-  <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-5 py-12">
+  <main id="main" tabindex="-1" class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-8">
     {% include "components/toasts.html" %}
     {% block content %}{% endblock %}
   </main>
   {% include "components/footer.html" %}
   <script defer src="{% static 'accounts/feedback.js' %}"></script>
+  <script defer src="{% static 'generated/htmx.min.js' %}"></script>
+  <script defer src="{% static 'storefront/store.js' %}"></script>
 </body>
 </html>

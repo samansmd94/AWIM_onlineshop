@@ -1,0 +1,14 @@
+<section class="detail-gallery" aria-label="تصاویر محصول" data-product-gallery>
+  <div class="gallery-stage">
+    {% if cover and cover.file %}
+    <a class="detail-photo" href="{{ preview|default:cover.file.url }}" data-zoom><img id="main-photo" src="{{ preview|default:cover.file.url }}" alt="{% if preview %}تصویر نمایشی دسته{% else %}{{ cover.alt }}{% endif %}" width="600" height="600"></a>
+    {% else %}<div class="detail-photo gallery-empty">تصویری موجود نیست.</div>{% endif %}
+    {% include "components/gallery_controls.html" %}
+  </div>
+  <div class="gallery">
+    {% if gallery_preview %}<a href="{{ gallery_preview }}" data-gallery {% if preview %}aria-current="true"{% endif %}><img src="{{ gallery_preview }}" alt="تصویر نمایشی دسته" width="80" height="80"></a>{% endif %}
+    {% for image in gallery %}{% if image.file %}<a href="{{ image.file.url }}" data-gallery {% if not preview and image.pk == cover.pk %}aria-current="true"{% endif %}><img src="{{ image.file.url }}" alt="{{ image.alt }}" width="80" height="80" loading="lazy"></a>{% endif %}{% endfor %}
+  </div>
+  <p class="muted text-sm gallery-help">{% if product.demo_key %}عکس‌های نمایشی دسته، عکس واقعی کالا یا تنوع نیستند؛ تصاویر اصلی نمونه در بندانگشتی‌ها حفظ شده‌اند. {% endif %}برای بزرگ‌نمایی تصویر را انتخاب کنید.</p>
+  <dialog id="image-zoom" class="zoom-dialog" aria-label="نمای بزرگ تصویر"><button type="button" data-close-zoom aria-label="بستن تصویر">{% include "components/icon.html" with icon="close" %}</button><img alt="">{% include "components/gallery_controls.html" %}</dialog>
+</section>

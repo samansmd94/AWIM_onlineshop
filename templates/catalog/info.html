@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}{{ heading }} | گرین جولری{% endblock %}
+{% block content %}<article class="glass info-page"><h1>{{ heading }}</h1><p>{{ body }}</p><p class="muted">محتوای راهنما پیش‌نویس است و پیش از آغاز فروش نیاز به تأیید مالک دارد.</p><a class="store-button" href="{% url 'home' %}">بازگشت به خانه</a></article>{% endblock %}

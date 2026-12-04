@@ -69,3 +69,6 @@ Thumbs.db
 Desktop.ini
 *.swp
 *.swo
+
+# Raw image-generation outputs (optimized curated storefront assets are tracked).
+/generated_images/

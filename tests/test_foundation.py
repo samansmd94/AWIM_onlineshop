@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 
+@pytest.mark.django_db
 def test_home_renders_persian_rtl(client):
     response = client.get(reverse("home"))
     assert response.status_code == 200

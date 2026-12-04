@@ -9,3 +9,5 @@ for (const name of ["arabic", "latin"]) {
   await copyFile(new URL(`files/${file}`, source), new URL(file, destination));
 }
 await copyFile(new URL("LICENSE", source), new URL("vazirmatn-LICENSE.txt", destination));
+
+await copyFile(new URL("../node_modules/htmx.org/dist/htmx.min.js", import.meta.url), new URL("htmx.min.js", destination));

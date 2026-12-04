@@ -100,3 +100,14 @@ Integrated descriptive attributes, controlled draft-only variation correction/co
 ### Final Phase 3.4 closure preparation
 
 The product changelist omits the type column only; internal type and filtering remain. Owner applied catalog.0004 and verified 116 tests; final managed run passed 117 PostgreSQL tests and all technical checks. See [verification](phase-3.4-verification.md) for fresh database preservation evidence, owner checklist status, browser evidence and limitations. Phase 3 awaits formal acceptance and commit; Phase 4 remains unauthorized.
+
+## Phase 4
+
+Phase 3 closed at b0889cf. Phase 4A approved; storefront SSR, discovery and detail implemented with existing catalog rules and shared sage/glass presentation. No cart/payment/review functionality or model changes. Managed 123 PostgreSQL tests passed. See [Phase 4 verification](phase-4-verification.md) for recovery, actual browser and preservation evidence, HTMX registry blocker and outstanding acceptance. Phase 4 remains open; Phase 5 not authorized.
+
+
+Phase 4.1 refinement: editorial ivory/sage storefront, generated photographic category and hero assets, restrained glass navigation, local HTMX 2.0.8 build integration, and light sage footer. See docs/phase-4.1-verification.md for provenance, actual checks and outstanding owner acceptance. Phase 4 remains open.
+
+## Phase 4 final closure preparation
+
+Owner approved Phase 4.2 and accepted five limitations: individual demo photography deferred, repeated HTMX gallery swaps deferred, Phase 9 accessibility/performance audits, historical CSS/media-fingerprint limits, and no downloadable screenshots. Preserve native links/disclosures and existing identity/pricing rules. See [verification](phase-4.2-verification.md).

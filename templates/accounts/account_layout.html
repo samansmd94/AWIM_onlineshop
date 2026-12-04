@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
   <div class="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
-    <nav aria-label="حساب کاربری" class="account-card self-start">
+    <nav aria-label="حساب کاربری" class="account-card account-sidebar self-start">
       <ul class="flex flex-wrap gap-3 md:flex-col">
         <li><a class="account-link" href="{% url 'accounts:dashboard' %}">نمای کلی حساب</a></li>
         <li><a class="account-link" href="{% url 'accounts:profile' %}">اطلاعات شخصی</a></li>

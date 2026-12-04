@@ -1,0 +1,35 @@
+from django import template
+
+register = template.Library()
+
+
+@register.filter
+def fa_number(value):
+    return str(value).translate(str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬"))
+
+
+@register.filter
+def toman(value):
+    return fa_number(f"{value:,}") if isinstance(value, int) else "—"
+
+
+@register.filter
+def category_photo(slug):
+    names = {"necklaces", "earrings", "rings", "bracelets", "anklets", "sets", "accessories"}
+    return f"storefront/photos/{slug if slug in names else 'editorial'}.webp"
+
+
+@register.simple_tag
+def product_preview(product, image):
+    from apps.catalog.demo_photos import demo_preview
+
+    return demo_preview(product, image)
+
+
+@register.simple_tag(takes_context=True)
+def navigation_categories(context):
+    from apps.catalog.context import visible_categories
+
+    if "categories" in context:
+        return context["categories"]
+    return visible_categories()

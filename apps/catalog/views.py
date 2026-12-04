@@ -1,0 +1,237 @@
+from django.core.paginator import Paginator
+from django.db.models import Prefetch
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_safe
+from django.views.decorators.vary import vary_on_headers
+
+from .context import visible_categories
+from .demo_photos import demo_preview
+from .models import AttributeValue, Category, Specification, Variant, normalized
+from .queries import public_products
+from .services import display_image, effective_price
+from .templatetags.storefront import toman
+
+
+def prepared(query):
+    return query.prefetch_related(
+        "images",
+        "discounts__variants",
+        "specification_set",
+        Prefetch(
+            "variants",
+            queryset=Variant.objects.filter(active=True).prefetch_related("values__attribute"),
+        ),
+    )
+
+
+def card(product, at, variants=None):
+    variants = list(product.variants.all()) if variants is None else variants
+    prices = [effective_price(v, at=at, discounts=product.discounts.all()) for v in variants]
+    return {
+        "product": product,
+        "image": display_image(product),
+        "price": min(prices, key=lambda p: p.effective),
+        "max_price": max(p.effective for p in prices),
+        "available": product.selling_enabled and any(v.stock > 0 for v in variants),
+    }
+
+
+def categories():
+    return visible_categories()
+
+
+@require_safe
+def home(request):
+    at = timezone.now()
+    base = public_products()
+    groups = [
+        ("تازه‌های فروشگاه", [card(p, at) for p in prepared(base)[:8]]),
+        ("منتخب گرین جولری", [card(p, at) for p in prepared(base.filter(featured=True))[:4]]),
+        (
+            "پیشنهادهای ویژه",
+            [card(p, at) for p in prepared(public_products(offers=True, at=at))[:4]],
+        ),
+    ]
+    return render(request, "home.html", {"groups": groups, "categories": categories()})
+
+
+def bounded_number(raw):
+    return int(raw) if raw and raw.isascii() and raw.isdecimal() and len(raw) <= 18 else None
+
+
+@require_safe
+@vary_on_headers("HX-Request")
+def listing(request, slug=None, offers=False):
+    category_slug = slug or request.GET.get("category", "")[:80]
+    category = get_object_or_404(Category, slug=category_slug) if category_slug else None
+    if category and not category.hierarchy_active():
+        raise Http404
+    query = normalized(request.GET.get("q", "")[:120])[:120]
+    available = request.GET.get("available") == "1"
+    at = timezone.now()
+    discounted = offers or request.GET.get("discount") == "1"
+    products = prepared(
+        public_products(
+            category=category,
+            descendants=True,
+            search=query,
+            offers=discounted,
+            available=True if available else None,
+            at=at,
+        )
+    )
+    low = bounded_number(request.GET.get("min"))
+    high = bounded_number(request.GET.get("max"))
+    selected = request.GET.getlist("value")[:20]
+    selected_ids = {n for raw in selected if (n := bounded_number(raw)) is not None}
+    rows = []
+    for product in products:
+        specs = {spec.value_id for spec in product.specification_set.all()}
+        qualifying = []
+        for variant in product.variants.all():
+            price = effective_price(variant, at=at, discounts=product.discounts.all())
+            if not selected_ids <= specs | {v.pk for v in variant.values.all()}:
+                continue
+            if available and (not product.selling_enabled or not variant.stock):
+                continue
+            if discounted and not price.discount_amount:
+                continue
+            if low is not None and price.effective < low:
+                continue
+            if high is not None and price.effective > high:
+                continue
+            qualifying.append(variant)
+        if qualifying:
+            rows.append(card(product, at, qualifying))
+    sort = request.GET.get("sort", "")
+    if sort in {"price", "-price"}:
+        rows.sort(key=lambda r: r["price"].effective, reverse=sort == "-price")
+    page = Paginator(rows, 20).get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
+    return render(
+        request,
+        "catalog/results.html"
+        if request.headers.get("HX-Request") == "true"
+        else "catalog/list.html",
+        {
+            "page": page,
+            "category": category,
+            "categories": categories(),
+            "q": query,
+            "offers": offers,
+            "discounted": discounted,
+            "category_slug": slug,
+            "params": params.urlencode(),
+            "sort": sort,
+            "available": available,
+            "low": low,
+            "high": high,
+            "values": AttributeValue.objects.select_related("attribute"),
+            "selected_ids": selected_ids,
+            "heading": category.name if slug else ("پیشنهادهای ویژه" if offers else "همه محصولات"),
+        },
+    )
+
+
+@require_safe
+def suggestions(request):
+    query = normalized(request.GET.get("q", "")[:120])[:120]
+    results = []
+    if len(query) >= 2:
+        results = [
+            {"title": p.title, "url": reverse("catalog:detail", args=[p.slug])}
+            for p in public_products(search=query)[:6]
+        ]
+    return JsonResponse({"results": results})
+
+
+@require_safe
+def detail(request, slug):
+    product = get_object_or_404(prepared(public_products()), slug=slug)
+    at = timezone.now()
+    variants = []
+    active = list(product.variants.all())
+    for variant in active:
+        price = effective_price(variant, at=at, discounts=product.discounts.all())
+        image = display_image(product, variant)
+        variants.append(
+            {
+                "id": variant.pk,
+                "sku": variant.sku,
+                "label": "، ".join(str(v) for v in variant.values.all()) or "مدل اصلی",
+                "price": price.effective,
+                "original": price.original,
+                "price_text": toman(price.effective),
+                "original_text": toman(price.original),
+                "stock": variant.stock if product.selling_enabled else 0,
+                "image": image.file.url if image else "",
+                "preview": demo_preview(product, image) if image and not image.variant_id else "",
+            }
+        )
+    requested = request.GET.get("variant")
+    selected = next((v for v in variants if str(v["id"]) == requested), None)
+    if requested is not None and selected is None:
+        raise Http404
+    if selected is None and len(variants) == 1:
+        selected = variants[0]
+    quantity = bounded_number(request.GET.get("quantity"))
+    if "quantity" in request.GET and (
+        selected is None or quantity is None or not 1 <= quantity <= selected["stock"]
+    ):
+        return render(request, "400.html", status=400)
+    related = prepared(public_products(category=product.primary_category).exclude(pk=product.pk))[
+        :4
+    ]
+    cover = display_image(
+        product, next((v for v in active if selected and v.pk == selected["id"]), None)
+    )
+    cover_preview = demo_preview(product, cover) if cover and not cover.variant_id else ""
+    gallery_preview = cover_preview or next((v["preview"] for v in variants if v["preview"]), "")
+    return render(
+        request,
+        "catalog/detail.html",
+        {
+            "product": product,
+            "categories": categories(),
+            "variants": variants,
+            "selected": selected,
+            "quantity": quantity or 1,
+            "gallery": [
+                i
+                for i in product.images.all()
+                if not i.variant_id or i.variant_id in {v.pk for v in active}
+            ],
+            "cover": cover,
+            "preview": cover_preview,
+            "gallery_preview": gallery_preview,
+            "specifications": Specification.objects.filter(product=product).select_related(
+                "value__attribute"
+            ),
+            "related": [card(p, at) for p in related],
+        },
+    )
+
+
+PAGES = {
+    "about": ("درباره ما", "گرین جولری، فروشگاه زیورآلات و اکسسوری با نگاه به زیبایی روزمره."),
+    "contact": ("تماس با ما", "اطلاعات تماس رسمی پس از تأیید مالک فروشگاه منتشر می‌شود."),
+    "faq": ("پرسش‌های متداول", "برای مشاهده قیمت و موجودی، صفحه هر محصول را بررسی کنید."),
+    "shipping": ("ارسال سفارش", "جزئیات ارسال پس از تأیید ضوابط فروشگاه اعلام خواهد شد."),
+    "returns": ("بازگشت کالا", "شرایط بازگشت کالا در دست بررسی و تأیید است."),
+    "privacy": ("حریم خصوصی", "متن نهایی سیاست حریم خصوصی پیش از آغاز فروش تأیید خواهد شد."),
+    "terms": ("شرایط استفاده", "شرایط نهایی خرید و استفاده پیش از آغاز فروش تأیید خواهد شد."),
+}
+
+
+@require_safe
+def information(request, slug):
+    if slug not in PAGES:
+        raise Http404
+    title, body = PAGES[slug]
+    return render(
+        request, "catalog/info.html", {"heading": title, "body": body, "categories": categories()}
+    )

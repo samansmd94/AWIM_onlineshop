@@ -1,3 +1,9 @@
-<footer class="border-t border-brand/20">
-  <p class="mx-auto max-w-6xl px-5 py-5">گرین جولری</p>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand"><strong class="wordmark">گرین جولری</strong><p lang="en" dir="ltr">GREEN JEWELRY</p><p>درخشش در سادگی؛ انتخابی برای استایل شخصی شما.</p></div>
+    <nav aria-label="فروشگاه"><h2>فروشگاه</h2><a href="{% url 'catalog:products' %}">همه محصولات</a><a href="{% url 'catalog:offers' %}">پیشنهادهای ویژه</a>{% for c in categories %}<a href="{% url 'catalog:category' c.slug %}">{{ c.name }}</a>{% endfor %}</nav>
+    <nav aria-label="راهنمای مشتری"><h2>راهنمای مشتری</h2><a href="{% url 'catalog:info' 'faq' %}">پرسش‌های متداول</a><a href="{% url 'catalog:info' 'shipping' %}">ارسال سفارش</a><a href="{% url 'catalog:info' 'returns' %}">بازگشت کالا</a><a href="{% url 'accounts:dashboard' %}">حساب کاربری</a></nav>
+    <nav aria-label="اطلاعات فروشگاه"><h2>آشنایی با ما</h2><a href="{% url 'catalog:info' 'about' %}">درباره ما</a><a href="{% url 'catalog:info' 'contact' %}">تماس با ما</a><a href="{% url 'catalog:info' 'privacy' %}">حریم خصوصی</a><a href="{% url 'catalog:info' 'terms' %}">شرایط استفاده</a></nav>
+    <p class="footer-bottom">گرین جولری — تمامی حقوق محفوظ است.</p>
+  </div>
 </footer>
