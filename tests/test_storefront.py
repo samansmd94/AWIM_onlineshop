@@ -148,7 +148,8 @@ def test_editorial_design_and_local_assets(client):
     assert "/static/storefront/photos/editorial.webp" in html
     assert "/static/generated/htmx.min.js" in html
     assert "hero-ring" not in html
-    assert "علاقه‌مندی‌ها، به‌زودی" in html
+    assert 'href="/wishlist/"' in html
+    assert 'href="/cart/"' in html
 
 
 def test_demo_preview_preserves_nonlegacy_images(settings, tmp_path):
@@ -235,3 +236,25 @@ def test_gallery_empty_component():
     assert "تصویری موجود نیست." in html
     assert 'id="main-photo"' not in html
     assert "data-gallery-controls hidden" in html
+
+
+def test_mobile_logout_and_collapsed_categories(client):
+    from apps.accounts.models import User
+    from apps.accounts.session import CUSTOMER_BACKEND, SESSION_CONTEXT
+
+    html = client.get(reverse("home")).content.decode()
+    assert '<details class="menu-categories">' in html
+    assert 'class="compact-navigation mobile-logout"' not in html
+    user = User.objects.create_user("09123456789", mobile_verified_at=timezone.now())
+    client.force_login(user, backend=CUSTOMER_BACKEND)
+    session = client.session
+    session[SESSION_CONTEXT] = "customer"
+    session.save()
+    html = client.get(reverse("home")).content.decode()
+    menu = html.split('class="glass category-menu-panel"')[1].split('class="desktop-nav"')[0]
+    assert 'class="compact-navigation mobile-logout"' in menu
+    assert reverse("accounts:confirm_sign_out") in menu
+    assert 'data-confirm-open="customer-logout"' in menu
+    assert "desktop-logout" in html
+    assert html.count('id="customer-logout"') == 1
+    assert client.get(reverse("accounts:sign_out")).status_code == 405

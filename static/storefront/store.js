@@ -59,7 +59,6 @@ if (filter) {
     window.addEventListener("popstate", () => location.reload());
 }
 const initializedGalleries = new WeakSet();
-const variantHandlers = new WeakMap();
 function initializeGallery(root) {
     if (initializedGalleries.has(root)) return;
     initializedGalleries.add(root);
@@ -133,44 +132,73 @@ function initializeGallery(root) {
         zoom.querySelector("[data-close-zoom]").addEventListener("click", () => zoom.close());
         zoom.addEventListener("close", () => opener.focus());
     }
-    const variant = scope.querySelector("[data-variant]");
+    const variant = scope.querySelector("#variant");
     const quantity = scope.querySelector("#quantity");
-    const payload = scope.querySelector("#variant-data");
-    if (!variant || !quantity || !payload) return;
-    variantHandlers.get(variant)?.abort();
-    const controller = new AbortController();
-    variantHandlers.set(variant, controller);
-    const options = {signal: controller.signal};
-    const variants = JSON.parse(payload.textContent);
+    const purchase = scope.querySelector("[data-detail-purchase]");
+    if (!variant || !quantity || !purchase) return;
+    const submit = purchase.querySelector("button");
+    const purchaseQuantity = purchase.elements.quantity;
     const steps = [...scope.querySelectorAll("[data-step]")];
-    const sync = () => steps.forEach(button => { button.disabled = quantity.disabled; });
-    variant.addEventListener("change", () => {
-        const item = variants.find(v => String(v.id) === variant.value);
+    scope.querySelector("[data-enhanced-quantity]").hidden = false;
+    purchaseQuantity.hidden = true;
+    scope.querySelectorAll("[data-enhancement-fallback]").forEach(el => el.hidden = true);
+    let resolved = purchase.elements.variant.value, revision = 0;
+    let controller;
+    function sync() {
+        purchase.elements.variant.value = resolved;
+        purchaseQuantity.value = quantity.value;
+        purchaseQuantity.max = quantity.max;
+        steps.forEach(button => button.disabled = quantity.disabled);
+        submit.disabled = !resolved || quantity.disabled;
+    }
+    variant.addEventListener("change", async () => {
+        const current = ++revision;
+        controller?.abort();
+        controller = new AbortController();
+        resolved = "";
+        quantity.disabled = true;
         const price = scope.querySelector("#detail-price");
         const stock = scope.querySelector("#detail-stock");
         const sku = scope.querySelector("#detail-sku");
-        if (!item) {
-            price.textContent = "مدل را انتخاب کنید"; stock.textContent = "ابتدا مدل را انتخاب کنید";
-            sku.textContent = ""; quantity.disabled = true; sync(); return;
+        price.textContent = "در حال بررسی…";
+        stock.textContent = "در حال بررسی مدل";
+        sku.textContent = "";
+        sync();
+        try {
+            const response = await fetch(variant.dataset.selectionUrl + "?" + new URLSearchParams({variant: variant.value}), {signal: controller.signal});
+            if (!response.ok) throw new Error();
+            const item = await response.json();
+            if (current !== revision || String(item.id) !== variant.value) return;
+            price.replaceChildren();
+            if (item.original_text !== item.price_text) {
+                const old = document.createElement("del");
+                old.textContent = item.original_text;
+                price.append(old, " ");
+            }
+            price.append(item.price_text + " تومان");
+            stock.textContent = item.stock ? "موجود" : "ناموجود برای خرید";
+            sku.textContent = item.sku;
+            resolved = String(item.id);
+            quantity.disabled = !item.stock;
+            quantity.max = item.stock;
+            quantity.value = "1";
+            const url = item.preview || item.image;
+            const target = links.findIndex(link => link.getAttribute("href") === url);
+            if (target >= 0) select(target);
+        } catch (error) {
+            if (current !== revision) return;
+            price.textContent = "مدل در دسترس نیست";
+            stock.textContent = "انتخاب مدل را دوباره بررسی کنید.";
         }
-        price.replaceChildren();
-        if (item.original_text !== item.price_text) {
-            const old = document.createElement("del");
-            old.textContent = item.original_text; price.append(old, " ");
-        }
-        price.append(item.price_text + " تومان");
-        stock.textContent = item.stock ? "موجود" : "ناموجود برای خرید";
-        sku.textContent = item.sku;
-        quantity.disabled = !item.stock; quantity.max = item.stock; quantity.value = "1"; sync();
-        const url = item.preview || item.image;
-        const target = links.findIndex(link => link.getAttribute("href") === url);
-        if (target >= 0) select(target);
-    }, options);
+        sync();
+    });
     const clamp = value => String(Math.max(1, Math.min(Number(quantity.max), Math.floor(Number(value) || 1))));
-    quantity.addEventListener("change", () => { quantity.value = clamp(quantity.value); }, options);
+    quantity.addEventListener("change", () => { quantity.value = clamp(quantity.value); sync(); });
+    quantity.addEventListener("input", sync);
     steps.forEach(button => button.addEventListener("click", () => {
         if (!quantity.disabled) quantity.value = clamp(Number(quantity.value) + Number(button.dataset.step));
-    }, options));
+        sync();
+    }));
     sync();
 }
 function initializeGalleries() {
@@ -186,8 +214,18 @@ if (filterPanel) {
     syncPanel();
     mobile.addEventListener("change", syncPanel);
 }
+const menuBreakpoint = matchMedia("(max-width: 1100px)");
+function resetMenuCategories(menu) {
+    const categories = menu.querySelector(".menu-categories");
+    if (categories) categories.open = !menuBreakpoint.matches;
+}
+for (const menu of document.querySelectorAll(".category-menu")) {
+    resetMenuCategories(menu);
+    menu.addEventListener("toggle", () => { if (!menu.open) resetMenuCategories(menu); });
+    menuBreakpoint.addEventListener("change", () => { menu.open = false; resetMenuCategories(menu); });
+}
 document.addEventListener("keydown", event => {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
     const menu = document.querySelector(".category-menu[open]");
     if (menu) { menu.open = false; menu.querySelector("summary").focus(); }
 });
@@ -199,3 +237,131 @@ document.addEventListener("htmx:afterSwap", () => {
     const menu = document.querySelector(".category-menu[open]");
     if (menu) menu.open = false;
 });
+
+
+// Serialize all automatic mutations in this document. A newer absolute quantity
+// is queued, not aborted, because a submitted transaction may already commit.
+const quantityQueue = new Map();
+let quantityBusy = false;
+let quantityTimer;
+const asciiDigits = value => String(value).replace(/[۰-۹٠-٩]/g, d => {
+    const n = "۰۱۲۳۴۵۶۷۸۹".indexOf(d);
+    return n >= 0 ? n : "٠١٢٣٤٥٦٧٨٩".indexOf(d);
+});
+const faDigits = value => String(value).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+function enhanceCart() {
+    document.querySelectorAll("[data-auto-quantity] [data-enhancement-fallback]").forEach(el => el.hidden = true);
+}
+function enqueue(form, delay = 0) {
+    const input = form.elements.quantity;
+    const number = asciiDigits(input.value);
+    const status = form.querySelector("[data-quantity-status]");
+    if (!/^\d+$/.test(number) || Number(number) < 1 || Number(number) > Number(input.dataset.max)) {
+        quantityQueue.delete(form.elements.variant.value);
+        status.textContent = "تعداد واردشده معتبر نیست.";
+        return;
+    }
+    status.textContent = "";
+    quantityQueue.set(form.elements.variant.value, number);
+    clearTimeout(quantityTimer);
+    quantityTimer = setTimeout(drainQuantities, delay);
+}
+async function drainQuantities() {
+    if (quantityBusy) return;
+    quantityBusy = true;
+    try {
+        while (quantityQueue.size) {
+            const [id, value] = quantityQueue.entries().next().value;
+            quantityQueue.delete(id);
+            const form = [...document.querySelectorAll("[data-auto-quantity]")].find(f => f.elements.variant.value === id);
+            if (!form) continue;
+            const data = new FormData(form);
+            data.set("quantity", value);
+            data.set("automatic", "1");
+            form.setAttribute("aria-busy", "true");
+            const response = await fetch(form.action, {method:"POST", body:data, credentials:"same-origin"});
+            if (!response.ok) throw new Error();
+            const next = new DOMParser().parseFromString(await response.text(), "text/html");
+            const main = next.querySelector("#main");
+            if (!main || !main.querySelector(".shopping-page")) throw new Error();
+            const active = document.activeElement;
+            const focusedForm = active?.closest("[data-auto-quantity]");
+            const focusId = focusedForm?.elements.variant.value;
+            const focusStep = active?.dataset.shoppingStep;
+            document.querySelector("#main").replaceWith(main);
+            for (const key of ["desktop-cart-count","mobile-cart-count","desktop-favorite-count","mobile-favorite-count"]) {
+                const replacement = next.getElementById(key);
+                if (replacement) document.getElementById(key)?.replaceWith(replacement);
+            }
+            for (const f of document.querySelectorAll("[data-auto-quantity]")) {
+                const pending = quantityQueue.get(f.elements.variant.value);
+                if (pending !== undefined) f.elements.quantity.value = faDigits(pending);
+                if (f.elements.variant.value === focusId) {
+                    const target = focusStep ? [...f.querySelectorAll("[data-shopping-step]")].find(b => b.dataset.shoppingStep === focusStep) : f.elements.quantity;
+                    target?.focus({preventScroll:true});
+                }
+            }
+            window.htmx?.process(main);
+            enhanceCart();
+            document.dispatchEvent(new CustomEvent("htmx:afterSwap"));
+        }
+    } catch {
+        quantityQueue.clear();
+        for (const form of document.querySelectorAll("[data-auto-quantity]")) {
+            form.removeAttribute("aria-busy");
+            form.elements.quantity.value = faDigits(form.elements.quantity.dataset.current);
+            form.querySelector("[data-quantity-status]").textContent = "ارتباط برقرار نشد؛ صفحه را تازه کنید و دوباره تلاش کنید.";
+        }
+    } finally { quantityBusy = false; }
+}
+document.addEventListener("click", event => {
+    const button = event.target.closest("[data-shopping-step]");
+    if (!button) return;
+    const form = button.closest("[data-auto-quantity]");
+    if (!form) return;
+    const input = form.elements.quantity;
+    const value = Number(asciiDigits(input.value)) || Number(input.dataset.current);
+    input.value = faDigits(Math.max(1, Math.min(Number(input.dataset.max), value + Number(button.dataset.shoppingStep))));
+    enqueue(form);
+});
+document.addEventListener("input", event => {
+    const form = event.target.closest("[data-auto-quantity]");
+    if (form && event.target === form.elements.quantity) enqueue(form, 400);
+});
+document.addEventListener("submit", event => {
+    const form = event.target;
+    if (form.matches("[data-auto-quantity]")) { event.preventDefault(); enqueue(form); }
+    else if (quantityBusy || quantityQueue.size) {
+        event.preventDefault();
+        const status = document.querySelector("[data-quantity-status]");
+        if (status) status.textContent = "لطفاً تا پایان به‌روزرسانی تعداد صبر کنید.";
+    }
+});
+document.addEventListener("htmx:afterSwap", enhanceCart);
+enhanceCart();
+
+// HTMX may handle a form before the bubbling submit listener runs.
+// Guard transport itself while an absolute quantity mutation is outstanding.
+document.addEventListener("htmx:beforeRequest", event => {
+    if (!event.detail.elt?.closest(".shopping-page")) return;
+    if (quantityBusy || quantityQueue.size) {
+        event.preventDefault();
+        const status = document.querySelector("[data-quantity-status]");
+        if (status) status.textContent = "لطفاً تا پایان به‌روزرسانی تعداد صبر کنید.";
+    }
+});
+for (const name of ["htmx:sendError", "htmx:responseError", "htmx:timeout"]) {
+    document.addEventListener(name, event => {
+        const page = event.detail.elt?.closest(".shopping-page");
+        if (!page) return;
+        let status = page.querySelector("[data-shopping-transport-error]");
+        if (!status) {
+            status = document.createElement("p");
+            status.dataset.shoppingTransportError = "";
+            status.className = "shopping-warning";
+            status.setAttribute("role", "alert");
+            page.prepend(status);
+        }
+        status.textContent = "ارتباط برقرار نشد؛ صفحه را تازه کنید و دوباره تلاش کنید.";
+    });
+}

@@ -9,6 +9,7 @@ urlpatterns = [
     path("offers/", views.listing, {"offers": True}, name="offers"),
     path("search/", views.listing, name="search"),
     path("suggestions/", views.suggestions, name="suggestions"),
+    path("product/<str:slug>/selection/", views.variant_selection, name="selection"),
     path("product/<str:slug>/", views.detail, name="detail"),
     path("info/<slug:slug>/", views.information, name="info"),
 ]

@@ -6,5 +6,6 @@
   <div class="flex flex-wrap gap-3">
     <a class="account-primary" href="{% url 'home' %}">ادامه خرید</a>
     <a class="account-secondary" href="{% url 'accounts:profile' %}">ویرایش اطلاعات شخصی</a>
+    <a class="button-danger logout-button" href="{% url 'accounts:confirm_sign_out' %}" data-confirm-open="customer-logout">{% include "components/icon.html" with icon="logout" %}خروج از حساب کاربری</a>
   </div>
 {% endblock %}

@@ -4,11 +4,12 @@
     {% if preview %}<img src="{{ preview }}" alt="تصویر نمایشی دسته {{ item.product.primary_category.name }}" loading="lazy" width="418" height="418"><span class="demo-note">تصویر نمایشی دسته</span>{% elif item.image %}<img src="{{ item.image.file.url }}" alt="{{ item.image.alt }}" loading="lazy" width="400" height="400">{% endif %}
     {% if item.price.discount_amount %}<span class="offer-badge">پیشنهاد ویژه</span>{% endif %}
   </a>
-  <button class="card-favorite" type="button" disabled aria-label="علاقه‌مندی‌ها، به‌زودی">{% include "components/icon.html" with icon="heart" %}</button>
+  {% include "shopping/favorite.html" with product=item.product favorite_class="card-favorite" %}
   <div class="product-copy">
     <p class="muted text-xs">{{ item.product.primary_category.name }}</p>
     <h3><a href="{% url 'catalog:detail' item.product.slug %}">{{ item.product.title }}</a></h3>
     <p class="price">{% if item.price.discount_amount %}<del>{{ item.price.original|toman }}</del> {% endif %}{{ item.price.effective|toman }}{% if item.max_price != item.price.effective %} تا {{ item.max_price|toman }}{% endif %} تومان</p>
+    {% if item.available %}{% if item.variant %}<form method="post" action="{% url 'cart:action' 'add' %}">{% csrf_token %}<input type="hidden" name="product" value="{{ item.product.pk }}"><input type="hidden" name="variant" value="{{ item.variant.pk }}"><input type="hidden" name="quantity" value="1"><button class="shopping-card-add">افزودن به سبد خرید</button></form>{% else %}<a class="shopping-card-add" href="{% url 'catalog:detail' item.product.slug %}">انتخاب مدل</a>{% endif %}{% endif %}
     {% if not item.available %}<p class="muted text-sm">ناموجود برای خرید</p>{% endif %}
   </div>
 </article>

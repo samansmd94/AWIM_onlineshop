@@ -1,9 +1,11 @@
+from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Prefetch
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from django.views.decorators.vary import vary_on_headers
 
@@ -35,6 +37,7 @@ def card(product, at, variants=None):
         "image": display_image(product),
         "price": min(prices, key=lambda p: p.effective),
         "max_price": max(p.effective for p in prices),
+        "variant": variants[0] if product.kind == "simple" and len(variants) == 1 else None,
         "available": product.selling_enabled and any(v.stock > 0 for v in variants),
     }
 
@@ -149,10 +152,7 @@ def suggestions(request):
     return JsonResponse({"results": results})
 
 
-@require_safe
-def detail(request, slug):
-    product = get_object_or_404(prepared(public_products()), slug=slug)
-    at = timezone.now()
+def variant_options(product, at):
     variants = []
     active = list(product.variants.all())
     for variant in active:
@@ -167,11 +167,39 @@ def detail(request, slug):
                 "original": price.original,
                 "price_text": toman(price.effective),
                 "original_text": toman(price.original),
-                "stock": variant.stock if product.selling_enabled else 0,
+                "stock": min(variant.stock, getattr(settings, "CART_MAX_QUANTITY", 99))
+                if product.selling_enabled
+                else 0,
                 "image": image.file.url if image else "",
                 "preview": demo_preview(product, image) if image and not image.variant_id else "",
             }
         )
+    return variants
+
+
+@never_cache
+@require_safe
+def variant_selection(request, slug):
+    product = get_object_or_404(prepared(public_products()), slug=slug)
+    selected = next(
+        (
+            v
+            for v in variant_options(product, timezone.now())
+            if str(v["id"]) == request.GET.get("variant")
+        ),
+        None,
+    )
+    if selected is None:
+        return JsonResponse({"error": "مدل انتخاب‌شده در دسترس نیست."}, status=400)
+    return JsonResponse(selected)
+
+
+@require_safe
+def detail(request, slug):
+    product = get_object_or_404(prepared(public_products()), slug=slug)
+    at = timezone.now()
+    active = list(product.variants.all())
+    variants = variant_options(product, at)
     requested = request.GET.get("variant")
     selected = next((v for v in variants if str(v["id"]) == requested), None)
     if requested is not None and selected is None:

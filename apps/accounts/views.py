@@ -126,6 +126,8 @@ def verification_page(request, pending, form, notice=None):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def verify(request):
+    if request.user.is_authenticated and request.session.get(OTP_SESSION) is None:
+        return redirect("accounts:dashboard")
     pending = request.session.get(OTP_SESSION)
     if pending is None:
         return redirect("accounts:sign_in")
@@ -137,8 +139,15 @@ def verify(request):
         if isinstance(result, User):
             request.session.pop(OTP_SESSION, None)
             login(request, result, backend=CUSTOMER_BACKEND)
+            from apps.cart.services import MERGE_OWNER, recover_merge
+
+            request.session[MERGE_OWNER] = result.pk
+            recover_merge(request)
             messages.success(request, "با موفقیت وارد حساب کاربری شدید.")
-            return redirect(safe_next(pending["next"]))
+            target = safe_next(pending["next"])
+            if request.headers.get("X-OTP-Enhancement") == "1":
+                return JsonResponse({"redirect": target})
+            return redirect(target)
         feedback = {
             otp.VerificationStatus.INVALID: "رمز واردشده معتبر نیست.",
             otp.VerificationStatus.EXPIRED: "زمان اعتبار رمز تمام شده است. رمز تازه بگیرید.",

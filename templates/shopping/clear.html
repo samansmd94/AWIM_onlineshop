@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<h1>خالی کردن سبد خرید</h1><p>آیا مطمئن هستید؟</p><form method="post" action="{% url 'cart:action' 'clear' %}">{% csrf_token %}<button class="button-danger">خالی کردن</button> <a class="account-secondary" href="{% url 'cart:page' %}">انصراف</a></form>{% endblock %}

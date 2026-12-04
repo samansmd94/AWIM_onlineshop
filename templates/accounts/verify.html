@@ -8,10 +8,12 @@
     زمان باقی‌مانده: <span data-otp-seconds="{{ remaining }}">{{ remaining_display }} ثانیه</span>
   </p>
   {% if notice %}<p class="account-error mb-4" role="alert">{{ notice }}</p>{% endif %}
-  <form action="{% url 'accounts:verify' %}" method="post" class="account-form">
+  <form action="{% url 'accounts:verify' %}" method="post" class="account-form" data-otp-auto>
     {% csrf_token %}
     {% include "components/form_fields.html" %}
-    <button class="account-primary w-full" type="submit">تأیید و ورود</button>
+    <button class="account-primary w-full" data-otp-fallback type="submit">تأیید و ورود</button>
+    <p id="otp-status" data-otp-status class="otp-status" role="status" aria-live="polite" hidden></p>
+    <a data-otp-retry class="account-secondary" href="{% url 'accounts:verify' %}" hidden>بررسی وضعیت و تلاش دوباره</a>
   </form>
   <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
     <form action="{% url 'accounts:resend' %}" method="post" class="flex flex-wrap items-center gap-2">
@@ -22,4 +24,5 @@
     <a class="account-link" href="{% url 'accounts:sign_in' %}?next={{ next|urlencode }}">تغییر شماره موبایل</a>
   </div>
   <script defer src="{% static 'accounts/countdown.js' %}"></script>
+  <script defer src="{% static 'accounts/otp-auto.js' %}?v=1"></script>
 {% endblock %}

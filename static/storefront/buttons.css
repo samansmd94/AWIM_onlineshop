@@ -1,0 +1,52 @@
+/* Shared storefront action variants. Admin templates do not load this sheet. */
+:root{--button-brand:#4b6858;--button-forest:#234638;--button-sage:#e6eee5;--button-danger:#874239}
+:is(.store-button,.account-primary,.account-secondary,.account-danger,.shopping-card-add,.shopping-action button,.shopping-quantity [data-enhancement-fallback],.shopping-clear,.button-primary,.button-outline,.button-soft,.button-ghost,.button-danger){
+ display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.55rem 1rem;border-radius:11px;border:1px solid transparent;font-weight:500;line-height:1.5;text-align:center;text-decoration:none;transition:background-color 200ms,color 200ms,border-color 200ms,box-shadow 200ms,transform 200ms;cursor:pointer
+}
+:is(.store-button,.account-primary,.shopping-card-add,.button-primary){background:var(--button-brand);color:white;border-color:var(--button-brand)}
+:is(.secondary-button,.account-secondary,.button-outline){background:transparent;color:var(--button-brand);border-color:var(--button-brand)}
+:is(.shopping-action button,.button-soft){background:var(--button-sage);color:var(--button-forest)}
+:is(.shopping-clear,.account-danger,.button-danger,.shopping-action[action$="/remove/"] button,.shopping-action[action$="/discard/"] button){background:transparent;color:var(--button-danger);border-color:var(--button-danger)}
+.button-ghost{background:transparent;color:var(--button-forest)}
+.shopping-card-add{width:100%;font-size:.9rem;margin-top:.5rem}
+:is(.card-favorite,.quantity-stepper button,.shopping-stepper button,[data-gallery-step],[data-close-zoom],[data-toast-close],.search-box button,.button-icon){min-width:44px;min-height:44px;border-radius:10px;transition:background-color 200ms,box-shadow 200ms;cursor:pointer}
+.shopping-stepper button{border:0}
+.shopping-photo-link{display:block;border-radius:4px;overflow:hidden}
+.shopping-photo-link img{display:block;transition:opacity 200ms}
+[data-enhanced-quantity][hidden],[data-enhancement-fallback][hidden],[data-purchase-quantity][hidden]{display:none!important}
+[data-quantity-status]{font-size:.85rem;color:var(--button-danger)}
+[data-auto-quantity][aria-busy=true]{opacity:.8}
+@media(hover:hover) and (pointer:fine){
+ :is(.store-button,.account-primary,.shopping-card-add,.button-primary):hover:not(:disabled){background:var(--button-forest);border-color:var(--button-forest);color:white;box-shadow:0 3px 9px #23463820}
+ :is(.secondary-button,.account-secondary,.button-outline,.button-soft,.shopping-action button,.button-ghost):hover:not(:disabled){background:var(--button-sage);color:var(--button-forest);border-color:var(--button-brand)}
+ :is(.shopping-clear,.account-danger,.button-danger,.shopping-action[action$="/remove/"] button,.shopping-action[action$="/discard/"] button):hover:not(:disabled){background:#f9eae7;color:var(--button-danger);border-color:var(--button-danger)}
+ :is(.card-favorite,.quantity-stepper button,.shopping-stepper button,[data-gallery-step],[data-close-zoom],[data-toast-close],.search-box button,.button-icon):hover:not(:disabled){background:var(--button-sage)}
+ .shopping-photo-link:hover img{opacity:.86}
+}
+:is(button,.store-button,.account-primary,.account-secondary,.account-danger,.shopping-card-add,.shopping-clear,.shopping-photo-link):focus-visible{outline:2px solid var(--button-forest);outline-offset:3px}
+:is(.store-button,.account-primary,.shopping-card-add,.button-primary):active:not(:disabled){transform:scale(.98)}
+button:disabled,.store-button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
+@media(prefers-reduced-motion:reduce){button,.store-button,.shopping-card-add,.account-primary,.account-secondary,.account-danger,.shopping-photo-link img{transition:none!important;transform:none!important}}
+
+/* Authentication enhancement and compact logout action. */
+.logout-button svg{width:18px;height:18px;flex:none}
+.logout-compact{padding:.45rem .65rem;white-space:nowrap}
+.site-nav .logout-button:hover{text-decoration:none}
+.logout-button:focus-visible{outline:2px solid var(--button-forest);outline-offset:3px}
+.logout-button:active{background:#f9eae7}
+[data-otp-fallback][hidden],[data-otp-retry][hidden],[data-otp-status][hidden]{display:none!important}
+[data-otp-auto][data-otp-ready] .otp-status{min-height:1.8rem;font-size:.9rem}
+[data-otp-status][role=alert]{color:var(--button-danger)}
+[data-otp-auto][aria-busy=true] .otp-input{opacity:.7}
+@media(max-width:480px){.logout-compact{padding:.4rem .55rem;gap:.25rem;font-size:.8rem}}
+
+/* Existing compact navigation breakpoint; desktop logout remains in header. */
+.mobile-logout{display:none}
+.menu-categories>summary{justify-content:space-between;width:100%}
+.menu-categories>summary svg{width:18px;height:18px;flex:none}
+.menu-categories[open]>summary svg{transform:rotate(180deg)}
+@media(max-width:1100px){
+ .site-nav .desktop-logout{display:none}
+ .category-menu-panel .mobile-logout{display:block;border-top:1px solid var(--line);padding-top:.75rem;margin-top:.5rem}
+ .category-menu-panel .mobile-logout .logout-button{display:flex;width:100%;min-height:44px}
+}

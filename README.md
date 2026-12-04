@@ -157,3 +157,53 @@ Phase 4.1 refinement: editorial ivory/sage storefront, generated photographic ca
 ## Phase 4 final closure preparation
 
 Phase 4A design, Phase 4 storefront, Phase 4.1 editorial refinement and Phase 4.2 gallery/navigation are complete. Owner acceptance 25/25; five limitations explicitly accepted. Final 129 PostgreSQL tests passed in 6.43 s. Ready for owner-approved commit, not committed; Phase 5 not started. See [final verification](docs/phase-4.2-verification.md).
+
+## Phase 5 shopping implementation
+
+Shopping implementation is in progress: session guest cart, persistent customer cart, saved items and wishlist, with additive migrations and server-authoritative catalog pricing. See `docs/phase-5-design-specification.md` and `docs/phase-5-verification.md` for scope, evidence and outstanding acceptance. Phase 6 is not started.
+
+Continuation: 145 isolated PostgreSQL tests passed; authenticated merge retry and feedback reinitialization implemented. Remaining acceptance and verification gaps are itemized in the Phase 5 verification report.
+
+Cart layout correction: directly served shopping stylesheet, eight cart widths measured, and 154 PostgreSQL regression tests passed. See Phase 5 verification for remaining gaps.
+
+Wishlist and notification continuation: 161 PostgreSQL tests passed; wishlist requires the two pending shopping migrations in the owner database. See Phase 5 verification for browser and static-file evidence.
+
+Phase 5.1: server-resolved automatic variation selection, serialized automatic cart quantities, variant-preserving cart links and shared editorial button styles. See docs/phase-5.1-verification.md for 163-test result, browser evidence and remaining acceptance gaps.
+
+Phase 5.2: owner Phase 5.1 acceptance 29/29; automatic OTP submission with inline server errors and safe status reconciliation, shared logout button and modal focus management. See docs/phase-5.2-verification.md. Phase 5 remains open.
+
+Phase 5.3: owner verification 51/51 across 5.1 and 5.2; compact logout relocated to hamburger, categories collapsed on menu opening. Final isolated suite 167 passed. See docs/phase-5.3-verification.md for exact evidence and limitations.
+
+Phase 5 scope frozen; owner acceptance 65/65. Final technical continuation: 174 PostgreSQL and two Node coordination tests passed; HTMX transport ordering guard and failure feedback added. See docs/phase-5-final-verification.md for evidence and remaining closure blockers.
+
+### Controlled Phase 5 browser tests
+
+Development-only Playwright and pytest-playwright are locked. From the project
+root, with the development PostgreSQL service running:
+
+```sh
+uv sync --locked
+npm run build
+uv run --locked pytest -q tests/browser --browser chromium --browser-channel chrome --tb=short
+uv run --locked pytest -q tests --ignore=tests/browser
+node --test tests/otp-coordination.test.cjs
+```
+
+The browser suite uses pytest-django live_server and an isolated PostgreSQL
+test database, temporary media and a mocked OTP sender. Browser binaries and
+test output are not source artifacts. See the final verification report for
+execution limitations.
+
+The owner-local Chrome channel is supported without a bundled Chromium download. In environments with bundled Chromium installed, omit `--browser-channel chrome`. Browser fixtures initialize transactional PostgreSQL before starting Playwright, and run in-test ORM operations on a synchronous worker.
+
+The controlled suite currently collects 16 cases (15 Chrome interaction cases
+and one PostgreSQL/live-server/Playwright driver integration smoke). The latter
+can run without a Chrome executable using `pytest -q tests/browser -k live_server_orm`
+through `uv run --locked`. See the final verification report for owner-local
+failure corrections and outstanding managed browser limitations.
+
+Owner-local verification of the preceding 14-case suite passed in 15.81s; the final 16-case suite passed in 17.14s, including no-JavaScript variable selection and competing clear-cart confirmation.
+
+## Phase 5 formal technical acceptance — 2026-12-04
+
+Phase 5 implementation and technical acceptance are complete; repository commit remains pending owner authorization. Phase 6 is not started. Earlier interim status and test failures above are historical evidence. Owner acceptance: Phase 5.1 29/29, Phase 5.2 22/22, Phase 5.3 14/14 (65/65 combined). All 16 controlled browser cases passed owner-locally in 17.14s, and all seven documented limitations were explicitly accepted. See [final verification](docs/phase-5-final-verification.md) for evidence, limitations and final inventory.

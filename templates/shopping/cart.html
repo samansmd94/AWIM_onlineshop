@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load storefront %}
+{% block title %}سبد خرید | گرین جولری</div>
+{% endblock %}
+{% block content %}
+<div class="shopping-page"><div class="shopping-heading"><h1 class="page-title">سبد خرید</h1><span class="shopping-count">{{ units|fa_number }} کالا</span></div>
+{% if merge_pending %}<form method="post" action="{% url 'cart:action' 'retry-merge' %}">{% csrf_token %}<button class="store-button">تلاش دوباره برای ادغام سبد مهمان</button></form>{% endif %}
+<div class="shopping-layout"><section class="shopping-items" aria-label="کالاهای سبد خرید">
+{% for row in rows %}{% include "shopping/row.html" %}{% empty %}<div class="shopping-empty">{% include "components/icon.html" with icon="bag" %}<h2>سبد خرید شما خالی است.</h2><a class="store-button" href="{% url 'catalog:products' %}">مشاهده محصولات</a></div>{% endfor %}
+{% if rows %}<a class="shopping-clear" href="{% url 'cart:confirm' %}" data-confirm-open="clear-cart">خالی کردن سبد خرید</a>{% url 'cart:action' 'clear' as clear_action %}{% include "components/confirm_dialog.html" with dialog_id="clear-cart" action=clear_action title="خالی کردن سبد خرید" prompt="آیا مطمئن هستید؟" confirm_label="خالی کردن" %}{% endif %}
+</section><aside class="shopping-summary"><h2>خلاصه سبد خرید</h2><dl><div><dt>تعداد کالاها</dt><dd>{{ units|fa_number }}</dd></div><div><dt>جمع قیمت کالاها</dt><dd>{{ gross|toman }} تومان</dd></div><div><dt>تخفیف کالاها</dt><dd>{{ discount|toman }} تومان</dd></div><div class="shopping-total"><dt>مبلغ سبد خرید</dt><dd>{{ total|toman }} تومان</dd></div></dl>{% if invalid %}<p role="alert">کالاهای نیازمند اصلاح در مبلغ محاسبه نشده‌اند.</p>{% endif %}<a class="store-button" href="{% url 'catalog:products' %}">ادامه خرید</a><p class="muted">هزینه ارسال و مبلغ نهایی در مرحله ثبت سفارش محاسبه خواهد شد.</p></aside></div>
+<section class="shopping-saved"><h2>ذخیره برای بعد</h2>{% for row in saved %}{% include "shopping/row.html" with is_saved=True %}{% empty %}<p class="muted">هنوز کالایی برای بعد ذخیره نشده است.</p>{% endfor %}</section>
+</div>
+{% endblock %}

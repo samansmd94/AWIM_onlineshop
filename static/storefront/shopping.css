@@ -1,0 +1,37 @@
+/* Shopping is a directly served source stylesheet, independent of generated CSS freshness. */
+.shopping-page{max-width:76rem;margin-inline:auto;padding-block:clamp(1rem,3vw,2.5rem)}
+.shopping-heading{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-block-end:1.5rem}
+.shopping-heading .page-title{margin:0;font-weight:500}
+.shopping-heading .shopping-count{font-size:1rem;color:var(--color-brand,#4b6858)}
+.shopping-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3rem);align-items:start;direction:rtl}
+.shopping-items{min-width:0;border-block-start:1px solid #c6cec3}
+.shopping-row{display:grid;grid-template-columns:clamp(88px,12vw,150px) minmax(0,1fr);gap:clamp(.75rem,2vw,1.5rem);padding:1.5rem 0;border-bottom:1px solid #c6cec3;align-items:start}
+.shopping-photo{width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#fff;border-radius:3px}
+.shopping-photo-empty{display:grid;place-items:center;aspect-ratio:1;background:#e6eee5}
+.shopping-description{min-width:0;overflow-wrap:anywhere;display:grid;gap:.35rem}
+.shopping-description h3{font-size:1.1rem;font-weight:500;line-height:1.7}
+.shopping-description .price{font-weight:600}
+.shopping-description p{margin:0}
+.shopping-summary{background:#e6eee5;padding:clamp(1rem,2.5vw,2rem);color:#234638;border:1px solid #d5e0d5;border-radius:4px;min-width:0}
+.shopping-summary h2,.shopping-saved h2{font-size:1.35rem;font-weight:600;margin-bottom:1rem}
+.shopping-summary dl>div{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.75rem 0}
+.shopping-summary dd{margin:0;font-variant-numeric:tabular-nums}
+.shopping-total{border-top:1px solid #c6cec3;font-weight:700;font-size:1.1rem;margin-top:.5rem}
+.shopping-summary .store-button{width:100%;margin-block:1rem}
+.shopping-summary .muted{font-size:.85rem;line-height:1.9}
+.shopping-saved{margin-top:3rem;border-block-start:1px solid #c6cec3;padding-top:1.5rem}
+.shopping-empty{padding:2rem;text-align:center;background:#fff;display:grid;justify-items:center;gap:1rem}
+.shopping-empty svg{width:32px;height:32px}
+.shopping-action{display:inline-block}
+.shopping-actions{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.shopping-action button,.shopping-card-add,.shopping-quantity button,.shopping-clear{min-height:44px;padding:.25rem .5rem;color:#234638;text-decoration:underline}
+.shopping-clear{display:inline-flex;align-items:center;margin-top:.5rem}
+.shopping-quantity{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.shopping-stepper{display:inline-flex;max-width:100%;border:1px solid #819486;border-radius:3px;align-items:center;direction:rtl}
+.shopping-stepper input{width:3rem;text-align:center;min-width:0;background:transparent;border:0;padding:0}
+.shopping-stepper button{min-width:44px;min-height:44px;text-decoration:none;padding:0}
+.shopping-quantity button:disabled,.shopping-action button:disabled{opacity:.45}
+.shopping-quantity :focus-visible,.shopping-action :focus-visible,.shopping-clear:focus-visible{outline:2px solid #234638;outline-offset:3px}
+.shopping-warning{font-size:.85rem;color:#874239}
+.favorite-form button[aria-pressed=true] svg{fill:#4b6858}
+@media(max-width:767px){.shopping-layout{grid-template-columns:minmax(0,1fr);gap:1.5rem}.shopping-row{gap:.75rem;grid-template-columns:80px minmax(0,1fr);padding:1rem 0}.shopping-description h3{font-size:1rem}.shopping-page{padding-bottom:1rem}}

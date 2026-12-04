@@ -33,6 +33,8 @@ def postgres_config():
 DEBUG = False
 INSTALLED_APPS = [
     "apps.catalog.apps.CatalogConfig",
+    "apps.cart",
+    "apps.wishlist",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -65,6 +67,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.cart.context.shopping",
             ],
         },
     }

@@ -54,3 +54,13 @@ Phase 4.1 refinement: editorial ivory/sage storefront, generated photographic ca
 ## Phase 4 final closure preparation
 
 Phase 4A/4/4.1/4.2 completed and accepted; final commit pending. Phase 5 not started. Future gates: actual merchandise photos before commercial launch; repeated HTMX gallery swap tests when relevant workflow exists; comprehensive WCAG and performance audits in Phase 9. See [verification](phase-4.2-verification.md).
+
+## Phase 5 shopping implementation
+
+Shopping implementation is in progress: session guest cart, persistent customer cart, saved items and wishlist, with additive migrations and server-authoritative catalog pricing. See `docs/phase-5-design-specification.md` and `docs/phase-5-verification.md` for scope, evidence and outstanding acceptance. Phase 6 is not started.
+
+Continuation: 145 isolated PostgreSQL tests passed; authenticated merge retry and feedback reinitialization implemented. Remaining acceptance and verification gaps are itemized in the Phase 5 verification report.
+
+## Phase 5 formal technical acceptance — 2026-12-04
+
+Phase 5 implementation and technical acceptance are complete; repository commit remains pending owner authorization. Phase 6 is not started. Earlier interim status and test failures above are historical evidence. Owner acceptance: Phase 5.1 29/29, Phase 5.2 22/22, Phase 5.3 14/14 (65/65 combined). All 16 controlled browser cases passed owner-locally in 17.14s, and all seven documented limitations were explicitly accepted. See [final verification](phase-5-final-verification.md) for evidence, limitations and final inventory.

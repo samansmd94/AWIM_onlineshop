@@ -1,11 +1,13 @@
+{% load storefront %}
 {% load storefront %}{% navigation_categories as nav_categories %}
 <header class="glass-header">
   <nav aria-label="ناوبری اصلی" class="site-nav">
     <a class="wordmark" href="{% url 'home' %}"><span class="brand-name">گرین جولری</span><small lang="en" dir="ltr">GREEN JEWELRY</small></a>
     <details class="category-menu"><summary aria-label="منوی ناوبری">{% include "components/icon.html" with icon="menu" %}<span>دسته‌بندی‌ها</span></summary><div class="glass category-menu-panel">
       <div class="compact-navigation">{% include "components/primary_links.html" %}</div>
-      <details class="menu-categories" open><summary>دسته‌بندی‌ها</summary>{% for c in nav_categories %}<a href="{% url 'catalog:category' c.slug %}">{{ c.name }}</a>{% endfor %}</details>
+      <details class="menu-categories"><summary>دسته‌بندی‌ها {% include "components/icon.html" with icon="chevron-down" %}</summary>{% for c in nav_categories %}<a href="{% url 'catalog:category' c.slug %}">{{ c.name }}</a>{% endfor %}</details>
       <div class="compact-navigation">{% if user.is_authenticated and not request.admin_context %}<a href="{% url 'accounts:dashboard' %}">حساب کاربری</a>{% else %}<a href="{% url 'accounts:sign_in' %}">ورود به حساب کاربری</a>{% endif %}</div>
+      {% if user.is_authenticated and not request.admin_context %}<div class="compact-navigation mobile-logout"><a class="button-danger logout-button" href="{% url 'accounts:confirm_sign_out' %}" data-confirm-open="customer-logout">{% include "components/icon.html" with icon="logout" %}خروج</a></div>{% endif %}
     </div></details><div class="desktop-nav">{% include "components/primary_links.html" %}</div>
     <form action="{% url 'catalog:search' %}" method="get" class="search-box" data-search data-url="{% url 'catalog:suggestions' %}">
       <label class="sr-only" for="store-search">جستجوی محصولات</label>
@@ -14,17 +16,17 @@
     </form>
     {% if user.is_authenticated and not request.admin_context %}
       <a class="account-link" href="{% url 'accounts:dashboard' %}" aria-label="حساب کاربری">{% include "components/icon.html" with icon="account" %}</a>
-      <a class="account-link" href="{% url 'accounts:confirm_sign_out' %}" data-confirm-open="customer-logout">خروج</a>
+      <a class="button-danger logout-button logout-compact desktop-logout" href="{% url 'accounts:confirm_sign_out' %}" data-confirm-open="customer-logout">{% include "components/icon.html" with icon="logout" %}<span>خروج</span></a>
       {% url 'accounts:sign_out' as logout_action %}
       {% include "components/confirm_dialog.html" with dialog_id="customer-logout" action=logout_action title="خروج از حساب کاربری" prompt="آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟" confirm_label="بله، خروج" %}
     {% else %}<a class="account-link" href="{% url 'accounts:sign_in' %}" aria-label="ورود">{% include "components/icon.html" with icon="account" %}</a>{% endif %}
-    <button class="future-icon" disabled aria-label="علاقه‌مندی‌ها، به‌زودی">{% include "components/icon.html" with icon="heart" %}</button>
-    <button class="future-icon" disabled aria-label="سبد خرید، به‌زودی">{% include "components/icon.html" with icon="bag" %}</button>
+    <a class="account-link" href="{% url 'wishlist:page' %}" aria-label="علاقه‌مندی‌ها">{% include "components/icon.html" with icon="heart" %}<span id="desktop-favorite-count">{{ favorite_count|default:0|fa_number }}</span></a>
+    <a class="account-link" href="{% url 'cart:page' %}" aria-label="سبد خرید">{% include "components/icon.html" with icon="bag" %}<span id="desktop-cart-count">{{ cart_count|default:0|fa_number }}</span></a>
   </nav>
 </header>
 <nav class="mobile-nav" aria-label="ناوبری همراه">
   <a href="{% url 'home' %}">{% include "components/icon.html" with icon="home" %}خانه</a>
   <a href="{% url 'catalog:products' %}">{% include "components/icon.html" with icon="grid" %}محصولات</a>
-  <a href="{% url 'catalog:offers' %}"><span aria-hidden="true">٪</span>پیشنهادها</a>
+  <a href="{% url 'wishlist:page' %}" aria-label="علاقه‌مندی‌ها">{% include "components/icon.html" with icon="heart" %}<span id="mobile-favorite-count">{{ favorite_count|default:0|fa_number }}</span></a><a href="{% url 'cart:page' %}" aria-label="سبد خرید">{% include "components/icon.html" with icon="bag" %}<span id="mobile-cart-count">{{ cart_count|default:0|fa_number }}</span></a>
   <a href="{% url 'accounts:dashboard' %}">{% include "components/icon.html" with icon="account" %}حساب</a>
 </nav>

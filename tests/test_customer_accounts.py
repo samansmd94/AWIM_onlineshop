@@ -633,3 +633,18 @@ def test_toasts_escape_message_marked_safe():
     )
     assert "<script>" not in html and "&lt;script&gt;" in html
     assert 'role="alert"' in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("digits", ["01234", "۰۱۲۳۴", "٠١٢٣٤"])
+def test_enhanced_otp_with_leading_zero(client, delivery, monkeypatch, digits):
+    from apps.accounts import otp
+
+    monkeypatch.setattr(otp.secrets, "randbelow", lambda limit: 1234)
+    client.post(reverse("accounts:sign_in"), {"mobile": MOBILE})
+    # Use the actual delivered code if the generator implementation differs.
+    assert delivery[-1][1] == "01234"
+    response = client.post(reverse("accounts:verify"), {"code": digits}, HTTP_X_OTP_ENHANCEMENT="1")
+    assert response.json()["redirect"] == reverse("home")
+    assert client.get(reverse("accounts:verify")).url == reverse("accounts:dashboard")
+    assert b"logout-button" in client.get(reverse("accounts:dashboard")).content
