@@ -1,0 +1,1 @@
+{% extends "accounts/account_layout.html" %}{% block account_content %}<h1 id="account-title">پس گرفتن نظر</h1><p>آیا می‌خواهید نظر درباره {{ review.product.title }} را از انتشار خارج کنید؟</p><form method="post">{% csrf_token %}<button class="button-danger">تأیید پس گرفتن نظر</button></form><a class="account-link" href="{% url 'reviews:history' %}">انصراف</a>{% endblock %}

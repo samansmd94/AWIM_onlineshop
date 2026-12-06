@@ -21,8 +21,9 @@ from .templatetags.storefront import toman
 
 def prepared(query):
     from apps.orders.services import with_reserved
+    from apps.reviews.services import with_ratings
 
-    return query.prefetch_related(
+    return with_ratings(query).prefetch_related(
         "images",
         "discounts__variants",
         "specification_set",
@@ -227,6 +228,8 @@ def detail(request, slug):
     )
     cover_preview = demo_preview(product, cover) if cover and not cover.variant_id else ""
     gallery_preview = cover_preview or next((v["preview"] for v in variants if v["preview"]), "")
+    from apps.reviews.views import public_context
+
     return render(
         request,
         "catalog/detail.html",
@@ -248,6 +251,7 @@ def detail(request, slug):
                 "value__attribute"
             ),
             "related": [card(p, at) for p in related],
+            **public_context(request, product),
         },
     )
 

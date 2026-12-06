@@ -172,3 +172,55 @@ See [Phase 7 verification](phase-7-verification.md) for exact evidence, limitati
 
 Phase 9 accessibility/performance deferrals remain in force; local acceptance
 does not establish commercial payment or production deployment readiness.
+
+## Phase 8 — historical implementation milestones (Steps 102–105.2)
+
+The following milestones describe their status at execution time; the Step 106 closure below supersedes pending acceptance and migration statements.
+
+Verified-purchase reviews, revision-based moderation, public rating aggregation and customer review history are implemented in the working tree. See `docs/phase-8-verification.md` for policy, migration inventory, verification and outstanding acceptance. At Step 102, Phase 8H and the original database migration remained separately controlled; Phase 7 provider restrictions and Phase 9 quality requirements remain unchanged.
+
+Step 103.1: historical variation and delivered-event dates, alternate purchase eligibility, append-only evidence audit and durable invalidation are implemented. Intermediate isolated PostgreSQL regression: 330 passed; see Phase 8 verification for measured query counts, five pending review migrations and owner-local browser acceptance. Phase 8 remained open at that milestone.
+
+
+## Step 105.2 — Verified-payment-based review eligibility
+
+Owner-approved permanent replacement of the earlier delivery-based rule. A paid
+order with verified matching IRT payment, permitted provider/environment and all
+reservations consumed qualifies during pending, confirmed, processing, shipped or
+delivered fulfillment. Cancelled and expired fulfillment, refunded payments and
+unverified/reconciliation payment attempts remain excluded. Production continues
+to reject simulated evidence. Awaiting-review cards display the verified payment
+timestamp in Jalali format, with a delivery date only when historically recorded.
+Original evidence, revisions, moderation, ownership and invalidation behavior
+remain protected. At Step 105.2, pending migration 0006 incorporated the new policy; migrations
+0001–0005 remain unchanged. Startup remains uv run python manage.py runserver.
+
+## Phase 8 closure — Step 106 (2026-12-07)
+
+Phase 8 implementation, all six development database migrations, automated
+verification, and owner functional/visual acceptance are complete. Owner
+acceptance: 38/38, no outstanding feedback. Full isolated PostgreSQL regression:
+347 passed (22.30s); final owner-local browser: 4 passed, 48 deselected (8.94s).
+Git checkpoint is pending owner execution. Phase 9 awaits separate authorization.
+See [Phase 8 verification](phase-8-verification.md) for the complete final evidence, scope limitations and inventory.
+
+The delivery-based review requirement is permanently superseded. Customers may
+review immediately after verified payment and inventory finalization on their own
+paid order containing the historical product. Pending, confirmed, processing,
+shipped and delivered fulfillment qualify; cancelled and expired do not.
+Matching amount/currency, consumed reservations and permitted provider/environment
+are mandatory. Mock/test and Zarinpal/sandbox evidence is development/testing only;
+production rejects simulated evidence. Approved revisions alone contribute to
+public ratings. Alternative valid purchases, durable invalidation, immutable
+original evidence, revision history, moderation/replies, withdrawal/resubmission
+and public identity privacy remain in force.
+
+Ordinary development uses the original database/media, development settings and
+port 8000: `uv run python manage.py runserver` (locked alternative:
+`uv run --locked python manage.py runserver`). Defaults are mock and external
+network off; explicit environment overrides are preserved. No command-line payment
+variables are required. Genuine external sandbox transactions, provider minimum
+amount uncertainty and conservative ambiguous-response handling remain as recorded
+in Phase 7; production payment activation is prohibited. Phase 9 physical native
+select keyboard, screen-reader, comprehensive manual no-JavaScript, accessibility
+and performance verification remain deferred, not Phase 8 implementation failures.

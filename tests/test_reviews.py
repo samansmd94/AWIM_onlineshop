@@ -1,0 +1,547 @@
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import IntegrityError, close_old_connections, connection, transaction
+from django.urls import reverse
+
+from apps.accounts.models import User
+from apps.catalog.models import Product
+from apps.payments.models import MockReceipt
+from apps.payments.services import initiate, verify
+from apps.reviews.forms import ReviewForm
+from apps.reviews.models import Review, ReviewRevision
+from apps.reviews.services import evidence_for, moderate, overview, submit, with_ratings, withdraw
+from tests.test_payments import merchandise as merchandise
+from tests.test_payments import purchase as purchase
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def delivered(purchase):
+    user, order, variant = purchase
+    attempt = initiate(order.pk, user)
+    MockReceipt.objects.create(attempt=attempt, outcome="success")
+    assert verify(attempt).state == "verified"
+    order.fulfillment = "delivered"
+    order.save(update_fields=["fulfillment"])
+    actor = User.objects.create_superuser("09123456788", password="test-password")
+    return user, order, variant.product, actor
+
+
+def test_lifecycle(delivered, client):
+    user, order, product, actor = delivered
+    review = submit(user, product, 5, body="<script>alert(1)</script>")
+    assert overview(product)["count"] == 0
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    assert overview(product)["average"] == 5
+    response = client.get(reverse("catalog:detail", args=[product.slug]))
+    assert b"&lt;script&gt;" in response.content
+    moderate(actor, review.pk, "reply", reply="پاسخ آزمایشی")
+    submit(user, product, 2, edit=True)
+    assert overview(product)["average"] == 5
+    moderate(actor, review.pk, "reject", review.revisions.first().pk, reason="دلیل")
+    assert overview(product)["average"] == 5
+    submit(user, product, 3, edit=True)
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    assert overview(product)["average"] == 3
+    withdraw(user, review.pk)
+    assert overview(product)["count"] == 0
+    assert submit(user, product, 4).pk == review.pk
+    assert review.history.count() == 9
+
+
+def test_eligibility(purchase):
+    user, order, variant = purchase
+    assert not evidence_for(user, variant.product)
+    with pytest.raises(PermissionDenied):
+        submit(user, variant.product, 5)
+
+
+@pytest.mark.parametrize("rating", [0, 6, -1, 1, 2, 3, 4, 5])
+def test_form_rating(rating):
+    assert ReviewForm({"rating": rating}).is_valid() == (1 <= rating <= 5)
+
+
+def test_constraints_and_ownership(delivered, client):
+    user, order, product, actor = delivered
+    review = submit(user, product, 4)
+    with pytest.raises(ValidationError):
+        submit(user, product, 5)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        ReviewRevision.objects.filter(review=review).update(rating=0)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        ReviewRevision.objects.filter(review=review).update(body="改")
+    with pytest.raises(IntegrityError), transaction.atomic():
+        review.delete()
+    with pytest.raises(PermissionDenied):
+        moderate(user, review.pk, "approve", review.revisions.first().pk)
+    assert client.get(reverse("reviews:history")).status_code == 200
+    assert client.get(reverse("reviews:withdraw", args=[review.pk])).status_code == 200
+    assert Review.objects.get(pk=review.pk).withdrawn_at is None
+
+
+def test_aggregate_queries(delivered, django_assert_num_queries):
+    user, order, product, actor = delivered
+    review = submit(user, product, 4)
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    with django_assert_num_queries(1):
+        assert with_ratings(Product.objects.all()).get(pk=product.pk).rating_count == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_duplicate(delivered):
+    user, order, product, actor = delivered
+    assert connection.vendor == "postgresql"
+
+    def attempt(_):
+        close_old_connections()
+        try:
+            submit(user, product, 5)
+            return True
+        except ValidationError:
+            return False
+        finally:
+            close_old_connections()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(attempt, range(2))) == [False, True]
+    assert Review.objects.count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("operation", ["edit", "withdraw"])
+def test_concurrent_moderation(delivered, operation):
+    user, order, product, actor = delivered
+    review = submit(user, product, 5)
+    revision_id = review.revisions.first().pk
+
+    def approve():
+        close_old_connections()
+        try:
+            moderate(actor, review.pk, "approve", revision_id)
+        except ValidationError:
+            pass
+        finally:
+            close_old_connections()
+
+    def change():
+        close_old_connections()
+        try:
+            if operation == "edit":
+                submit(user, product, 2, edit=True)
+            else:
+                withdraw(user, review.pk)
+        finally:
+            close_old_connections()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(approve), pool.submit(change)]
+        for future in futures:
+            future.result()
+    review.refresh_from_db()
+    if operation == "withdraw":
+        assert review.withdrawn_at and not review.published_id
+        assert overview(product)["count"] == 0
+    else:
+        assert review.revisions.first().rating == 2
+        assert review.revisions.first().state == "pending"
+        assert overview(product)["count"] in (0, 1)
+
+
+def test_refund_and_private_ownership(delivered, client):
+    user, order, product, actor = delivered
+    review = submit(user, product, 4)
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    order.payment = "refunded"
+    order.save(update_fields=["payment"])
+    assert overview(product)["count"] == 0
+    assert not evidence_for(user, product)
+    assert client.get(reverse("reviews:form", args=[product.pk])).status_code == 403
+    with pytest.raises(Review.DoesNotExist):
+        withdraw(actor, review.pk)
+
+
+def purchase_fixture(
+    user,
+    variant,
+    *,
+    state="verified",
+    payment="paid",
+    fulfillment="delivered",
+    reservation="consumed",
+    amount=100,
+    currency="IRT",
+    provider="mock",
+    environment="test",
+    values=None,
+    order=None,
+):
+    """Isolated test-only historical fixture, including intentionally invalid states."""
+    from django.utils import timezone
+
+    from apps.orders.models import InventoryReservation, Order, OrderItem, OrderStatusHistory
+    from apps.payments.models import PaymentAttempt
+
+    if order is None:
+        order = Order.objects.create(
+            customer=user,
+            quote_digest="a" * 64,
+            customer_snapshot={"first_name": "نام", "last_name": "خانوادگی"},
+            address_snapshot={},
+            shipping_snapshot={},
+            subtotal=100,
+            discount=0,
+            shipping_fee=0,
+            total=100,
+            payment=payment,
+            fulfillment=fulfillment,
+            expires_at=timezone.now(),
+        )
+        PaymentAttempt.objects.create(
+            order=order,
+            state=state,
+            amount=amount,
+            currency=currency,
+            provider=provider,
+            environment=environment,
+            verified_at=timezone.now() if state == "verified" else None,
+        )
+        if fulfillment == "delivered":
+            OrderStatusHistory.objects.create(
+                order=order, previous="shipped", current="delivered", reason="آزمایش"
+            )
+    item = OrderItem.objects.create(
+        order=order,
+        variant=variant,
+        snapshot={
+            "product": variant.product_id,
+            "title": variant.product.title,
+            "values": values or [],
+        },
+        quantity=1,
+        original=100,
+        effective=100,
+        subtotal=100,
+    )
+    InventoryReservation.objects.create(
+        item=item, variant=variant, quantity=1, expires_at=timezone.now(), state=reservation
+    )
+    return item
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"state": "failed"},
+        {"state": "cancelled"},
+        {"state": "unknown"},
+        {"state": "reconcile"},
+        {"reservation": "active"},
+        {"amount": 101},
+        {"currency": "IRR"},
+        {"fulfillment": "cancelled"},
+        {"fulfillment": "expired"},
+        {"payment": "refunded"},
+    ],
+)
+def test_invalid_purchase_matrix(merchandise, kwargs):
+    variant, _ = merchandise
+    user = User.objects.create_user("09123456789")
+    purchase_fixture(user, variant, **kwargs)
+    assert evidence_for(user, variant.product) is None
+    with pytest.raises(PermissionDenied):
+        submit(user, variant.product, 5)
+
+
+def test_alternative_purchase_and_fresh_moderation(delivered):
+    user, order, product, actor = delivered
+    variant = order.items.get().variant
+    review = submit(user, product, 4)
+    original = review.evidence_id
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    alternative = purchase_fixture(user, variant, fulfillment="pending")
+    order.payment = "refunded"
+    order.save(update_fields=["payment"])
+    assert overview(product)["count"] == 1
+    assert review.history.filter(action="evidence", evidence=alternative).exists()
+    alternative.order.payment = "refunded"
+    alternative.order.save(update_fields=["payment"])
+    assert overview(product)["count"] == 0
+    review.refresh_from_db()
+    assert review.published_id is None
+    assert review.history.filter(action="invalidate").exists()
+    new = purchase_fixture(user, variant, fulfillment="pending")
+    assert overview(product)["count"] == 0
+    assert submit(user, product, 5, edit=True).pk == review.pk
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    assert overview(product)["average"] == 5
+    review.refresh_from_db()
+    assert review.evidence_id == original
+    assert review.history.filter(action="approve", evidence=new).exists()
+
+
+def test_ownership_csrf_and_protected_pointer(delivered, client):
+    from django.contrib.auth.models import AnonymousUser
+    from django.test import Client
+
+    from apps.accounts.session import CUSTOMER_BACKEND, SESSION_CONTEXT
+    from tests.test_storefront import make_product
+
+    user, order, product, actor = delivered
+    review = submit(user, product, 4)
+    other, variant = make_product(product.primary_category, "unrelated")
+    with pytest.raises(PermissionDenied):
+        submit(AnonymousUser(), product, 4)
+    with pytest.raises(PermissionDenied):
+        submit(actor, product, 4, edit=True)
+    with pytest.raises(PermissionDenied):
+        submit(user, other, 4)
+    with pytest.raises(PermissionDenied):
+        moderate(user, review.pk, "reply", reply="private")
+    purchase_fixture(user, variant)
+    other_review = submit(user, other, 3)
+    moderate(actor, other_review.pk, "approve", other_review.revisions.first().pk)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Review.objects.filter(pk=review.pk).update(published_id=other_review.revisions.first().pk)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Review.objects.filter(pk=review.pk).update(evidence_id=other_review.evidence_id)
+    assert client.get(reverse("reviews:form", args=[product.pk])).status_code == 200
+    assert review.revisions.count() == 1
+    secure = Client(enforce_csrf_checks=True)
+    secure.force_login(user, backend=CUSTOMER_BACKEND)
+    session = secure.session
+    session[SESSION_CONTEXT] = "customer"
+    session.save()
+    assert secure.post(reverse("reviews:form", args=[product.pk]), {"rating": 5}).status_code == 403
+    assert secure.post(reverse("reviews:withdraw", args=[review.pk])).status_code == 403
+    assert client.put(reverse("reviews:withdraw", args=[review.pk])).status_code == 405
+    outsider = User.objects.create_user("09123456777", mobile_verified_at=user.mobile_verified_at)
+    client.force_login(outsider, backend=CUSTOMER_BACKEND)
+    session = client.session
+    session[SESSION_CONTEXT] = "customer"
+    session.save()
+    assert client.get(reverse("reviews:withdraw", args=[review.pk])).status_code == 404
+    assert (
+        client.post(
+            reverse("reviews:form", args=[product.pk]), {"rating": 5, "intent": "edit"}
+        ).status_code
+        == 403
+    )
+
+
+@pytest.mark.parametrize("operation", ["submit", "approve", "withdraw"])
+def test_review_rollback(delivered, monkeypatch, operation):
+    from apps.reviews import services
+
+    user, order, product, actor = delivered
+    review = None if operation == "submit" else submit(user, product, 4)
+    if operation == "withdraw":
+        moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    before = overview(product)
+    count = review.history.count() if review else 0
+
+    def failure(*args, **kwargs):
+        raise RuntimeError("rollback")
+
+    monkeypatch.setattr(services, "log", failure)
+    with pytest.raises(RuntimeError):
+        if operation == "submit":
+            submit(user, product, 4)
+        elif operation == "approve":
+            moderate(actor, review.pk, "approve", review.revisions.first().pk)
+        else:
+            withdraw(user, review.pk)
+    assert overview(product) == before
+    if review:
+        review.refresh_from_db()
+        assert review.history.count() == count
+        assert review.withdrawn_at is None
+    else:
+        assert not Review.objects.exists()
+
+
+def test_historical_variation_and_delivery(merchandise, client):
+    from apps.orders.dates import jalali_datetime
+    from tests.test_shopping import customer
+
+    variant, _ = merchandise
+    user = customer(client)
+    item = purchase_fixture(user, variant, values=[["رنگ", "طلایی تاریخی"]])
+    delivery = item.order.history.get(current="delivered").created_at
+    response = client.get(reverse("reviews:history"))
+    assert "طلایی تاریخی" in response.content.decode()
+    assert jalali_datetime(delivery) in response.content.decode()
+    review = submit(user, variant.product, 5)
+    actor = User.objects.create_superuser("09123456788", password="test-password")
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    response = client.get(reverse("catalog:detail", args=[variant.product.slug]))
+    assert "طلایی تاریخی" in response.content.decode()
+    variant.product.status = "archived"
+    variant.product.save(update_fields=["status"])
+    with pytest.raises(PermissionDenied):
+        submit(user, variant.product, 3, edit=True)
+    withdraw(user, review.pk)
+    assert overview(variant.product)["count"] == 0
+
+
+def test_query_scaling(delivered, client):
+    from django.contrib import admin
+    from django.test import RequestFactory
+    from django.test.utils import CaptureQueriesContext
+    from django.utils import timezone
+
+    from apps.catalog.views import card, prepared
+    from apps.reviews.views import public_context
+    from tests.test_storefront import make_product
+
+    user, order, product, actor = delivered
+    factory = RequestFactory()
+    request = factory.get("/")
+    request.user = user
+    staff_request = factory.get("/admin/reviews/review/")
+    staff_request.user = actor
+    review_admin = admin.site._registry[Review]
+    measures = {}
+    previous = 0
+    for size in (1, 5, 10, 20):
+        for i in range(previous, size):
+            p, v = make_product(product.primary_category, f"rated-{i}")
+            purchase_fixture(user, v)
+            r = submit(user, p, 4)
+            moderate(actor, r.pk, "approve", r.revisions.first().pk)
+            _, waiting = make_product(product.primary_category, f"waiting-{i}")
+            purchase_fixture(user, waiting)
+            buyer = User.objects.create_user(f"0900000{i:04d}")
+            purchase_fixture(buyer, order.items.get().variant)
+            r = submit(buyer, product, 5)
+            moderate(actor, r.pk, "approve", r.revisions.first().pk)
+        previous = size
+        counts = []
+        for operation in (
+            lambda: [
+                card(p, timezone.now())
+                for p in prepared(Product.objects.filter(slug__startswith="rated-"))
+            ],
+            lambda: list(public_context(request, product)["review_page"]),
+            lambda: client.get(reverse("reviews:history")),
+            lambda: [
+                review_admin.status(r)
+                for r in review_admin.get_queryset(staff_request).select_related(
+                    "product", "customer", "published"
+                )
+            ],
+        ):
+            with CaptureQueriesContext(connection) as captured:
+                result = operation()
+            if hasattr(result, "status_code"):
+                assert result.status_code == 200
+            counts.append(len(captured))
+        measures[size] = counts
+    print("REVIEW_QUERY_COUNTS", measures)
+    assert max(measures[20][i] - measures[1][i] for i in range(4)) <= 2
+
+
+def test_multiple_purchased_variations_deduplicate(merchandise, client):
+    from apps.catalog.models import Attribute, AttributeValue, ProductImage, Variant
+    from apps.catalog.services import save_variant, set_status
+    from tests.test_shopping import customer
+
+    base, _ = merchandise
+    user = customer(client)
+    product = Product.objects.create(
+        primary_category=base.product.primary_category,
+        slug="review-variable",
+        title="مدل آزمایشی",
+        kind=Product.Kind.VARIABLE,
+    )
+    attr = Attribute.objects.create(name="رنگ")
+    product.variation_attributes.add(attr)
+    variants = []
+    for name in ("طلایی", "نقره‌ای"):
+        value = AttributeValue.objects.create(attribute=attr, name=name)
+        variants.append(save_variant(Variant(product=product, price=100, stock=5), [value]))
+    ProductImage.objects.create(product=product, file="catalog/test.webp", cover=True)
+    set_status(product.pk, Product.Status.PUBLISHED)
+    first = purchase_fixture(user, variants[0], values=[["رنگ", "طلایی"]])
+    purchase_fixture(user, variants[1], values=[["رنگ", "نقره‌ای"]], order=first.order)
+    purchase_fixture(user, variants[0], values=[["رنگ", "طلایی"]])
+    assert client.get(reverse("reviews:history")).context["waiting"].paginator.count == 1
+    review = submit(user, product, 5)
+    with pytest.raises(ValidationError):
+        submit(user, product, 4)
+    assert Review.objects.filter(customer=user, product=product).count() == 1
+    assert review.evidence.snapshot["values"] == [["رنگ", "طلایی"]]
+
+
+def test_mock_immediate_review_and_production_isolation(purchase, settings, client):
+    from apps.orders.dates import jalali_datetime
+
+    user, order, variant = purchase
+    attempt = initiate(order.pk, user)
+    MockReceipt.objects.create(attempt=attempt, outcome="success")
+    assert verify(attempt).state == "verified"
+    order.refresh_from_db()
+    assert order.fulfillment == "pending"
+    assert evidence_for(user, variant.product)
+    actor = User.objects.create_superuser("09123456788", password="test-password")
+    history = client.get(reverse("reviews:history"))
+    assert history.context["waiting"].paginator.count == 1
+    assert (
+        jalali_datetime(attempt.__class__.objects.get(pk=attempt.pk).verified_at)
+        in history.content.decode()
+    )
+    assert "تحویل سفارش:" not in history.content.decode()
+    detail = client.get(reverse("orders:detail", args=[order.pk]))
+    assert reverse("reviews:form", args=[variant.product_id]) in detail.content.decode()
+    response = client.post(reverse("reviews:form", args=[variant.product_id]), {"rating": 5})
+    assert response.status_code == 302
+    review = Review.objects.get(customer=user, product=variant.product)
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    assert overview(variant.product)["count"] == 1
+    settings.PAYMENT_ALLOW_MOCK = False
+    assert not evidence_for(user, variant.product)
+    assert overview(variant.product)["count"] == 0
+    with pytest.raises(PermissionDenied):
+        submit(user, variant.product, 4, edit=True)
+
+
+def test_trigger_excludes_mock_when_connection_is_production(delivered):
+    user, order, product, actor = delivered
+    review = submit(user, product, 4)
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    purchase_fixture(user, order.items.get().variant)
+    with connection.cursor() as cursor:
+        cursor.execute("SET LOCAL green_jewelry.allow_test_review_payments = 'off'")
+    order.payment = "refunded"
+    order.save(update_fields=["payment"])
+    review.refresh_from_db()
+    assert review.published_id is None
+    assert review.history.filter(action="invalidate").exists()
+
+
+@pytest.mark.parametrize(
+    "fulfillment", ["pending", "confirmed", "processing", "shipped", "delivered"]
+)
+@pytest.mark.parametrize("provider,environment", [("mock", "test"), ("zarinpal", "sandbox")])
+def test_verified_payment_eligible_statuses(merchandise, fulfillment, provider, environment):
+    variant, _ = merchandise
+    user = User.objects.create_user("09123456789")
+    item = purchase_fixture(
+        user, variant, fulfillment=fulfillment, provider=provider, environment=environment
+    )
+    review = submit(user, variant.product, 5)
+    assert review.evidence_id == item.pk
+    actor = User.objects.create_superuser("09123456788", password="test-password")
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    assert overview(variant.product)["count"] == 1
+    # Trigger retains valid publication through ordinary fulfillment transitions.
+    item.order.fulfillment = "confirmed"
+    item.order.save(update_fields=["fulfillment"])
+    review.refresh_from_db()
+    assert review.published_id and overview(variant.product)["count"] == 1
+    item.order.fulfillment = "cancelled"
+    item.order.save(update_fields=["fulfillment"])
+    review.refresh_from_db()
+    assert review.published_id is None and overview(variant.product)["count"] == 0

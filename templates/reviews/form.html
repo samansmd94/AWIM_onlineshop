@@ -1,0 +1,6 @@
+{% extends "accounts/account_layout.html" %}{% load storefront %}
+{% block account_content %}<section class="review-panel"><h1 id="account-title">ثبت نظر شما</h1><p class="review-verified">✓ خرید شما تأیید شده است</p><div class="review-product">{% if image %}<img src="{{ image.file.url }}" alt="" width="88" height="88">{% endif %}<strong>{{ product.title }}</strong>{% if variation %}<p>{{ variation }}</p>{% endif %}</div>
+<form method="post" class="review-form">{% csrf_token %}<input type="hidden" name="intent" value="{% if edit %}edit{% else %}submit{% endif %}">{{ form.non_field_errors }}<fieldset><legend>از خرید این محصول چقدر راضی هستید؟</legend>{{ form.rating.errors }}<div class="review-rating">{% for radio in form.rating %}<label for="{{ radio.id_for_label }}">{{ radio.tag }}<span aria-hidden="true">★</span><span>{{ forloop.counter|fa_number }} ستاره</span></label>{% endfor %}</div></fieldset>
+<label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>{{ form.title }}{{ form.title.errors }}
+<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>{{ form.body }}{{ form.body.errors }}
+<p class="review-reply">نظر شما پس از بررسی و تأیید مدیریت منتشر خواهد شد.</p><button class="account-primary" type="submit">ارسال نظر</button></form></section>{% endblock %}

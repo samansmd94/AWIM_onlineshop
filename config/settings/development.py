@@ -6,7 +6,7 @@ load_local_env()
 DEBUG = True
 SECRET_KEY = required_env("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]")
-DATABASES = postgres_config()
+DATABASES = postgres_config(allow_test_review_payments=True)
 
 OTP_CONSOLE_SMS = True
 otp_secret = os.environ.get("OTP_DIGEST_SECRET", "")
@@ -16,7 +16,7 @@ OTP_DIGEST_SECRET = (
 
 CATALOG_DEMO_ENABLED = True
 
-PAYMENT_MODE = os.environ.get("PAYMENT_MODE", "disabled")
+PAYMENT_MODE = os.environ.get("PAYMENT_MODE", "mock")
 PAYMENT_ALLOW_MOCK = True
 
 ZARINPAL_NETWORK_ENABLED = os.environ.get("ZARINPAL_NETWORK_ENABLED") == "1"

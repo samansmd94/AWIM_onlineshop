@@ -2033,3 +2033,133 @@ def test_phase7_history_and_stepper_navigation(page, site, orm):
     expect(page.locator("#main")).to_contain_text("سفارشی مطابق جستجو یافت نشد.")
     filters.get_by_role("link", name="پاک کردن فیلترها", exact=True).click()
     expect(page.locator(".order-history-table tbody tr")).to_have_count(1)
+
+
+def test_phase8_review_lifecycle(page, site, orm, settings):
+    from apps.accounts.models import User
+    from apps.orders.models import Order
+    from apps.reviews.models import Review
+
+    settings.PAYMENT_MODE = "mock"
+    _lifecycle_review(page, site, orm)
+    page.locator("#main form[data-confirm-form] button").click()
+    page.get_by_role("button", name="پرداخت آزمایشی", exact=True).click()
+    page.get_by_role("button", name="آزمایش پرداخت موفق", exact=True).click()
+
+    order_id = orm(lambda: Order.objects.get(payment="paid", fulfillment="pending").pk)
+    page.goto(site + reverse("orders:detail", args=[order_id]))
+    page.locator("#main").get_by_role("link", name="ثبت یا ویرایش نظر", exact=False).click()
+    form = page.locator(".review-form")
+    form.locator("input[value='5']").focus()
+    page.keyboard.press("Space")
+    form.get_by_role("button", name="ارسال نظر", exact=True).click()
+    expect(page.locator("#submitted")).to_be_visible()
+
+    def seed_staff():
+        review = Review.objects.get()
+        User.objects.create_superuser("09123456777", password="test-password")
+        return review.pk, review.product.slug
+
+    review_id, slug = orm(seed_staff)
+    page.goto(site + reverse("catalog:detail", args=[slug]))
+    expect(page.locator("#reviews")).to_contain_text("هنوز امتیازی ثبت نشده است.")
+    _staff_login(page, site, "09123456777")
+    admin_url = site + reverse("admin:review_moderate", args=[review_id])
+    page.goto(admin_url)
+    page.locator("#content").get_by_role("button", name="تأیید", exact=True).click()
+    reply_form = page.locator("#content form").filter(has=page.locator("textarea[name=reply]"))
+    reply_form.locator("textarea[name=reply]").fill("پاسخ آزمایشی")
+    reply_form.get_by_role("button", name="ثبت پاسخ", exact=True).click()
+    page.goto(site + reverse("catalog:detail", args=[slug]))
+    expect(page.locator("#reviews")).to_contain_text("پاسخ آزمایشی")
+    for width in (390, 1280):
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    page.locator("#reviews").get_by_role("link", name="ویرایش نظر", exact=True).click()
+    form.locator("input[value='3']").check()
+    form.get_by_role("button", name="ارسال نظر", exact=True).click()
+    page.goto(site + reverse("catalog:detail", args=[slug]))
+    expect(page.locator("#reviews .review-stars")).to_have_attribute("aria-label", "۵ ستاره")
+    page.goto(admin_url)
+    page.locator("#content").get_by_role("button", name="تأیید", exact=True).click()
+    page.goto(site + reverse("catalog:detail", args=[slug]))
+    expect(page.locator("#reviews .review-stars")).to_have_attribute("aria-label", "۳ ستاره")
+    page.goto(site + reverse("reviews:history"))
+    page.locator(".review-actions").get_by_role("link", name="پس گرفتن نظر", exact=True).click()
+    page.locator("#main").get_by_role("button", name="تأیید پس گرفتن نظر", exact=True).click()
+    page.goto(site + reverse("catalog:detail", args=[slug]))
+    expect(page.locator("#reviews")).to_contain_text("هنوز امتیازی ثبت نشده است.")
+
+
+def _phase8_history_seed():
+    from apps.accounts.models import User
+    from apps.catalog.models import Variant
+    from tests.test_reviews import purchase_fixture
+
+    data = _lifecycle_seed()
+    user = User.objects.get(pk=data["user"])
+    variant = Variant.objects.get(pk=data["variant"])
+    purchase_fixture(user, variant, values=[["رنگ", "طلایی تاریخی"]])
+    return variant.product_id, variant.product.slug
+
+
+def test_phase8_review_no_javascript(browser, site, orm):
+    product_id, slug = orm(_phase8_history_seed)
+    context = browser.new_context(java_script_enabled=False)
+    try:
+        page = context.new_page()
+        start(page, site)
+        page.locator("#id_code").fill("01234")
+        page.locator("[data-otp-fallback]").click()
+        page.goto(site + reverse("reviews:history"))
+        expect(page.locator(".review-product")).to_contain_text("طلایی تاریخی")
+        expect(page.locator(".review-product")).to_contain_text("تاریخ تأیید پرداخت:")
+        expect(page.locator(".review-product")).to_contain_text("تحویل سفارش:")
+        page.locator(".review-product").get_by_role("link", name="ثبت نظر", exact=True).click()
+        form = page.locator(".review-form")
+        form.locator("input[value='4']").check()
+        form.get_by_role("button", name="ارسال نظر", exact=True).click()
+        expect(page.locator("#submitted")).to_be_visible()
+        page.goto(site + reverse("catalog:detail", args=[slug]))
+        expect(page.locator("#reviews")).to_contain_text("هنوز امتیازی ثبت نشده است.")
+    finally:
+        context.close()
+
+
+def test_phase8_review_guest_visibility(page, site, orm):
+    product_id, slug = orm(_phase8_history_seed)
+    page.goto(site + reverse("catalog:detail", args=[slug]))
+    expect(page.locator("#reviews").get_by_role("link", name="ثبت نظر درباره محصول")).to_have_count(
+        0
+    )
+    page.goto(site + reverse("reviews:form", args=[product_id]))
+    expect(page.locator(".review-form")).to_have_count(0)
+    expect(page.locator("#id_mobile")).to_be_visible()
+
+
+def test_phase8_review_history_pagination(page, site, orm):
+    from apps.accounts.models import User
+    from apps.catalog.models import Variant
+    from apps.reviews.services import submit
+    from tests.test_reviews import purchase_fixture
+    from tests.test_storefront import make_product
+
+    product_id, slug = orm(_phase8_history_seed)
+
+    def seed():
+        user = User.objects.get(mobile="09123456789")
+        variant = Variant.objects.filter(product_id=product_id).get()
+        for i in range(11):
+            product, v = make_product(variant.product.primary_category, f"review-history-{i}")
+            purchase_fixture(user, v)
+            submit(user, product, 4)
+
+    orm(seed)
+    _checkout_login(page, site)
+    page.goto(site + reverse("reviews:history"))
+    for width in (390, 1280):
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    expect(page.locator(".review-actions")).to_have_count(10)
+    page.get_by_role("navigation", name="صفحه‌های نظرات").get_by_role("link", name="بعدی").click()
+    expect(page.locator(".review-actions")).to_have_count(1)

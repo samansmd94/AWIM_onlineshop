@@ -301,11 +301,20 @@ def detail(request, pk):
     order = get_object_or_404(
         Order.objects.prefetch_related("items"), customer=request.customer_identity, pk=pk
     )
+    from apps.reviews.services import eligible_items
+
+    review_products = Product.objects.filter(
+        pk__in=eligible_items(request.customer_identity)
+        .filter(order=order)
+        .values("variant__product_id"),
+        status="published",
+    )
     return render(
         request,
         "orders/detail.html",
         dict(
             order=order,
+            review_products=review_products,
             display_lines=presentation_lines([item.snapshot for item in order.items.all()]),
             expired=order.expires_at <= timezone.now(),
             payment_mode=settings.PAYMENT_MODE if settings.PAYMENT_ALLOW_MOCK else "disabled",

@@ -17,7 +17,7 @@ def required_env(name):
     return value
 
 
-def postgres_config():
+def postgres_config(*, allow_test_review_payments=False):
     return {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -26,6 +26,10 @@ def postgres_config():
             "PASSWORD": required_env("POSTGRES_PASSWORD"),
             "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
             "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "OPTIONS": {
+                "options": "-c green_jewelry.allow_test_review_payments="
+                + ("on" if allow_test_review_payments else "off"),
+            },
         }
     }
 
@@ -36,6 +40,7 @@ INSTALLED_APPS = [
     "apps.cart",
     "apps.orders.apps.OrdersConfig",
     "apps.payments.apps.PaymentsConfig",
+    "apps.reviews.apps.ReviewsConfig",
     "apps.wishlist",
     "django.contrib.admin",
     "django.contrib.auth",

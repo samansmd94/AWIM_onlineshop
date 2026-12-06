@@ -14,7 +14,7 @@
 <noscript><ul>{% for v in variants %}<li>{{ v.label }} — {{ v.price|toman }} تومان — {% if v.stock %}موجود{% else %}ناموجود{% endif %}</li>{% endfor %}</ul></noscript>
 {{ variants|json_script:"variant-data" }}</section></div>
 <details class="specifications store-section" open><summary>توضیحات و مشخصات</summary><p class="whitespace-pre-line">{{ product.description }}</p><dl>{% for spec in specifications %}<div class="spec-row"><dt>{{ spec.value.attribute }}</dt><dd>{{ spec.value.name }}</dd></div>{% endfor %}</dl></details>
-<section id="reviews" class="store-section"><h2>دیدگاه‌ها</h2><p>هنوز امتیازی ثبت نشده است. امکان ثبت دیدگاه پس از راه‌اندازی خرید فعال می‌شود.</p></section>
+{% include "reviews/public.html" %}
 <section class="store-section"><h2>محصولات مرتبط</h2><div class="product-grid">{% for item in related %}{% include "components/product_card.html" %}{% endfor %}</div></section>
 
 {% endblock %}
