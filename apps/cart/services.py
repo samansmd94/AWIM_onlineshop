@@ -73,7 +73,9 @@ def eligible(pk, quantity, product_id=None):
     )
     if not v or (product_id is not None and v.product_id != product_id):
         raise ShoppingError("این محصول در حال حاضر قابل خرید نیست.")
-    if quantity < 1 or quantity > min(limit(), v.stock):
+    from apps.orders.services import available
+
+    if quantity < 1 or quantity > min(limit(), available(v)):
         raise ShoppingError("تعداد درخواستی بیشتر از موجودی یا سقف مجاز است.")
     return v
 
@@ -159,7 +161,9 @@ def merge(user, session):
         except ShoppingError:
             try:
                 current = eligible(pk, 1)
-                target = min(target, current.stock)
+                from apps.orders.services import available
+
+                target = min(target, available(current))
                 warnings.append("تعداد کالا هنگام ادغام اصلاح شد.")
             except ShoppingError:
                 warnings.append("یک کالا در سبد باقی ماند اما قابل خرید نیست.")

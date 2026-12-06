@@ -2,12 +2,14 @@ from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Exists, F, OuterRef
+from django.db.models import Exists, F, OuterRef, Prefetch
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import path
 from django.utils import timezone
 from django.utils.html import format_html
+
+from apps.orders.services import available, with_reserved
 
 from .images import optimized_image
 from .models import (
@@ -218,8 +220,10 @@ class ProductStockFilter(admin.SimpleListFilter):
         return tuple(LABELS.items())
 
     def queryset(self, request, queryset):
-        variants = Variant.objects.filter(product_id=OuterRef("pk"), active=True, stock__gt=0)
-        normal = Exists(variants.filter(stock__gt=F("low_stock_threshold")))
+        variants = with_reserved(
+            Variant.objects.filter(product_id=OuterRef("pk"), active=True)
+        ).filter(stock__gt=F("reserved_count"))
+        normal = Exists(variants.filter(stock__gt=F("low_stock_threshold") + F("reserved_count")))
         stocked = Exists(variants)
         if self.value() == "in":
             return queryset.filter(normal)
@@ -238,6 +242,7 @@ class ProductAdmin(ProtectedAdmin):
         "created_at",
         "updated_at",
         "prices",
+        "inventory",
         "availability",
     )
     change_form_template = "admin/catalog/product/change_form.html"
@@ -380,7 +385,13 @@ class ProductAdmin(ProtectedAdmin):
         (
             "قیمت‌گذاری و موجودی",
             {
-                "fields": ("simple_price", "simple_stock", "simple_threshold", "prices"),
+                "fields": (
+                    "simple_price",
+                    "simple_stock",
+                    "simple_threshold",
+                    "prices",
+                    "inventory",
+                ),
                 "classes": ("catalog-pricing",),
             },
         ),
@@ -439,7 +450,11 @@ class ProductAdmin(ProtectedAdmin):
             super()
             .get_queryset(request)
             .select_related("primary_category")
-            .prefetch_related("variants", "discounts__variants", "images")
+            .prefetch_related(
+                Prefetch("variants", queryset=with_reserved(Variant.objects.all())),
+                "discounts__variants",
+                "images",
+            )
         )
 
     @admin.display(description="کد محصول")
@@ -453,7 +468,9 @@ class ProductAdmin(ProtectedAdmin):
         if not product.selling_enabled:
             return "فروش غیرفعال"
         return (
-            "موجود" if any(v.active and v.stock > 0 for v in product.variants.all()) else "ناموجود"
+            "موجود"
+            if any(v.active and available(v) > 0 for v in product.variants.all())
+            else "ناموجود"
         )
 
     @admin.display(description="تصویر")
@@ -483,9 +500,14 @@ class ProductAdmin(ProtectedAdmin):
             else format_html("{} تا {}", show_price(low), show_price(high))
         )
 
-    @admin.display(description="کالاهای موجود")
+    @admin.display(description="موجودی")
     def inventory(self, product):
-        return sum(item.active and item.stock > 0 for item in product.variants.all())
+        variants = list(product.variants.all()) if product and product.pk else []
+        return (
+            f"موجودی فیزیکی: {sum(v.stock for v in variants)} | "
+            f"رزرو فعال: {sum(v.reserved_count for v in variants)} | "
+            f"موجودی قابل خرید: {sum(available(v) for v in variants if v.active)}"
+        )
 
     def save_related(self, request, form, formsets, change):
         form.save_m2m()
@@ -708,23 +730,51 @@ class StockFilter(admin.SimpleListFilter):
 
     def queryset(self, request, queryset):
         if self.value() == "out":
-            return queryset.filter(stock=0)
+            return queryset.filter(stock__lte=F("reserved_count"))
         if self.value() == "low":
-            return queryset.filter(stock__gt=0, stock__lte=F("low_stock_threshold"))
+            return queryset.filter(
+                stock__gt=F("reserved_count"),
+                stock__lte=F("low_stock_threshold") + F("reserved_count"),
+            )
         if self.value() == "in":
-            return queryset.filter(stock__gt=F("low_stock_threshold"))
+            return queryset.filter(stock__gt=F("low_stock_threshold") + F("reserved_count"))
         return queryset
 
 
 @admin.register(Variant)
 class VariantAdmin(RelatedAdmin, ProtectedAdmin):
     form = VariantForm
-    list_display = ("sku", "product", "price", "stock", "low_stock_threshold", "active", "status")
+    list_display = (
+        "sku",
+        "product",
+        "price",
+        "physical_units",
+        "reserved_units",
+        "available_units",
+        "low_stock_threshold",
+        "active",
+        "status",
+    )
     list_select_related = ("product",)
     list_filter = (StockFilter, "active", "product")
     search_fields = ("sku", "product__title")
     autocomplete_fields = ("product",)
-    readonly_fields = ("stock",)
+    readonly_fields = ("stock", "reserved_units", "available_units")
+
+    def get_queryset(self, request):
+        return with_reserved(super().get_queryset(request))
+
+    @admin.display(description="موجودی فیزیکی", ordering="stock")
+    def physical_units(self, variant):
+        return variant.stock if variant and variant.pk else 0
+
+    @admin.display(description="رزرو فعال")
+    def reserved_units(self, variant):
+        return variant.reserved_count if variant and variant.pk else 0
+
+    @admin.display(description="موجودی قابل خرید")
+    def available_units(self, variant):
+        return available(variant) if variant and variant.pk else 0
 
     @admin.display(description="وضعیت موجودی")
     def status(self, variant):

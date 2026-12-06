@@ -13,16 +13,10 @@
     {% include "components/form_fields.html" %}
     {% if geography %}
       <p class="text-sm text-stone-600" role="status" data-city-status></p>
-      <noscript>
-        <button class="account-secondary" name="refresh_cities" value="1" formnovalidate type="submit">
-          نمایش شهرهای استان
-        </button>
-      </noscript>
-      <button hidden class="account-secondary city-recovery" data-city-recovery
-              name="refresh_cities" value="1" formnovalidate type="submit">تلاش دوباره</button>
     {% endif %}
     <div class="flex flex-wrap gap-3 border-t border-stone-200 pt-4">
       <button class="account-primary" type="submit">ذخیره</button>
+      {% if geography %}<button class="account-secondary city-recovery" data-city-recovery name="refresh_cities" value="1" formnovalidate type="submit">نمایش شهرهای استان</button>{% endif %}
       {% if geography %}<a class="account-secondary" href="{% url 'accounts:addresses' %}">انصراف</a>{% endif %}
     </div>
   </form>

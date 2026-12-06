@@ -109,3 +109,34 @@ Phase 5 scope frozen; owner acceptance 65/65. Final technical continuation: 174 
 ## Phase 5 formal technical acceptance — 2026-12-04
 
 Phase 5 implementation and technical acceptance are complete; repository commit remains pending owner authorization. Phase 6 is not started. Earlier interim status and test failures above are historical evidence. Owner acceptance: Phase 5.1 29/29, Phase 5.2 22/22, Phase 5.3 14/14 (65/65 combined). All 16 controlled browser cases passed owner-locally in 17.14s, and all seven documented limitations were explicitly accepted. See [final verification](phase-5-final-verification.md) for evidence, limitations and final inventory.
+
+Phase 6 recovery: initial checkout, shipping and reservation implementation saved; 179 PostgreSQL tests passed. Full Step 93 verification and owner acceptance remain pending. See docs/phase-6-verification.md. Phase 7 not started.
+
+Phase 6 scope-freeze continuation: 202 PostgreSQL tests passed; remaining acceptance gaps recorded in docs/phase-6-verification.md. Phase 7 not started.
+
+### Current Phase 6 status (Step 96)
+
+Phase 6 implementation complete; development migrations applied previously.
+The owner accepted Step 95.2 checkout and standard development workflow
+(10/10 focused manual checks). Use the owner-controlled server on
+127.0.0.1:8000, config.settings.development, green_jewelry, original media
+and development console OTP. The three authorized temporary shipping rates
+are Kurdistan 50,000, Saqqez 30,000 (both free at 500,000 Toman), Sanandaj
+disabled; Tehran remains unconfigured. These are not commercial rates.
+The six-stage RTL checkout stepper supports profile reuse/editing and
+selected-address preservation; unpaid orders remain awaiting payment.
+Step 95.3 corrects Persian admin names for shipping and reservations.
+Latest focused PostgreSQL selections: 6 admin/shipping and 2 checkout
+cases passed in Step 95.3. Owner-local final Chrome: 17 passed, 26 deselected
+in 28.54s; administration inspection 3/3 passed; development shipping
+service verification 10/10 passed. Historical 43-case Chrome and 80/80
+responsive evidence remains attributed to the earlier revision. Owner
+approved deferral to Phase 9 of physical native-select keyboard checks
+(0/25 executed), actual screen-reader testing, manual no-JavaScript and
+comprehensive accessibility/performance audits. These are not passes.
+Other unconfirmed checklist items remain separately outstanding.
+Phase 6 implementation and focused owner acceptance complete; Git
+checkpoint pending owner execution.
+Phase 7 not started: Zarinpal sandbox first, server-verified payment and
+idempotent callbacks before inventory finalization and paid fulfillment.
+See the Phase 6 design and verification documents for evidence.

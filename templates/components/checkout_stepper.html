@@ -1,0 +1,15 @@
+{% load storefront %}
+<nav class="checkout-stepper" aria-label="مراحل سفارش" dir="rtl">
+  <ol>
+    {% url 'cart:page' as cart_url %}
+    {% url 'orders:checkout' 'profile' as profile_url %}
+    {% url 'orders:checkout' 'address' as address_url %}
+    {% include 'components/checkout_step.html' with number=1 label='سبد خرید' destination=cart_url %}
+    {% include 'components/checkout_step.html' with number=2 label='اطلاعات مشتری' destination=profile_url %}
+    {% include 'components/checkout_step.html' with number=3 label='آدرس و ارسال' destination=address_url %}
+    {% include 'components/checkout_step.html' with number=4 label='بازبینی سفارش' destination='' %}
+    {% include 'components/checkout_step.html' with number=5 label='پرداخت' destination='' %}
+    {% include 'components/checkout_step.html' with number=6 label='تکمیل سفارش' destination='' %}
+  </ol>
+  <p class="checkout-step-count">مرحله {{ current|fa_number }} از ۶</p>
+</nav>

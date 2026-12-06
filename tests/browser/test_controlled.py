@@ -584,3 +584,1341 @@ def test_pending_quantity_blocks_clear_cart(page, site, orm):
     expect(page.locator("#mobile-cart-count")).to_have_text("۰")
     expect(page.locator(".shopping-total dd")).to_have_text("۰ تومان")
     assert len(clears) == len(updates) == 1
+
+
+def test_checkout_no_js(browser, site, orm):
+    from django.utils import timezone
+
+    from apps.accounts.models import User
+    from apps.catalog.models import Category
+    from apps.shipping.models import City, Province, ProvinceRate
+    from tests.test_orders import setup_customer
+    from tests.test_storefront import make_product
+
+    def seed():
+        _, variant = make_product(
+            Category.objects.create(name="حلقه", slug="rings"), "checkout-ring"
+        )
+        province = Province.objects.create(name="آزمایشی")
+        city = City.objects.create(province=province, name="شهر")
+        ProvinceRate.objects.create(province=province, fee=20)
+        user = User.objects.create_user("09123456789", mobile_verified_at=timezone.now())
+        return setup_customer(user, variant, city).pk
+
+    address = orm(seed)
+    context = browser.new_context(java_script_enabled=False)
+    try:
+        page = context.new_page()
+        page.goto(site + reverse("orders:start"))
+        page.locator("form.account-form input[name=mobile]").fill("09123456789")
+        page.locator("form.account-form button[type=submit]").click()
+        page.locator("#id_code").fill("01234")
+        page.locator("[data-otp-fallback]").click()
+        page.locator("#main form button[type=submit]").click()
+        page.locator(f"input[name=address][value='{address}']").check()
+        page.locator("#main form button").click()
+        page.locator("#main a.account-primary").click()
+        for width in (320, 375, 390, 768, 1024, 1280, 1440, 1920):
+            page.set_viewport_size({"width": width, "height": 900})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator("#main form button").click()
+        expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+        expect(page.locator("#desktop-cart-count")).to_have_text("۰")
+        page.locator("#main noscript form button").click()
+        expect(page.locator("#main")).to_contain_text("لغو شده")
+    finally:
+        context.close()
+
+
+def test_checkout_review_retry_and_responsive(page, site, orm):
+    from django.utils import timezone
+
+    from apps.accounts.models import User
+    from apps.catalog.models import Category
+    from apps.shipping.models import City, Province, ProvinceRate
+    from tests.test_orders import setup_customer
+    from tests.test_storefront import make_product
+
+    def seed():
+        _, variant = make_product(Category.objects.create(name="حلقه", slug="rings"), "review-ring")
+        province = Province.objects.create(name="آزمایشی")
+        city = City.objects.create(province=province, name="شهر")
+        ProvinceRate.objects.create(province=province, fee=20)
+        user = User.objects.create_user("09123456789", mobile_verified_at=timezone.now())
+        return setup_customer(user, variant, city).pk
+
+    address = orm(seed)
+    start(page, site)
+    page.locator("#id_code").fill("01234")
+    expect(page.locator(".desktop-logout")).to_be_attached()
+
+    def widths():
+        for width in (320, 375, 390, 768, 1024, 1280, 1440, 1920):
+            page.set_viewport_size({"width": width, "height": 900})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            expect(page.locator("#main")).to_be_visible()
+            if page.locator(".shopping-summary").count():
+                expect(page.locator(".shopping-summary")).to_be_visible()
+
+    page.goto(site + reverse("orders:start"))
+    widths()
+    page.locator("#main form button[type=submit]").click()
+    widths()
+    page.locator(f"input[name=address][value='{address}']").check()
+    page.locator("#main form button").click()
+    widths()
+    page.locator("#main a.account-primary").click()
+    widths()
+    old_token = page.locator("#main input[name=token]").input_value()
+    orm(lambda: ProvinceRate.objects.update(fee=30))
+    page.locator("#main form button").click()
+    expect(page.locator("#main input[name=token]")).not_to_have_value(old_token)
+    token = page.locator("#main input[name=token]").input_value()
+    page.locator("#main form button").click()
+    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    destination = page.url
+    widths()
+    page.goto(site + reverse("orders:history"))
+    widths()
+    page.locator("#main a").filter(has_text="GJ-ORD-").click()
+    assert page.url == destination
+    page.locator("[data-confirm-open='cancel-order']").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#cancel-order")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator("[data-confirm-open='cancel-order']")).to_be_focused()
+    # Replay the captured confirmation through the authenticated browser API.
+    csrf = page.locator("#cancel-order input[name=csrfmiddlewaretoken]").input_value()
+    response = page.request.post(
+        site + reverse("orders:checkout", args=["review"]),
+        form={"token": token, "csrfmiddlewaretoken": csrf},
+        headers={"Referer": destination},
+    )
+    assert response.url == destination
+
+
+def _checkout_step(site, step):
+    return site + reverse("orders:checkout", args=[step])
+
+
+def _checkout_login(page, site):
+    start(page, site)
+    page.locator("#id_code").fill("01234")
+    expect(page.locator(".desktop-logout")).to_be_attached()
+
+
+def _checkout_seed(complete=True):
+    from django.utils import timezone
+
+    from apps.accounts.models import Address, User
+    from apps.catalog.models import Category, Discount
+    from apps.shipping.models import City, Province, ProvinceRate
+    from tests.test_orders import setup_customer
+    from tests.test_storefront import make_product
+
+    product, variant = make_product(
+        Category.objects.create(name="حلقه", slug="rings"), "checkout-fixture", price=1000, stock=5
+    )
+    Discount.objects.create(product=product, kind="fixed", value=100)
+    province = Province.objects.create(name="استان آزمایشی اول")
+    city = City.objects.create(province=province, name="شهر آزمایشی اول")
+    other = Province.objects.create(name="استان آزمایشی دوم")
+    other_city = City.objects.create(province=other, name="شهر آزمایشی دوم")
+    ProvinceRate.objects.create(province=province, fee=50)
+    user = User.objects.create_user("09123456789", mobile_verified_at=timezone.now())
+    address = setup_customer(user, variant, city) if complete else None
+    if address:
+        address.is_default = True
+        address.save(update_fields=["is_default"])
+    foreign_owner = User.objects.create_user("09123456788")
+    foreign = Address.objects.create(
+        owner=foreign_owner,
+        recipient="غیرمجاز",
+        mobile=foreign_owner.mobile,
+        city=city,
+        postal_code="0123456789",
+        street="نشانی غیرمجاز",
+    )
+    return dict(
+        slug=product.slug,
+        variant=variant.pk,
+        user=user.pk,
+        address=address.pk if address else None,
+        province=province.pk,
+        city=city.pk,
+        other=other.pk,
+        other_city=other_city.pk,
+        foreign=foreign.pk,
+    )
+
+
+def _checkout_profile(page, site):
+    page.goto(site + reverse("orders:start"))
+    page.locator("#main form.account-form button[type=submit]").click()
+    expect(page).to_have_url(_checkout_step(site, "address"))
+
+
+def _checkout_address(page, site, address):
+    page.locator(f"#main input[name=address][value='{address}']").check()
+    page.locator("#main form button.account-primary").click()
+    expect(page).to_have_url(_checkout_step(site, "shipping"))
+
+
+def _checkout_review(page, site):
+    page.locator("#main a.account-primary").click()
+    expect(page).to_have_url(_checkout_step(site, "review"))
+    expect(page.locator("#main input[name=token]")).to_be_attached()
+
+
+def test_checkout_guest_authentication_and_profile(page, site, orm):
+    from apps.accounts.models import User
+    from apps.cart.models import CartItem
+
+    data = orm(_checkout_seed, False)
+    page.goto(site + reverse("catalog:detail", args=[data["slug"]]))
+    purchase = page.locator("[data-detail-purchase]")
+    quantity = page.locator("[data-enhanced-quantity]")
+    expect(quantity.locator("#quantity")).to_be_visible()
+    expect(quantity.locator("#quantity")).to_have_value("1")
+    quantity.get_by_role("button", name="افزایش تعداد").click()
+    expect(quantity.locator("#quantity")).to_have_value("2")
+    expect(purchase.locator("input[name=quantity]")).to_have_value("2")
+    purchase.locator("button").click()
+    expect(page.locator("#desktop-cart-count")).to_have_text("۲")
+    page.locator(".shopping-summary").get_by_role("link", name="ثبت سفارش").click()
+    expect(page.locator("form.account-form input[name=mobile]")).to_be_visible()
+    form = page.locator("form.account-form").filter(has=page.locator("input[name=mobile]"))
+    form.locator("input[name=mobile]").fill("09123456789")
+    form.locator("button[type=submit]").click()
+    expect(page).to_have_url(site + reverse("accounts:verify"))
+    page.locator("#id_code").fill("01234")
+    expect(page).to_have_url(site + reverse("orders:start"))
+    expect(page.locator(".desktop-logout")).to_be_attached()
+    expect(page.locator("#desktop-cart-count")).to_have_text("۲")
+    assert orm(lambda: list(CartItem.objects.values_list("variant_id", "quantity"))) == [
+        (data["variant"], 2)
+    ]
+    assert orm(lambda: User.objects.get(pk=data["user"]).mobile_verified_at is not None)
+    page.goto(site + reverse("admin:index"))
+    expect(page.locator("form#login-form input[name=password]")).to_be_visible()
+    page.goto(_checkout_step(site, "review"))
+    expect(page).to_have_url(_checkout_step(site, "profile"))
+    form = page.locator("#main form.account-form")
+    expect(page.locator("#main")).to_contain_text("۰۹۱۲۳۴۵۶۷۸۹")
+    assert form.locator("input[name=email]").get_attribute("required") is None
+    for missing in ("first_name", "last_name"):
+        form.locator("input[name=first_name]").fill("نام" if missing != "first_name" else "")
+        form.locator("input[name=last_name]").fill("خانوادگی" if missing != "last_name" else "")
+        form.evaluate("(form) => form.noValidate = true")
+        form.locator("button[type=submit]").click()
+        expect(form.locator("[role=alert]")).to_contain_text("این فیلد لازم است")
+    form.locator("input[name=first_name]").fill("نام")
+    form.locator("input[name=last_name]").fill("خانوادگی")
+    form.locator("button[type=submit]").click()
+    expect(page).to_have_url(_checkout_step(site, "address"))
+    page.locator("nav[aria-label='مراحل سفارش']").get_by_text("اطلاعات مشتری").click()
+    page.get_by_role("link", name="ویرایش اطلاعات مشتری").click()
+    expect(form.locator("input[name=first_name]")).to_have_value("نام")
+    expect(form.locator("input[name=last_name]")).to_have_value("خانوادگی")
+    form.locator("button[type=submit]").click()
+    page.goto(_checkout_step(site, "review"))
+    expect(page).to_have_url(_checkout_step(site, "address"))
+
+
+def test_checkout_address_create_edit_and_geography(page, site, orm):
+    from apps.accounts.models import Address
+
+    data = orm(_checkout_seed)
+    _checkout_login(page, site)
+    _checkout_profile(page, site)
+    expect(page.locator(f"#main input[name=address][value='{data['address']}']")).to_be_checked()
+    expect(page.locator(f"#main input[name=address][value='{data['foreign']}']")).to_have_count(0)
+    page.locator("#main").get_by_role("link", name="افزودن نشانی").click()
+    form = page.locator("#main form.account-form")
+    recovery = form.locator("[data-city-recovery]")
+    expect(recovery).to_be_hidden()
+    expect(recovery).to_be_disabled()
+    form.locator("[name=recipient]").press("Enter")
+    expect(form.locator("[name=recipient]")).to_be_focused()
+    assert form.locator("[name=recipient]").evaluate("e => e.validity.valueMissing")
+    form.locator("[name=recipient]").fill("گیرنده آزمایشی")
+    form.locator("[name=mobile]").fill("٠٩١٢٣٤٥٦٧٨٩")
+    form.locator("[name=street]").fill("خیابان فرضی")
+    assert form.locator("button[type=submit]").first.get_attribute("class") == "account-primary"
+    city_endpoint = site + reverse("accounts:cities", args=[data["province"]])
+    page.route(city_endpoint, lambda route: route.fulfill(status=503, body="Unavailable"))
+    try:
+        with page.expect_response(lambda response: response.url == city_endpoint) as failed:
+            form.locator("[name=province]").select_option(str(data["province"]))
+        assert failed.value.status == 503
+        expect(recovery).to_be_visible()
+        expect(recovery).to_be_enabled()
+        expect(form.locator("[data-city-status]")).to_contain_text("دریافت شهرها ممکن نشد")
+        expect(form.locator("[name=city]")).to_be_disabled()
+        with page.expect_navigation() as refreshed:
+            recovery.click()
+        assert refreshed.value.request.method == "POST"
+        assert refreshed.value.status == 200
+        expect(form.locator("[name=recipient]")).to_have_value("گیرنده آزمایشی")
+        expect(form.locator("[name=province]")).to_have_value(str(data["province"]))
+        expect(recovery).to_be_hidden()
+        expect(recovery).to_be_disabled()
+    finally:
+        page.unroute(city_endpoint)
+    expect(form.locator(f"[name=city] option[value='{data['city']}']")).to_have_count(1)
+    form.locator("[name=city]").select_option(str(data["city"]))
+    form.locator("[name=province]").select_option(str(data["other"]))
+    expect(form.locator(f"[name=city] option[value='{data['other_city']}']")).to_have_count(1)
+    expect(form.locator(f"[name=city] option[value='{data['city']}']")).to_have_count(0)
+    form.locator("[name=city]").select_option(str(data["other_city"]))
+    form.locator("[name=postal_code]").fill("۱۲۳")
+    form.locator("button.account-primary[type=submit]").click()
+    expect(form.locator("[role=alert]")).to_contain_text("کد پستی باید ده رقم باشد")
+    expect(form.locator("[name=city]")).to_have_value(str(data["other_city"]))
+    form.locator("[name=postal_code]").fill("۰۱۲۳۴۵۶۷۸۹")
+    form.locator("[name=is_default]").check()
+    form.locator("[name=postal_code]").press("Enter")
+    expect(page).to_have_url(_checkout_step(site, "address"))
+    pk, postal, mobile = orm(
+        lambda: (
+            Address.objects.filter(owner_id=data["user"], is_default=True)
+            .values_list("pk", "postal_code", "mobile")
+            .get()
+        )
+    )
+    assert (postal, mobile) == ("0123456789", "09123456789")
+    expect(page.locator(f"#main input[name=address][value='{pk}']")).to_be_checked()
+    page.locator(f"#main a[href='{reverse('orders:address_edit', args=[pk])}']").click()
+    expect(form.locator("[name=province]")).to_have_value(str(data["other"]))
+    expect(form.locator("[name=city]")).to_have_value(str(data["other_city"]))
+    form.locator("[name=street]").fill("نشانی ویرایش شده")
+    form.locator("[name=postal_code]").fill("٠١٢٣٤٥٦٧٨٩")
+    form.locator("button.account-primary[type=submit]").click()
+    expect(page).to_have_url(_checkout_step(site, "address"))
+    expect(page.locator("#main")).to_contain_text("نشانی ویرایش شده")
+    assert orm(lambda: Address.objects.get(pk=pk).postal_code) == "0123456789"
+    assert page.goto(site + reverse("orders:address_edit", args=[data["foreign"]])).status == 404
+
+
+@pytest.mark.parametrize(
+    "scenario,fee",
+    [("province", 50), ("city", 30), ("free", 0), ("disabled", None), ("missing", None)],
+)
+def test_checkout_shipping_review(page, site, orm, scenario, fee):
+    from apps.catalog.templatetags.storefront import toman
+    from apps.orders.models import Order
+    from apps.shipping.models import CityRate, ProvinceRate
+
+    data = orm(_checkout_seed)
+    if scenario == "city":
+        orm(lambda: CityRate.objects.create(city_id=data["city"], fee=30).pk)
+    elif scenario == "free":
+        orm(lambda: ProvinceRate.objects.update(free_threshold=900))
+    elif scenario == "disabled":
+        orm(lambda: CityRate.objects.create(city_id=data["city"], fee=30, enabled=False).pk)
+    elif scenario == "missing":
+        orm(lambda: ProvinceRate.objects.all().delete())
+    _checkout_login(page, site)
+    _checkout_profile(page, site)
+    _checkout_address(page, site, data["address"])
+    if fee is None:
+        expect(page.locator("#main [role=alert]")).to_contain_text("ارسال به این مقصد")
+        expect(page.locator("#main input[name=token]")).to_have_count(0)
+    else:
+        summary = page.locator(".shopping-summary")
+        for label, value in (
+            ("جمع کالاها", 1000),
+            ("تخفیف", 100),
+            ("ارسال", fee),
+            ("مبلغ نهایی", 900 + fee),
+        ):
+            expect(summary).to_contain_text(f"{label}: {toman(value)} تومان")
+        _checkout_review(page, site)
+        expect(summary).to_contain_text(f"مبلغ نهایی: {toman(900 + fee)} تومان")
+    assert orm(Order.objects.count) == 0
+
+
+@pytest.mark.parametrize("change", ["price", "quantity", "address", "shipping", "availability"])
+def test_checkout_stale_quote_reconfirmation(page, site, orm, change):
+    from apps.accounts.models import Address
+    from apps.cart.models import CartItem
+    from apps.catalog.models import Variant
+    from apps.orders.models import InventoryReservation, Order
+    from apps.shipping.models import ProvinceRate
+
+    data = orm(_checkout_seed)
+    _checkout_login(page, site)
+    _checkout_profile(page, site)
+    _checkout_address(page, site, data["address"])
+    _checkout_review(page, site)
+    token = page.locator("#main input[name=token]")
+    old = token.input_value()
+    if change == "price":
+        orm(lambda: Variant.objects.filter(pk=data["variant"]).update(price=1200))
+    elif change == "quantity":
+        orm(lambda: CartItem.objects.update(quantity=2))
+    elif change == "address":
+        orm(lambda: Address.objects.filter(pk=data["address"]).update(street="نشانی تازه"))
+    elif change == "shipping":
+        orm(lambda: ProvinceRate.objects.update(fee=70))
+    else:
+        orm(lambda: Variant.objects.filter(pk=data["variant"]).update(active=False))
+    page.locator("#main form button.account-primary").click()
+    if change == "availability":
+        error = page.locator("#main .shopping-page .account-card > p[role=alert]")
+        expect(error).to_be_visible()
+        expect(error).to_have_text("این محصول در حال حاضر قابل خرید نیست.")
+        expect(token).to_have_count(0)
+        orm(lambda: Variant.objects.filter(pk=data["variant"]).update(active=True))
+        page.goto(_checkout_step(site, "review"))
+    else:
+        expect(
+            page.get_by_text("اطلاعات سفارش تغییر کرده است؛ دوباره بررسی کنید.").first
+        ).to_be_visible()
+        expected = {"price": "۱٬۱۵۰", "quantity": "۱٬۸۵۰", "shipping": "۹۷۰", "address": "۹۵۰"}[
+            change
+        ]
+        expect(page.locator(".shopping-summary")).to_contain_text(expected)
+        if change == "address":
+            expect(page.locator("#main")).to_contain_text("نشانی تازه")
+    assert orm(Order.objects.count) == orm(InventoryReservation.objects.count) == 0
+    assert orm(lambda: list(CartItem.objects.values_list("variant_id", "quantity"))) == [
+        (data["variant"], 2 if change == "quantity" else 1)
+    ]
+    expect(token).not_to_have_value(old)
+    page.locator("#main form button.account-primary").click()
+    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    assert orm(Order.objects.count) == orm(InventoryReservation.objects.count) == 1
+    assert orm(CartItem.objects.count) == 0
+
+
+def _lifecycle_seed():
+    from apps.cart.models import CartItem
+    from apps.catalog.models import (
+        Attribute,
+        AttributeValue,
+        Category,
+        Discount,
+        Product,
+        ProductImage,
+        Variant,
+    )
+    from apps.catalog.services import save_variant, set_status
+
+    data = _checkout_seed()
+    product = Product.objects.create(
+        primary_category=Category.objects.get(slug="rings"),
+        slug="lifecycle-variable",
+        title="انگشتر آزمایشی",
+        kind=Product.Kind.VARIABLE,
+    )
+    attribute = Attribute.objects.create(name="رنگ")
+    value = AttributeValue.objects.create(attribute=attribute, name="طلایی")
+    product.variation_attributes.add(attribute)
+    variant = save_variant(Variant(product=product, price=1000, stock=5), [value])
+    Discount.objects.create(product=product, kind="fixed", value=100)
+    ProductImage.objects.create(product=product, file="catalog/test.webp", cover=True)
+    set_status(product.pk, Product.Status.PUBLISHED)
+    CartItem.objects.update(variant=variant)
+    data["variant"] = variant.pk
+    return data
+
+
+def _lifecycle_review(page, site, orm):
+    data = orm(_lifecycle_seed)
+    _checkout_login(page, site)
+    _checkout_profile(page, site)
+    _checkout_address(page, site, data["address"])
+    _checkout_review(page, site)
+    return data
+
+
+def _order_state():
+    from apps.cart.models import CartItem, SavedItem
+    from apps.orders.models import InventoryReservation, Order, OrderItem
+    from apps.wishlist.models import WishlistItem
+
+    return (
+        list(Order.objects.values_list("pk", "total", "payment", "fulfillment")),
+        list(OrderItem.objects.values_list("variant_id", "quantity", "original", "effective")),
+        list(InventoryReservation.objects.values_list("variant_id", "quantity", "state")),
+        list(CartItem.objects.values_list("variant_id", "quantity")),
+        list(SavedItem.objects.values_list("variant_id", "quantity")),
+        list(WishlistItem.objects.values_list("product_id", flat=True)),
+    )
+
+
+def _saved_shopping(data):
+    from apps.cart.models import SavedItem
+    from apps.catalog.models import Variant
+    from apps.wishlist.models import WishlistItem
+
+    SavedItem.objects.create(customer_id=data["user"], variant_id=data["variant"], quantity=1)
+    WishlistItem.objects.create(
+        customer_id=data["user"],
+        product_id=Variant.objects.get(pk=data["variant"]).product_id,
+    )
+
+
+@pytest.mark.parametrize("lost", [False, True])
+def test_order_lifecycle_duplicate_and_lost_response(page, site, orm, lost):
+    from apps.accounts.models import Address
+    from apps.catalog.models import Variant
+    from apps.orders.models import Order
+
+    data = _lifecycle_review(page, site, orm)
+    orm(_saved_shopping, data)
+    before = orm(_order_state)
+    form = page.locator("#main form").filter(has=page.locator("input[name=token]"))
+    token = form.locator("input[name=token]").input_value()
+    csrf = form.locator("input[name=csrfmiddlewaretoken]").input_value()
+    url = _checkout_step(site, "review")
+    submitted = []
+
+    def handle(route):
+        if route.request.method != "POST":
+            route.continue_()
+            return
+        response = route.fetch(max_redirects=0)
+        submitted.append((response.status, response.headers["location"]))
+        # Fetch completes server transaction before the original response is discarded.
+        if lost:
+            route.abort()
+        else:
+            route.fulfill(response=response)
+
+    form.evaluate("""form => form.addEventListener('submit', () => {
+        sessionStorage.setItem('checkout-pending', String(form.querySelector('button').disabled));
+    })""")
+    page.route(url, handle)
+    if lost:
+        with page.expect_event(
+            "requestfailed", predicate=lambda r: r.url == url and r.method == "POST"
+        ):
+            form.get_by_role("button").click()
+    else:
+        form.get_by_role("button").dblclick()
+        expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+        assert page.evaluate("sessionStorage.getItem('checkout-pending')") == "true"
+    assert len(submitted) == 1
+    status, destination = submitted[0]
+    assert status == 302
+    state = orm(_order_state)
+    assert len(state[0]) == 1
+    assert state[1] == [(data["variant"], 1, 1000, 900)]
+    assert state[2] == [(data["variant"], 1, "active")]
+    assert state[3] == []
+    assert state[4:] == before[4:]
+    page.unroute(url)
+    # Explicit retry with original token, even when cart is already converted.
+    for _ in range(2):
+        response = page.request.post(
+            url, form={"token": token, "csrfmiddlewaretoken": csrf}, headers={"Referer": url}
+        )
+        assert response.url == site + destination
+        assert orm(_order_state) == state
+    page.goto(site + destination)
+    reference, created, expiry = orm(
+        lambda: (
+            Order.objects.get().reference,
+            Order.objects.get().created_at,
+            Order.objects.get().expires_at,
+        )
+    )
+    from apps.catalog.templatetags.storefront import fa_number
+    from apps.orders.dates import jalali_datetime
+
+    main = page.locator("#main")
+    for value in (
+        fa_number(reference),
+        "گیرنده",
+        "انگشتر آزمایشی",
+        "رنگ: طلایی",
+        "خیابان آزمایشی",
+        "۰۹۱۲۳۴۵۶۷۸۹",
+        "۱٬۰۰۰ تومان",
+        "۹۰۰ تومان",
+        "۹۵۰ تومان",
+        "۵۰ تومان",
+        "در انتظار پرداخت",
+        "رزرو موجودی فعال",
+        jalali_datetime(created),
+        jalali_datetime(expiry),
+    ):
+        expect(main).to_contain_text(value)
+    orm(lambda: Variant.objects.filter(pk=data["variant"]).update(price=2000))
+    orm(lambda: Address.objects.filter(pk=data["address"]).update(street="نشانی جدید"))
+    page.reload()
+    expect(main).to_contain_text("۹۵۰ تومان")
+    expect(main).to_contain_text("خیابان آزمایشی")
+    expect(main).not_to_contain_text("نشانی جدید")
+
+
+def _fixture_orders(data, count, *, foreign=False):
+    import uuid
+
+    from apps.accounts.models import Address, User
+    from apps.cart.models import Cart, CartItem
+    from apps.catalog.models import Variant
+    from apps.orders.services import create_order, digest, review
+
+    user = User.objects.get(pk=data["user"])
+    address = data["address"]
+    if foreign:
+        address = data["foreign"]
+        user = Address.objects.get(pk=address).owner
+        user.first_name, user.last_name = "دیگر", "آزمایشی"
+        from django.utils import timezone
+
+        user.mobile_verified_at = timezone.now()
+        user.save()
+    Variant.objects.filter(pk=data["variant"]).update(stock=100)
+    cart, _ = Cart.objects.get_or_create(customer=user)
+    result = []
+    for _ in range(count):
+        CartItem.objects.get_or_create(
+            cart=cart, variant_id=data["variant"], defaults={"quantity": 1}
+        )
+        order = create_order(user, address, uuid.uuid4(), digest(review(user, address)))
+        result.append(order.pk)
+    return result
+
+
+def test_order_lifecycle_history_cancellation_and_expiration(page, site, orm, monkeypatch):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.cart.models import Cart, CartItem
+    from apps.orders.models import InventoryReservation, Order
+    from apps.orders.services import release
+
+    data = orm(_checkout_seed)
+    _checkout_login(page, site)
+    history = site + reverse("orders:history")
+    page.goto(history)
+    expect(page.locator("#main")).to_contain_text("هنوز سفارشی ثبت نشده است.")
+    ids = orm(_fixture_orders, data, 21)
+    foreign = orm(_fixture_orders, data, 1, foreign=True)[0]
+    page.reload()
+    links = page.locator("#main a[href*='/orders/']").filter(has_text="GJ-ORD-")
+    assert links.count() == 20
+    assert links.evaluate_all("(els) => els.map(e => e.getAttribute('href'))") == [
+        reverse("orders:detail", args=[pk]) for pk in ids[:0:-1]
+    ]
+    page.locator("#main").get_by_role("link", name="بعدی").click()
+    expect(links).to_have_count(1)
+    links.click()
+    expect(page).to_have_url(site + reverse("orders:detail", args=[ids[0]]))
+    assert page.goto(site + reverse("orders:detail", args=[foreign])).status == 404
+    page.goto(site + reverse("orders:detail", args=[ids[-1]]))
+    orm(_saved_shopping, data)
+    orm(
+        lambda: (
+            CartItem.objects.create(
+                cart=Cart.objects.get(customer_id=data["user"]),
+                variant_id=data["variant"],
+                quantity=2,
+            ).pk
+        )
+    )
+    shopping = orm(_order_state)[3:]
+    trigger = page.locator("[data-confirm-open='cancel-order']")
+    trigger.click()
+    dialog = page.locator("#cancel-order")
+    expect(dialog).to_be_visible()
+    dialog.get_by_role("button", name="انصراف").click()
+    expect(dialog).not_to_be_visible()
+    assert orm(lambda: Order.objects.get(pk=ids[-1]).fulfillment) == "pending"
+    trigger.click()
+    dialog.get_by_role("button", name="لغو سفارش").click()
+    expect(page.locator("#main")).to_contain_text("لغو شده")
+    expect(page.locator(".store-toasts")).to_contain_text("سفارش لغو شد.")
+    expect(trigger).to_have_count(0)
+    assert orm(lambda: InventoryReservation.objects.get(item__order_id=ids[-1]).state) == "released"
+    assert orm(_order_state)[3:] == shopping
+    csrf = page.context.cookies()
+    # Repeated cancellation service safety is covered by existing backend tests;
+    # repeat browser POST using token from a normal authenticated checkout form.
+    page.goto(site + reverse("orders:start"))
+    token = page.locator("#main form input[name=csrfmiddlewaretoken]").input_value()
+    assert csrf
+    response = page.request.post(
+        site + reverse("orders:cancel", args=[ids[-1]]),
+        form={"csrfmiddlewaretoken": token},
+        headers={"Referer": page.url},
+    )
+    assert response.status == 200
+    assert orm(lambda: Order.objects.get(pk=ids[-1]).history.count()) == 2
+    expiry = orm(lambda: Order.objects.get(pk=ids[0]).expires_at)
+    monkeypatch.setattr(timezone, "now", lambda: expiry + timedelta(seconds=1))
+    page.goto(site + reverse("orders:detail", args=[ids[0]]))
+    expect(page.locator("#main")).to_contain_text("رزرو منقضی شده است.")
+    expect(trigger).to_have_count(0)
+    assert orm(lambda: InventoryReservation.objects.get(item__order_id=ids[0]).state) == "active"
+    orm(lambda: release(ids[0], expired=True).pk)
+    page.reload()
+    expect(page.locator("#main")).to_contain_text("منقضی شده")
+    assert orm(_order_state)[3:] == shopping
+
+
+def _staff_login(page, site, mobile):
+    page.goto(site + reverse("admin:login"))
+    form = page.locator("#login-form")
+    form.locator("[name=username]").fill(mobile)
+    form.locator("[name=password]").fill("test-password")
+    form.locator("[type=submit]").click()
+    expect(page).to_have_url(site + reverse("admin:index"))
+
+
+def _staff_fixture():
+    from django.contrib.auth.models import Permission
+
+    from apps.accounts.models import User
+
+    User.objects.create_superuser("09123456780", password="test-password")
+    viewer = User.objects.create_user("09123456781", password="test-password", is_staff=True)
+    viewer.user_permissions.add(
+        *Permission.objects.filter(content_type__app_label="orders", codename__startswith="view_")
+    )
+    User.objects.create_user("09123456782", password="test-password", is_staff=True)
+
+
+def test_order_admin_lifecycle_and_snapshots(page, site, orm, monkeypatch):
+    from datetime import timedelta
+
+    from django.contrib import admin
+    from django.utils import timezone
+
+    from apps.accounts.models import Address
+    from apps.catalog.models import Variant
+    from apps.catalog.templatetags.storefront import fa_number
+    from apps.orders.dates import jalali_datetime
+    from apps.orders.models import InventoryReservation, Order
+    from apps.orders.services import release
+
+    data = orm(_lifecycle_seed)
+    ids = orm(_fixture_orders, data, 3)
+    orm(_staff_fixture)
+    monkeypatch.setattr(admin.site._registry[Order], "list_per_page", 2)
+    listing = site + reverse("admin:orders_order_changelist")
+    assert page.goto(listing).status == 200
+    expect(page.locator("#login-form")).to_be_visible()
+    _staff_login(page, site, "09123456780")
+    page.goto(listing)
+    rows = page.locator("#result_list tbody tr")
+    expect(rows).to_have_count(2)
+    page.locator(".paginator a[href*='p=2']").click()
+    expect(rows).to_have_count(1)
+    page.goto(listing)
+    reference, expiry = orm(
+        lambda: (Order.objects.get(pk=ids[-1]).reference, Order.objects.get(pk=ids[-1]).expires_at)
+    )
+    for term in (reference, fa_number(reference), "09123456789"):
+        page.locator("#searchbar").fill(term)
+        page.locator("#changelist-search input[type=submit]").click()
+        expect(rows).to_have_count(2 if term == "09123456789" else 1)
+    page.goto(listing + "?active_reservation=yes&payment__exact=pending&fulfillment__exact=pending")
+    expect(rows).to_have_count(2)
+    from urllib.parse import parse_qs, urlsplit
+
+    detail_path = reverse("admin:orders_order_change", args=[ids[-1]])
+    # Django preserves the current changelist filters in the change-link query string.
+    link = rows.get_by_role("link", name=fa_number(reference), exact=True)
+    expect(link).to_have_count(1)
+    expect(link).to_be_visible()
+    href = urlsplit(link.get_attribute("href"))
+    assert href.path == detail_path
+    filters = parse_qs(parse_qs(href.query)["_changelist_filters"][0])
+    assert filters == {
+        "active_reservation": ["yes"],
+        "payment__exact": ["pending"],
+        "fulfillment__exact": ["pending"],
+    }
+    link.click()
+    expect(page.locator("#content-main")).to_be_visible()
+    assert urlsplit(page.url).path == detail_path
+    assert parse_qs(urlsplit(page.url).query) == parse_qs(href.query)
+    content = page.locator("#content-main")
+    for label in (
+        "اطلاعات سفارش",
+        "اطلاعات مشتری",
+        "آدرس ارسال",
+        "اطلاعات مالی",
+        "رزرو موجودی",
+        "تاریخچه وضعیت سفارش",
+        "گیرنده",
+        "طلایی",
+        "انگشتر آزمایشی",
+        "خیابان آزمایشی",
+        "۹۵۰",
+        jalali_datetime(expiry),
+    ):
+        expect(content).to_contain_text(label)
+    expect(content.locator("[name=payment], [name=total]")).to_have_count(0)
+    orm(lambda: Variant.objects.filter(pk=data["variant"]).update(price=2000))
+    orm(lambda: Address.objects.filter(pk=data["address"]).update(street="نشانی تازه"))
+    page.reload()
+    expect(content).to_contain_text("خیابان آزمایشی")
+    expect(content).not_to_contain_text("نشانی تازه")
+    content.locator("[name=notes]").fill("یادداشت آزمایشی")
+    content.locator("[name=tracking]").fill("TEST-ONLY")
+    content.locator("[name=_save]").click()
+    expect(page.locator(".messagelist")).to_be_visible()
+    assert orm(lambda: Order.objects.filter(pk=ids[-1]).values_list("notes", "tracking").get()) == (
+        "یادداشت آزمایشی",
+        "TEST-ONLY",
+    )
+
+    def action(name):
+        page.goto(listing + "?q=" + reference)
+        page.locator("#result_list input[name=_selected_action]").check()
+        page.locator("select[name=action]").select_option(name)
+        page.locator("button[name=index]").click()
+
+    action("confirm_paid")
+    expect(page.locator(".messagelist")).to_contain_text("تغییر وضعیت سفارش مجاز نیست.")
+    assert orm(lambda: Order.objects.get(pk=ids[-1]).fulfillment) == "pending"
+    # TEST-ONLY paid fixture; no payment operation or provider request.
+    orm(lambda: Order.objects.filter(pk=ids[-1]).update(payment="paid"))
+    for name, target in (
+        ("confirm_paid", "confirmed"),
+        ("process_paid", "processing"),
+        ("ship_paid", "shipped"),
+        ("deliver_paid", "delivered"),
+    ):
+        action(name)
+        assert orm(lambda: Order.objects.get(pk=ids[-1]).fulfillment) == target
+    assert orm(lambda: Order.objects.get(pk=ids[-1]).history.count()) == 5
+    orm(lambda: release(ids[0], Order.objects.get(pk=ids[0]).customer).pk)
+    page.goto(site + reverse("admin:orders_order_change", args=[ids[0]]))
+    expect(content).to_contain_text("آزاد شده")
+    monkeypatch.setattr(timezone, "now", lambda: expiry + timedelta(seconds=1))
+    page.goto(site + reverse("admin:orders_order_change", args=[ids[1]]))
+    expect(content).to_contain_text("منقضی شده (در انتظار آزادسازی)")
+    assert orm(lambda: InventoryReservation.objects.get(item__order_id=ids[1]).state) == "active"
+    page.goto(listing + "?active_reservation=yes")
+    expect(rows).to_have_count(0)
+    page.goto(site + reverse("admin:catalog_product_changelist") + "?q=lifecycle-variable")
+    expect(page.locator("#result_list")).to_contain_text(
+        "موجودی فیزیکی: 100 | رزرو فعال: 0 | موجودی قابل خرید: 100"
+    )
+    sku = orm(lambda: Variant.objects.get(pk=data["variant"]).sku)
+    page.goto(site + reverse("admin:catalog_variant_changelist") + "?q=" + sku)
+    expect(page.locator("#result_list .field-physical_units")).to_have_text("100")
+    expect(page.locator("#result_list .field-reserved_units")).to_have_text("0")
+    expect(page.locator("#result_list .field-available_units")).to_have_text("100")
+
+
+def test_order_admin_browser_permissions(browser, site, orm):
+    data = orm(_checkout_seed)
+    pk = orm(_fixture_orders, data, 1)[0]
+    orm(_staff_fixture)
+    listing = site + reverse("admin:orders_order_changelist")
+    detail = site + reverse("admin:orders_order_change", args=[pk])
+    context = browser.new_context()
+    try:
+        page = context.new_page()
+        _checkout_login(page, site)
+        _staff_login(page, site, "09123456781")
+        page.goto(listing)
+        expect(page.locator("#result_list")).to_be_visible()
+        expect(page.locator("select[name=action]")).to_have_count(0)
+        page.goto(detail)
+        expect(page.locator("#content-main")).to_contain_text("یادداشت‌های مدیریتی")
+        expect(
+            page.locator("[name=notes], [name=tracking], [name=payment], [name=_save]")
+        ).to_have_count(0)
+        csrf = page.locator("input[name=csrfmiddlewaretoken]").first.input_value()
+        assert (
+            page.request.post(
+                detail,
+                form={"csrfmiddlewaretoken": csrf, "notes": "forbidden"},
+                headers={"Referer": detail},
+            ).status
+            == 403
+        )
+        page.goto(site + reverse("orders:history"))
+        expect(page.locator("#main")).to_contain_text("GJ-ORD-")
+    finally:
+        context.close()
+    context = browser.new_context()
+    try:
+        page = context.new_page()
+        _staff_login(page, site, "09123456782")
+        assert page.goto(listing).status == 403
+        assert page.goto(detail).status == 403
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("committed", [True, False])
+def test_order_customer_navigation_recovery(page, site, orm, committed):
+    from apps.catalog.templatetags.storefront import fa_number
+    from apps.orders.models import Order
+
+    data = _lifecycle_review(page, site, orm)
+    orm(_saved_shopping, data)
+    before = orm(_order_state)
+    review_url = _checkout_step(site, "review")
+    form = page.locator("#main form").filter(has=page.locator("input[name=token]"))
+    old_token = form.locator("input[name=token]").input_value()
+    expect(page.locator("#main")).to_contain_text("اگر پاسخ ثبت سفارش دریافت نشد")
+    requests, responses = [], []
+
+    def intercept(route):
+        if route.request.method != "POST":
+            route.continue_()
+            return
+        requests.append(route.request.method)
+        if committed:
+            response = route.fetch(max_redirects=0)
+            responses.append(response.status)
+        route.abort()
+
+    page.route(review_url, intercept)
+    with page.expect_event(
+        "requestfailed", predicate=lambda r: r.url == review_url and r.method == "POST"
+    ):
+        form.get_by_role("button").click()
+    assert requests == ["POST"]
+    assert responses == ([302] if committed else [])
+    state = orm(_order_state)
+    assert len(state[0]) == int(committed)
+    assert state[4:] == before[4:]
+    if committed:
+        assert state[1] == [(data["variant"], 1, 1000, 900)]
+        assert state[2] == [(data["variant"], 1, "active")]
+        assert state[3] == []
+        original = orm(lambda: Order.objects.get(token=old_token).pk)
+    else:
+        assert state == before
+    page.unroute(review_url)
+
+    # Ordinary address-bar navigation to the review page the customer just used,
+    # not a hidden token replay or a known order-detail identifier.
+    page.goto(review_url)
+    if not committed:
+        expect(form.get_by_role("button")).to_be_enabled()
+        expect(form.locator("input[name=token]")).not_to_have_value(old_token)
+        form.get_by_role("button").click()
+        expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+        original = orm(lambda: Order.objects.get().pk)
+        state = orm(_order_state)
+        assert len(state[0]) == 1
+        assert state[1] == [(data["variant"], 1, 1000, 900)]
+        assert state[2] == [(data["variant"], 1, "active")]
+        assert state[3] == []
+    expect(page).to_have_url(site + reverse("orders:detail", args=[original]))
+    reference = orm(lambda: Order.objects.get(pk=original).reference)
+    expect(page.locator("#account-title")).to_contain_text(fa_number(reference))
+    expect(page.locator("#main")).to_contain_text("۹۵۰ تومان")
+    assert orm(lambda: Order.objects.get(pk=original).history.count()) == 1
+    assert state[0][0][2:] == ("pending", "pending")
+    assert state[4:] == before[4:]
+    assert orm(_order_state) == state
+    page.goto(review_url)
+    expect(page).to_have_url(site + reverse("orders:detail", args=[original]))
+    assert orm(_order_state) == state
+
+
+_PHASE6_VIEWPORTS = (
+    (320, 640),
+    (375, 812),
+    (390, 844),
+    (768, 1024),
+    (1024, 768),
+    (1280, 800),
+    (1440, 900),
+    (1920, 1080),
+)
+
+
+def _measure_checkout(page, state):
+    for width, height in _PHASE6_VIEWPORTS:
+        page.set_viewport_size({"width": width, "height": height})
+        stepper = page.locator(".checkout-stepper")
+        if stepper.count():
+            expect(stepper.locator("li")).to_have_count(6)
+            expect(stepper.locator('[aria-current="step"]')).to_have_count(1)
+            assert stepper.evaluate(
+                """e => e.scrollWidth <= e.clientWidth &&
+                getComputedStyle(e).direction === 'rtl' &&
+                [...e.querySelectorAll('li')].every(li => li.getBoundingClientRect().width > 0)"""
+            )
+        metrics = page.evaluate("""() => {
+          const visible = e => e.getClientRects().length &&
+            getComputedStyle(e).visibility !== 'hidden';
+          const rect = e => e.getBoundingClientRect();
+          const main = document.querySelector('#main');
+          const controls = [...main.querySelectorAll(
+            'form input:not([type=hidden]), form select, form textarea, '+
+            '.account-primary,.account-secondary,.account-danger,.button-danger,.checkout-address-choice'
+          )].filter(visible);
+          const bounds = [...main.querySelectorAll(
+            '.account-card,.shopping-summary,form,dialog[open]')].filter(visible);
+          return {overflow: document.documentElement.scrollWidth - innerWidth,
+            rtl: getComputedStyle(main).direction,
+            layout: [...main.querySelectorAll('.shopping-layout')].every(e => {
+              const a=rect(e.children[0]), b=rect(e.children[1]);
+              return innerWidth < 768 ? b.top >= a.bottom-1 : b.right <= a.left+1;
+            }),
+            contained: bounds.every(e => rect(e).left >= -1 && rect(e).right <= innerWidth+1),
+            fields: controls.every(e => rect(e).width > 0 &&
+              rect(e).left >= -1 && rect(e).right <= innerWidth+1),
+            modal: [...main.querySelectorAll('dialog[open]')].every(e =>
+              rect(e).top >= 0 && rect(e).bottom <= innerHeight),
+            font: getComputedStyle(main).fontFamily};
+        }""")
+        print(f"RESPONSIVE {state} {width}x{height}: {metrics}")
+        assert metrics["overflow"] <= 1 and metrics["contained"] and metrics["fields"]
+        assert metrics["rtl"] == "rtl" and metrics["modal"] and metrics["layout"]
+        for control in page.locator(
+            "#main .account-primary:visible, #main .account-secondary:visible, "
+            "#main .account-danger:visible, #main .button-danger:visible, "
+            "#main .checkout-address-choice:visible"
+        ).all():
+            if state == "dialog" and not control.evaluate("e => !!e.closest('dialog')"):
+                continue
+            control.evaluate("e => e.scrollIntoView({block: 'center', inline: 'nearest'})")
+            box = control.bounding_box()
+            assert box and box["height"] >= 44 and box["width"] >= 44
+            assert control.evaluate("""e => {
+              const r=e.getBoundingClientRect(), hit=document.elementFromPoint(
+                r.left+r.width/2, r.top+r.height/2);
+              return hit && (hit===e || e.contains(hit));
+            }"""), (state, width, control.inner_text())
+        for target in page.locator(".mobile-nav a:visible").all():
+            box = target.bounding_box()
+            assert box and min(box["width"], box["height"]) >= 44
+
+
+def test_phase6_responsive_matrix(page, site, orm):
+    from apps.accounts.models import Address
+
+    data = orm(_lifecycle_seed)
+    orm(lambda: Address.objects.filter(pk=data["address"]).update(street="خیابان آزمایشی " * 8))
+    _checkout_login(page, site)
+    page.goto(site + reverse("orders:start"))
+    _measure_checkout(page, "profile")
+    page.locator("#main form.account-form button[type=submit]").click()
+    _measure_checkout(page, "address")
+    page.locator("#main").get_by_role("link", name="افزودن نشانی").click()
+    _measure_checkout(page, "address-new")
+    page.goto(site + reverse("orders:address_edit", args=[data["address"]]))
+    _measure_checkout(page, "address-edit")
+    page.goto(_checkout_step(site, "address"))
+    _checkout_address(page, site, data["address"])
+    _measure_checkout(page, "shipping")
+    _checkout_review(page, site)
+    _measure_checkout(page, "review")
+    page.locator("#main form[data-confirm-form] button").click()
+    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    _measure_checkout(page, "confirmation")
+    detail = page.url
+    page.goto(site + reverse("orders:history"))
+    _measure_checkout(page, "history")
+    page.locator("#main a[href*='/orders/']").filter(has_text="GJ-ORD-").click()
+    expect(page).to_have_url(detail)
+    _measure_checkout(page, "detail")
+    page.locator("[data-confirm-open='cancel-order']").click()
+    expect(page.locator("#cancel-order")).to_be_visible()
+    _measure_checkout(page, "dialog")
+
+
+def test_phase6_keyboard_reduced_motion(page, site, orm):
+    data = orm(_checkout_seed)
+    page.emulate_media(reduced_motion="reduce")
+    _checkout_login(page, site)
+    page.goto(site + reverse("orders:start"))
+    page.get_by_role("link", name="ویرایش اطلاعات مشتری").click()
+    form = page.locator("#main form.account-form")
+    first = form.locator("[name=first_name]")
+    first.focus()
+    assert first.evaluate("e => e.labels.length > 0")
+    page.keyboard.press("Tab")
+    expect(form.locator("[name=last_name]")).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(form.locator("[name=email]")).to_be_focused()
+    page.keyboard.press("Tab")
+    submit = form.locator("button.account-primary[type=submit]")
+    expect(submit).to_be_focused()
+    assert submit.evaluate("e => getComputedStyle(e).outlineStyle !== 'none'")
+    assert submit.evaluate("e => getComputedStyle(e).transitionDuration === '0s'")
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(_checkout_step(site, "address"))
+    radio = page.locator(f"#main input[name=address][value='{data['address']}']")
+    radio.focus()
+    page.keyboard.press("Space")
+    expect(radio).to_be_checked()
+    page.locator("#main form button.account-primary").focus()
+    page.keyboard.press("Enter")
+    page.locator("#main a.account-primary").focus()
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(_checkout_step(site, "review"))
+    page.locator("#main form[data-confirm-form] button").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    trigger = page.locator("[data-confirm-open='cancel-order']")
+    trigger.focus()
+    page.keyboard.press("Enter")
+    dialog = page.locator("#cancel-order")
+    expect(dialog.locator("[data-confirm-cancel]")).to_be_focused()
+    for _ in range(4):
+        page.keyboard.press("Tab")
+        assert dialog.evaluate(
+            "e => e.contains(document.activeElement) || document.activeElement === document.body"
+        )
+    page.keyboard.press("Escape")
+    expect(trigger).to_be_focused()
+    page.keyboard.press("Enter")
+    dialog.get_by_role("button", name="لغو سفارش").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#main")).to_contain_text("لغو شده")
+
+
+def test_phase6_single_checkout_alert(page, site, orm):
+    from apps.catalog.models import Variant
+    from apps.orders.models import Order
+
+    data = _lifecycle_review(page, site, orm)
+    orm(lambda: Variant.objects.filter(pk=data["variant"]).update(active=False))
+    page.locator("#main form[data-confirm-form] button").click()
+    message = "این محصول در حال حاضر قابل خرید نیست."
+    alert = page.locator("#main .account-card > p[role=alert]")
+    expect(alert).to_have_text(message)
+    expect(page.locator("[role=alert]").filter(has_text=message)).to_have_count(1)
+    assert orm(Order.objects.count) == 0
+    expect(alert).to_be_visible()
+
+
+def test_phase6_no_js_guest_address_recovery(browser, site, orm):
+    from apps.accounts.models import Address
+    from apps.orders.models import Order
+
+    data = orm(_checkout_seed, False)
+    context = browser.new_context(java_script_enabled=False)
+    try:
+        page = context.new_page()
+        page.goto(site + reverse("catalog:detail", args=[data["slug"]]))
+        page.locator("[data-detail-purchase] button").click()
+        page.locator(".shopping-summary").get_by_role("link", name="ثبت سفارش").click()
+        page.locator("form.account-form input[name=mobile]").fill("09123456789")
+        page.locator("form.account-form button[type=submit]").click()
+        page.locator("#id_code").fill("01234")
+        page.locator("[data-otp-fallback]").click()
+        form = page.locator("#main form.account-form")
+        expect(form.locator("[name=first_name]")).to_be_visible()
+        form.locator("[name=first_name]").fill("نام")
+        form.locator("[name=last_name]").fill("آزمایشی")
+        form.locator("button.account-primary[type=submit]").click()
+        page.locator("#main").get_by_role("link", name="افزودن نشانی").click()
+        recovery = form.locator("[data-city-recovery]")
+        expect(recovery).to_be_visible()
+        expect(recovery).to_be_enabled()
+        form.locator("[name=recipient]").press("Enter")
+        expect(form.locator("[name=recipient]")).to_be_focused()
+        assert form.locator("[name=recipient]").evaluate("e => e.validity.valueMissing")
+        form.locator("[name=recipient]").fill("گیرنده آزمایشی")
+        form.locator("[name=mobile]").fill("09123456789")
+        form.locator("[name=street]").fill("نشانی آزمایشی")
+        form.locator("[name=province]").select_option(str(data["province"]))
+        form.locator("[data-city-recovery]").click()
+        form.locator("[name=city]").select_option(str(data["city"]))
+        form.locator("[name=postal_code]").fill("۱۲۳")
+        form.locator("button.account-primary[type=submit]").click()
+        expect(form.locator("[role=alert]")).to_contain_text("کد پستی باید ده رقم باشد")
+        form.locator("[name=postal_code]").fill("۰۱۲۳۴۵۶۷۸۹")
+        form.locator("[name=postal_code]").press("Enter")
+        expect(page).to_have_url(_checkout_step(site, "address"))
+        pk = orm(lambda: Address.objects.get(owner_id=data["user"]).pk)
+        page.locator(f"#main a[href='{reverse('orders:address_edit', args=[pk])}']").click()
+        form.locator("[name=street]").fill("نشانی ویرایش شده")
+        form.locator("button.account-primary[type=submit]").click()
+        _checkout_address(page, site, pk)
+        _checkout_review(page, site)
+        page.goto(_checkout_step(site, "review"))
+        page.locator("#main form[data-confirm-form] button").click()
+        expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+        destination = page.url
+        expect(page.locator("#main")).to_contain_text("نشانی ویرایش شده")
+        page.goto(_checkout_step(site, "review"))
+        expect(page).to_have_url(destination)
+        page.goto(site + reverse("orders:history"))
+        page.locator("#main a[href*='/orders/']").filter(has_text="GJ-ORD-").click()
+        expect(page).to_have_url(destination)
+        page.locator("#main noscript form button").click()
+        expect(page.locator("#main")).to_contain_text("لغو شده")
+        assert orm(Order.objects.count) == 1
+    finally:
+        context.close()
+
+
+def _keyboard_tab_to(page, target):
+    for _ in range(60):
+        if target.evaluate("e => e === document.activeElement"):
+            assert target.evaluate("e => e.matches(':focus-visible')")
+            return
+        page.keyboard.press("Tab")
+    pytest.fail("Keyboard target was not reached")
+
+
+def _keyboard_replace(page, value):
+    import sys
+
+    page.keyboard.press("Meta+A" if sys.platform == "darwin" else "Control+A")
+    page.keyboard.insert_text(value)
+
+
+def _keyboard_field_error(field, text):
+    expect(field).to_be_focused()
+    expect(field).to_have_attribute("aria-invalid", "true")
+    assert field.evaluate("e => e.labels.length > 0 && e.matches(':focus-visible')")
+    assert field.evaluate(
+        r"""(e, text) => e.getAttribute('aria-describedby').split(/\s+/).some(
+        id => document.getElementById(id)?.textContent.includes(text))""",
+        text,
+    )
+
+
+def _select_fixture_option_after_keyboard_focus(field, value):
+    """Verify keyboard access, then programmatically select the native option."""
+    expect(field).to_be_focused()
+    assert field.evaluate("e => e.labels.length > 0 && e.matches(':focus-visible')")
+    expect(field).to_be_enabled()
+    assert value
+    option = field.locator(f"option[value='{value}']")
+    expect(option).to_have_count(1)
+    expect(option).to_be_enabled()
+    field.select_option(value)
+    expect(field).to_have_value(value)
+    expect(field).to_be_focused()
+
+
+def test_phase6_keyboard_address_create_edit_functional_geography(page, site, orm):
+    """Keyboard address workflow with programmatic native geography selection."""
+    from apps.accounts.models import Address
+
+    data = orm(_checkout_seed)
+    _checkout_login(page, site)
+    _checkout_profile(page, site)
+    main = page.locator("#main")
+    add = main.get_by_role("link", name="افزودن نشانی")
+    _keyboard_tab_to(page, add)
+    page.keyboard.press("Enter")
+    form = main.locator("form.account-form")
+    recipient = form.locator("[name=recipient]")
+    _keyboard_tab_to(page, recipient)
+    # Required native constraints are exercised without disabling validation.
+    submit = form.locator("button.account-primary[type=submit]")
+    _keyboard_tab_to(page, submit)
+    page.keyboard.press("Enter")
+    expect(recipient).to_be_focused()
+    assert recipient.evaluate("e => e.validity.valueMissing")
+    page.keyboard.insert_text("گیرنده آزمایشی")
+    page.keyboard.press("Tab")
+    mobile = form.locator("[name=mobile]")
+    expect(mobile).to_be_focused()
+    page.keyboard.insert_text("09123456789")
+    page.keyboard.press("Tab")
+    province = form.locator("[name=province]")
+    city = form.locator("[name=city]")
+    expect(province).to_be_focused()
+    _select_fixture_option_after_keyboard_focus(province, str(data["province"]))
+    selected = province.input_value()
+    assert selected == str(data["province"])
+    expect(city.locator(f"option[value='{data['city']}']")).to_have_count(1)
+    expect(city.locator(f"option[value='{data['other_city']}']")).to_have_count(0)
+    expect(city).to_be_enabled()
+    expect(city).to_have_value("")
+    expect(province).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(city).to_be_focused()
+    _select_fixture_option_after_keyboard_focus(city, str(data["city"]))
+    assert city.input_value() == str(data["city"])
+    page.keyboard.press("Tab")
+    postal = form.locator("[name=postal_code]")
+    expect(postal).to_be_focused()
+    page.keyboard.insert_text("123")
+    page.keyboard.press("Tab")
+    street = form.locator("[name=street]")
+    expect(street).to_be_focused()
+    page.keyboard.insert_text("نشانی آزمایشی")
+    page.keyboard.press("Tab")
+    default = form.locator("[name=is_default]")
+    expect(default).to_be_focused()
+    page.keyboard.press("Space")
+    page.keyboard.press("Tab")
+    expect(submit).to_be_focused()
+    page.keyboard.press("Enter")
+    _keyboard_field_error(postal, "کد پستی باید ده رقم باشد")
+    expect(recipient).to_have_value("گیرنده آزمایشی")
+    expect(mobile).to_have_value("09123456789")
+    expect(province).to_have_value(str(data["province"]))
+    expect(city).to_have_value(str(data["city"]))
+    expect(default).to_be_checked()
+    expect(street).to_have_value("نشانی آزمایشی")
+    _keyboard_replace(page, "۰۱۲۳۴۵۶۷۸۹")
+    _keyboard_tab_to(page, submit)
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(_checkout_step(site, "address"))
+    pk = orm(lambda: Address.objects.get(owner_id=data["user"], is_default=True).pk)
+    edit = main.locator(f"a[href='{reverse('orders:address_edit', args=[pk])}']")
+    _keyboard_tab_to(page, edit)
+    page.keyboard.press("Enter")
+    expect(recipient).to_have_value("گیرنده آزمایشی")
+    _keyboard_tab_to(page, province)
+    previous_city = city.input_value()
+    _select_fixture_option_after_keyboard_focus(province, str(data["other"]))
+    expect(city.locator(f"option[value='{data['other_city']}']")).to_have_count(1)
+    expect(city.locator(f"option[value='{previous_city}']")).to_have_count(0)
+    expect(city).to_be_enabled()
+    expect(city).to_have_value("")
+    expect(province).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(city).to_be_focused()
+    _select_fixture_option_after_keyboard_focus(city, str(data["other_city"]))
+    new_city = city.input_value()
+    assert new_city != previous_city
+    _keyboard_tab_to(page, street)
+    _keyboard_replace(page, "نشانی ویرایش شده")
+    _keyboard_tab_to(page, submit)
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(_checkout_step(site, "address"))
+    assert orm(
+        lambda: (
+            Address.objects.filter(pk=pk, owner_id=data["user"])
+            .values_list("street", "postal_code", "city_id")
+            .get()
+        )
+    ) == ("نشانی ویرایش شده", "0123456789", int(new_city))
+
+
+def test_phase6_keyboard_profile_validation(page, site, orm):
+    orm(_checkout_seed, False)
+    _checkout_login(page, site)
+    page.goto(site + reverse("orders:start"))
+    form = page.locator("#main form.account-form")
+    first = form.locator("[name=first_name]")
+    last = form.locator("[name=last_name]")
+    submit = form.locator("button[type=submit]")
+    _keyboard_tab_to(page, submit)
+    page.keyboard.press("Enter")
+    expect(first).to_be_focused()
+    assert first.evaluate("e => e.validity.valueMissing")
+    page.keyboard.insert_text("نام")
+    _keyboard_tab_to(page, submit)
+    page.keyboard.press("Enter")
+    expect(last).to_be_focused()
+    assert last.evaluate("e => e.validity.valueMissing")
+    page.keyboard.insert_text("خانوادگی")
+    _keyboard_tab_to(page, first)
+    _keyboard_replace(page, "   ")
+    _keyboard_tab_to(page, submit)
+    page.keyboard.press("Enter")
+    _keyboard_field_error(first, "این فیلد لازم است")
+    expect(last).to_have_value("خانوادگی")
+    _keyboard_replace(page, "نام")
+    _keyboard_tab_to(page, submit)
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(_checkout_step(site, "address"))

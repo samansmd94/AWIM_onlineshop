@@ -109,15 +109,20 @@ def adjust_stock(variant_id, *, delta=None, quantity=None):
     stock = quantity if delta is None else variant.stock + delta
     if not 0 <= stock <= 2147483647:
         raise ValidationError("موجودی خارج از محدودهٔ مجاز است.")
+    from apps.orders.services import reserved
+
+    if stock < reserved(variant.pk):
+        raise ValidationError("موجودی کمتر از رزرو فعال است.")
     variant.stock = stock
     variant.save(update_fields=["stock", "updated_at"])
     return variant
 
 
 def stock_status(variant):
-    if variant.stock == 0:
+    quantity = available_quantity(variant)
+    if quantity == 0:
         return "out"
-    return "low" if variant.stock <= variant.low_stock_threshold else "in"
+    return "low" if quantity <= variant.low_stock_threshold else "in"
 
 
 def validate_publication(product):
@@ -216,7 +221,7 @@ def price_range(product, *, at=None):
 def purchasable(variant, quantity=1):
     return (
         type(quantity) is int
-        and 0 < quantity <= variant.stock
+        and 0 < quantity <= available_quantity(variant)
         and variant.active
         and variant.product.status == Product.Status.PUBLISHED
         and variant.product.selling_enabled
@@ -333,3 +338,9 @@ def delete_catalog_product(product_id):
         product.delete()
     except (ProtectedError, RestrictedError) as error:
         raise ValidationError("حذف به دلیل وجود روابط محافظت‌شده مجاز نیست.") from error
+
+
+def available_quantity(variant):
+    from apps.orders.services import available
+
+    return available(variant)

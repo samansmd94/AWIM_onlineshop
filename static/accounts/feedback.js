@@ -53,3 +53,9 @@ for (const toast of document.querySelectorAll("[data-toast]")) {
 }
 initializeFeedback();
 document.addEventListener("htmx:afterSwap", initializeFeedback);
+
+// Server-rendered checkout validation: focus once on the first invalid field.
+const invalidCheckout = document.querySelector("[data-checkout-invalid]");
+if (invalidCheckout) {
+  invalidCheckout.querySelector('[aria-invalid="true"]:not(:disabled)')?.focus();
+}

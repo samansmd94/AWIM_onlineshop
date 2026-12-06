@@ -35,3 +35,31 @@
 .shopping-warning{font-size:.85rem;color:#874239}
 .favorite-form button[aria-pressed=true] svg{fill:#4b6858}
 @media(max-width:767px){.shopping-layout{grid-template-columns:minmax(0,1fr);gap:1.5rem}.shopping-row{gap:.75rem;grid-template-columns:80px minmax(0,1fr);padding:1rem 0}.shopping-description h3{font-size:1rem}.shopping-page{padding-bottom:1rem}}
+
+/* Checkout controls and long historical Persian text must remain contained. */
+.checkout-page .account-card,.checkout-page .shopping-summary{min-width:0;overflow-wrap:anywhere}
+.checkout-page .account-form :is(input,select,textarea){max-width:100%;min-width:0}
+.checkout-address-choice{display:flex;align-items:center;gap:.5rem;min-height:44px;overflow-wrap:anywhere}
+.checkout-address-choice input{flex:none}
+.checkout-page .account-card > form > div{margin-block:.5rem}
+
+/* Checkout progress: semantic list, RTL, no JavaScript required. */
+.checkout-stepper { margin-block: 1rem 2rem; padding: 1rem; border: 1px solid #e6eee5; border-radius: 1rem; background: #f7f5ef; }
+.checkout-stepper ol { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); list-style: none; margin: 0; padding: 0; gap: .5rem; }
+.checkout-step { position: relative; min-width: 0; text-align: center; color: #67736b; }
+.checkout-step:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: calc(50% + 1.35rem); inset-inline-end: calc(-50% + 1.1rem); top: 1.25rem; height: 2px; background: #e6eee5; }
+.checkout-step.is-complete::after { background: #4b6858; }
+.checkout-step a,.checkout-step-content { display: flex; flex-direction: column; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .15rem; }
+.checkout-step a:focus-visible { outline: 2px solid #234638; outline-offset: 3px; border-radius: .5rem; }
+.checkout-step-marker { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid #b9c8bb; background: #e6eee5; font-weight: 600; }
+.checkout-step.is-complete .checkout-step-marker { background: #4b6858; color: white; border-color: #4b6858; }
+.checkout-step.is-current .checkout-step-marker { background: #234638; color: white; border: 2px solid #c2a36b; }
+.checkout-step.is-current .checkout-step-label { color: #234638; font-weight: 700; }
+.checkout-step-label { font-size: .85rem; overflow-wrap: anywhere; }
+.checkout-step-count { margin: .75rem 0 0; text-align: center; font-size: .8rem; color: #4b6858; }
+@media(max-width: 767px) {
+  .checkout-stepper { padding: .75rem; margin-block-end: 1rem; }
+  .checkout-stepper ol { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 1rem; }
+  .checkout-step:nth-child(3)::after { display: none; }
+  .checkout-step-label { font-size: .76rem; }
+}

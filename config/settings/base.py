@@ -34,6 +34,7 @@ DEBUG = False
 INSTALLED_APPS = [
     "apps.catalog.apps.CatalogConfig",
     "apps.cart",
+    "apps.orders.apps.OrdersConfig",
     "apps.wishlist",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -110,3 +111,5 @@ AUTHENTICATION_BACKENDS = [
 ]
 OTP_DIGEST_SECRET = None
 MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
+
+ORDER_RESERVATION_MINUTES = 20

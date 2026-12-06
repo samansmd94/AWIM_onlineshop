@@ -52,3 +52,19 @@ Integrated descriptive attributes, controlled draft-only variation correction/co
 Shopping implementation is in progress: session guest cart, persistent customer cart, saved items and wishlist, with additive migrations and server-authoritative catalog pricing. See `docs/phase-5-design-specification.md` and `docs/phase-5-verification.md` for scope, evidence and outstanding acceptance. Phase 6 is not started.
 
 Continuation: 145 isolated PostgreSQL tests passed; authenticated merge retry and feedback reinitialization implemented. Remaining acceptance and verification gaps are itemized in the Phase 5 verification report.
+
+Phase 6 recovery: initial checkout, shipping and reservation implementation saved; 179 PostgreSQL tests passed. Full Step 93 verification and owner acceptance remain pending. See docs/phase-6-verification.md. Phase 7 not started.
+
+Phase 6 scope-freeze continuation: 202 PostgreSQL tests passed; remaining acceptance gaps recorded in docs/phase-6-verification.md. Phase 7 not started.
+
+### Current Phase 6 status (Step 94.7.6)
+
+Phase 6 implementation and automated verification complete; final technical
+review, owner-development migration and manual acceptance pending. Earlier
+interim status paragraphs are historical. Fresh PostgreSQL 242 passed
+(32 concurrent and 68 order cases are overlapping selections); owner-local
+Chrome 43 passed, responsive 80/80. Physical native-select keyboard acceptance
+(0/25) and actual screen-reader checks remain mandatory. The current design,
+requirements-to-evidence matrix, migration preparation and acceptance checklist
+are in docs/phase-6-design-specification.md and docs/phase-6-verification.md.
+No Phase 7 payment integration or owner-development migration has begun.

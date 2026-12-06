@@ -60,3 +60,19 @@ Continuation: 145 isolated PostgreSQL tests passed; authenticated merge retry an
 ## Phase 5 formal technical acceptance — 2026-12-04
 
 Phase 5 implementation and technical acceptance are complete; repository commit remains pending owner authorization. Phase 6 is not started. Earlier interim status and test failures above are historical evidence. Owner acceptance: Phase 5.1 29/29, Phase 5.2 22/22, Phase 5.3 14/14 (65/65 combined). All 16 controlled browser cases passed owner-locally in 17.14s, and all seven documented limitations were explicitly accepted. See [final verification](phase-5-final-verification.md) for evidence, limitations and final inventory.
+
+Phase 6 recovery: initial checkout, shipping and reservation implementation saved; 179 PostgreSQL tests passed. Full Step 93 verification and owner acceptance remain pending. See docs/phase-6-verification.md. Phase 7 not started.
+
+Phase 6 scope-freeze continuation: 202 PostgreSQL tests passed; remaining acceptance gaps recorded in docs/phase-6-verification.md. Phase 7 not started.
+
+### Current Phase 6 status (Step 94.7.6)
+
+Phase 6 implementation and automated verification complete; final technical
+review, owner-development migration and manual acceptance pending. Earlier
+interim status paragraphs are historical. Fresh PostgreSQL 242 passed
+(32 concurrent and 68 order cases are overlapping selections); owner-local
+Chrome 43 passed, responsive 80/80. Physical native-select keyboard acceptance
+(0/25) and actual screen-reader checks remain mandatory. The current design,
+requirements-to-evidence matrix, migration preparation and acceptance checklist
+are in docs/phase-6-design-specification.md and docs/phase-6-verification.md.
+No Phase 7 payment integration or owner-development migration has begun.

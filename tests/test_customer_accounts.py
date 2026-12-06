@@ -564,8 +564,9 @@ def test_postal_code_create_edit_and_city_fallback(client):
         "postal_code": "۰۱۲۳۴۵۶۷۸۹",
     }
     html = client.get(new).content.decode()
-    assert "نمایش شهرهای استان" in html.split("<noscript>", 1)[1].split("</noscript>", 1)[0]
-    assert "data-city-recovery" in html
+    assert "نمایش شهرهای استان" in html
+    assert html.index('class="account-primary" type="submit"') < html.index("data-city-recovery")
+    assert 'name="refresh_cities" value="1" formnovalidate type="submit"' in html
     assert client.post(new, data).status_code == 302
     address = Address.objects.get()
     assert address.postal_code == "0123456789"

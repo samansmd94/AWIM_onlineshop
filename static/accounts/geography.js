@@ -3,12 +3,14 @@ for (const form of document.querySelectorAll("[data-city-endpoint]")) {
   const city = form.elements.city;
   const status = form.querySelector("[data-city-status]");
   const recovery = form.querySelector("[data-city-recovery]");
+  if (!province || !city || !status || !recovery || !window.fetch || !window.AbortController) continue;
   let pending;
   city.disabled = !province.value;
 
   province.addEventListener("change", async () => {
     pending?.abort();
     recovery.hidden = true;
+    recovery.disabled = true;
     city.replaceChildren(new Option("ابتدا استان را انتخاب کنید", ""));
     city.disabled = true;
     status.textContent = "";
@@ -30,8 +32,11 @@ for (const form of document.querySelectorAll("[data-city-endpoint]")) {
     } catch (error) {
       if (!controller.signal.aborted) {
         recovery.hidden = false;
+        recovery.disabled = false;
         status.textContent = "دریافت شهرها ممکن نشد. دوباره تلاش کنید.";
       }
     }
   });
+  recovery.hidden = true;
+  recovery.disabled = true;
 }

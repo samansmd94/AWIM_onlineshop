@@ -15,6 +15,7 @@ admin.site.index_title = _("داشبورد مدیریت")
 urlpatterns = [
     path("", home, name="home"),
     path("", include("apps.catalog.urls")),
+    path("", include("apps.orders.urls")),
     path("cart/", include("apps.cart.urls")),
     path("wishlist/", include("apps.wishlist.urls")),
     path("admin/", admin.site.urls),

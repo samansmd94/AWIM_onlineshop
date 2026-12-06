@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}گرین جولری{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'generated/store.css' %}">
-  <link rel="stylesheet" href="{% static 'storefront/shopping.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'storefront/shopping.css' %}?v=4">
   <link rel="stylesheet" href="{% static 'storefront/buttons.css' %}?v=3">
 </head>
 <body class="flex min-h-screen flex-col bg-canvas font-sans text-ink">
@@ -17,7 +17,7 @@
     {% block content %}{% endblock %}
   </main>
   {% include "components/footer.html" %}
-  <script defer src="{% static 'accounts/feedback.js' %}?v=5"></script>
+  <script defer src="{% static 'accounts/feedback.js' %}?v=6"></script>
   <script defer src="{% static 'generated/htmx.min.js' %}"></script>
   <script defer src="{% static 'storefront/store.js' %}?v=54"></script>
 </body>

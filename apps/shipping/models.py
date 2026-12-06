@@ -31,3 +31,33 @@ class City(models.Model):
         ]
         verbose_name = "شهر"
         verbose_name_plural = "شهرها"
+
+
+class ProvinceRate(models.Model):
+    province = models.OneToOneField(Province, on_delete=models.PROTECT, verbose_name="استان")
+    enabled = models.BooleanField("ارسال مجاز", default=True)
+    fee = models.PositiveIntegerField("هزینه ارسال (تومان)")
+    free_threshold = models.PositiveIntegerField("حد ارسال رایگان", null=True, blank=True)
+    estimate = models.CharField("زمان تقریبی ارسال", max_length=150, blank=True)
+
+    def __str__(self):
+        return self.province.name
+
+    class Meta:
+        verbose_name = "تعرفه استان"
+        verbose_name_plural = "تعرفه‌های استان"
+
+
+class CityRate(models.Model):
+    city = models.OneToOneField(City, on_delete=models.PROTECT, verbose_name="شهر")
+    enabled = models.BooleanField("ارسال مجاز", default=True)
+    fee = models.PositiveIntegerField("هزینه ارسال (تومان)")
+    free_threshold = models.PositiveIntegerField("حد ارسال رایگان", null=True, blank=True)
+    estimate = models.CharField("زمان تقریبی ارسال", max_length=150, blank=True)
+
+    def __str__(self):
+        return f"{self.city.name} — {self.city.province.name}"
+
+    class Meta:
+        verbose_name = "تعرفه شهر"
+        verbose_name_plural = "تعرفه‌های شهر"

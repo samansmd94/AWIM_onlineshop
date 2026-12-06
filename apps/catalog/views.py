@@ -9,6 +9,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from django.views.decorators.vary import vary_on_headers
 
+from apps.catalog.services import available_quantity
+
 from .context import visible_categories
 from .demo_photos import demo_preview
 from .models import AttributeValue, Category, Specification, Variant, normalized
@@ -18,13 +20,17 @@ from .templatetags.storefront import toman
 
 
 def prepared(query):
+    from apps.orders.services import with_reserved
+
     return query.prefetch_related(
         "images",
         "discounts__variants",
         "specification_set",
         Prefetch(
             "variants",
-            queryset=Variant.objects.filter(active=True).prefetch_related("values__attribute"),
+            queryset=with_reserved(Variant.objects.filter(active=True)).prefetch_related(
+                "values__attribute"
+            ),
         ),
     )
 
@@ -38,7 +44,7 @@ def card(product, at, variants=None):
         "price": min(prices, key=lambda p: p.effective),
         "max_price": max(p.effective for p in prices),
         "variant": variants[0] if product.kind == "simple" and len(variants) == 1 else None,
-        "available": product.selling_enabled and any(v.stock > 0 for v in variants),
+        "available": product.selling_enabled and any(available_quantity(v) > 0 for v in variants),
     }
 
 
@@ -98,7 +104,7 @@ def listing(request, slug=None, offers=False):
             price = effective_price(variant, at=at, discounts=product.discounts.all())
             if not selected_ids <= specs | {v.pk for v in variant.values.all()}:
                 continue
-            if available and (not product.selling_enabled or not variant.stock):
+            if available and (not product.selling_enabled or not available_quantity(variant)):
                 continue
             if discounted and not price.discount_amount:
                 continue
@@ -167,7 +173,9 @@ def variant_options(product, at):
                 "original": price.original,
                 "price_text": toman(price.effective),
                 "original_text": toman(price.original),
-                "stock": min(variant.stock, getattr(settings, "CART_MAX_QUANTITY", 99))
+                "stock": min(
+                    available_quantity(variant), getattr(settings, "CART_MAX_QUANTITY", 99)
+                )
                 if product.selling_enabled
                 else 0,
                 "image": image.file.url if image else "",

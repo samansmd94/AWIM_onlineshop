@@ -498,3 +498,184 @@ def test_forged_product_variant_pair(client, merchandise):
     p, v = merchandise
     act(client, "add", product=p.pk + 1000, variant=v.pk, quantity=1)
     assert client.get(reverse("cart:page")).context["units"] == 0
+
+
+@pytest.mark.parametrize("authenticated", [False, True], ids=["guest", "customer"])
+def test_cart_reservation_query_budget(client, authenticated):
+    """Measure real rendered carts (and saved rows) without fixture setup queries."""
+    from datetime import timedelta
+
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    from apps.catalog.models import Discount
+    from apps.orders.models import InventoryReservation, Order, OrderItem
+
+    assert connection.vendor == "postgresql"
+    category = Category.objects.create(name="آزمایش", slug="query-budget")
+    owner = User.objects.create_user("09123456788")
+    now = timezone.now()
+    variants = []
+    for index in range(20):
+        product, variant = make_product(category, f"budget-{index}", stock=5)
+        Discount.objects.create(product=product, kind="percent", value=10)
+        order = Order.objects.create(
+            customer=owner,
+            customer_snapshot={},
+            address_snapshot={},
+            shipping_snapshot={},
+            quote_digest="fixture",
+            subtotal=100,
+            discount=0,
+            shipping_fee=0,
+            total=100,
+            expires_at=now + timedelta(hours=1),
+        )
+        item = OrderItem.objects.create(
+            order=order,
+            variant=variant,
+            snapshot={},
+            quantity=1,
+            original=100,
+            effective=100,
+            subtotal=100,
+        )
+        InventoryReservation.objects.create(
+            item=item,
+            variant=variant,
+            quantity=1,
+            expires_at=order.expires_at,
+        )
+        variants.append(variant)
+    user = customer(client) if authenticated else None
+    cart = Cart.objects.create(customer=user) if user else None
+    measurements = []
+    for size in (1, 5, 10, 20):
+        data = {v.pk: 2 for v in variants[:size]}
+        if cart:
+            CartItem.objects.filter(cart=cart).delete()
+            CartItem.objects.bulk_create(
+                CartItem(cart=cart, variant=v, quantity=2, observed_price=100)
+                for v in variants[:size]
+            )
+            SavedItem.objects.filter(customer=user).delete()
+            SavedItem.objects.bulk_create(
+                SavedItem(customer=user, variant=v, quantity=1) for v in variants[:size]
+            )
+        else:
+            act(client, "clear")
+            for v in variants[:size]:
+                assert (
+                    act(client, "add", product=v.product_id, variant=v.pk, quantity=2).status_code
+                    == 302
+                )
+        with CaptureQueriesContext(connection) as captured:
+            response = client.get(reverse("cart:page"))
+        assert response.status_code == 200
+        assert response.context["total"] == size * 180
+        assert response.context["discount"] == size * 20
+        assert len(response.context["rows"]) == size
+        assert {r["pk"] for r in response.context["rows"]} == set(data)
+        assert all(r["maximum"] == 4 and r["valid"] for r in response.context["rows"])
+        assert len(response.context["saved"]) == (size if cart else 0)
+        assert all(r["maximum"] == 4 for r in response.context["saved"])
+        aggregates = sum(
+            q["sql"].lstrip().upper().startswith("SELECT SUM(")
+            and 'FROM "orders_inventoryreservation"' in q["sql"]
+            for q in captured.captured_queries
+        )
+        measurements.append((size, len(captured), aggregates))
+    print(f"CART_QUERY_BUDGET {authenticated=} {measurements=}")
+    assert all(aggregates == 0 for _, _, aggregates in measurements)
+    # Allow fixed request/session overhead, but not per-row growth.
+    assert max(total for _, total, _ in measurements) <= (26 if authenticated else 15)
+    assert measurements[-1][1] <= measurements[0][1] + 2
+
+
+def test_cart_reservation_batch_semantics(client, monkeypatch):
+    from datetime import timedelta
+
+    from apps.catalog.models import Attribute, AttributeValue, Product, ProductImage, Variant
+    from apps.catalog.services import save_variant, set_status
+    from apps.orders.models import InventoryReservation, Order, OrderItem
+    from apps.orders.services import available
+
+    now = timezone.now()
+    monkeypatch.setattr(timezone, "now", lambda: now)
+    category = Category.objects.create(name="آزمایش", slug="reservation-semantics")
+    _, plain = make_product(category, "plain", stock=5)
+    product = Product.objects.create(
+        primary_category=category, slug="variable-reserved", title="متغیر", kind="variable"
+    )
+    attribute = Attribute.objects.create(name="رنگ")
+    product.variation_attributes.add(attribute)
+    variants = []
+    for name in ("قرمز", "آبی"):
+        value = AttributeValue.objects.create(attribute=attribute, name=name)
+        variants.append(save_variant(Variant(product=product, price=100, stock=5), [value]))
+    first, second = variants
+    ProductImage.objects.create(product=product, file="catalog/test.webp", cover=True)
+    set_status(product.pk, Product.Status.PUBLISHED)
+    owners = [User.objects.create_user(mobile) for mobile in ("09123456788", "09123456787")]
+
+    def reserve(variant, owner, quantity, expires, state="active"):
+        order = Order.objects.create(
+            customer=owner,
+            customer_snapshot={},
+            address_snapshot={},
+            shipping_snapshot={},
+            quote_digest="fixture",
+            subtotal=quantity * 100,
+            discount=0,
+            shipping_fee=0,
+            total=quantity * 100,
+            expires_at=expires,
+        )
+        item = OrderItem.objects.create(
+            order=order,
+            variant=variant,
+            snapshot={},
+            quantity=quantity,
+            original=100,
+            effective=100,
+            subtotal=quantity * 100,
+        )
+        return InventoryReservation.objects.create(
+            item=item,
+            variant=variant,
+            quantity=quantity,
+            expires_at=expires,
+            state=state,
+        )
+
+    future = now + timedelta(hours=1)
+    reserve(first, owners[0], 2, future)
+    reserve(first, owners[1], 3, future)
+    expired = reserve(second, owners[0], 4, now)
+    reserve(second, owners[1], 4, future, "released")
+    reserve(second, owners[1], 1, future)
+    user = customer(client)
+    cart = Cart.objects.create(customer=user)
+    for variant in (plain, first, second):
+        CartItem.objects.create(cart=cart, variant=variant, quantity=2, observed_price=100)
+        SavedItem.objects.create(customer=user, variant=variant, quantity=1)
+    response = client.get(reverse("cart:page"), HTTP_HX_REQUEST="true")
+    assert response.status_code == 200
+    expected = {plain.pk: 5, first.pk: 0, second.pk: 4}
+    for key in ("rows", "saved"):
+        rows = response.context[key]
+        assert {row["pk"]: row["maximum"] for row in rows} == expected
+        assert {row["pk"]: row["valid"] for row in rows} == {
+            plain.pk: True,
+            first.pk: False,
+            second.pk: True,
+        }
+    assert response.context["total"] == 400
+    assert response.context["invalid"]
+    assert {v.pk: available(v) for v in (plain, first, second)} == expected
+    expired.refresh_from_db()
+    assert expired.state == "active"
+    assert InventoryReservation.objects.count() == 5
+    assert CartItem.objects.filter(cart=cart).count() == 3
+    assert SavedItem.objects.filter(customer=user).count() == 3
+    assert all(v.stock == 5 for v in (plain, first, second))

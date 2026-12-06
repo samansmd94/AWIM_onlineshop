@@ -9,7 +9,8 @@ from django.views.decorators.http import require_POST, require_safe
 
 from apps.catalog.models import Variant
 from apps.catalog.queries import public_products
-from apps.catalog.services import display_image, effective_price
+from apps.catalog.services import available_quantity, display_image, effective_price
+from apps.orders.services import with_reserved
 
 from . import services
 from .models import CartItem, SavedItem
@@ -19,18 +20,20 @@ def lines(data, observations=None):
     visible = set(public_products().values_list("pk", flat=True))
     variants = {
         v.pk: v
-        for v in Variant.objects.filter(pk__in=data)
+        for v in with_reserved(Variant.objects.filter(pk__in=data))
         .select_related("product")
-        .prefetch_related("values", "product__images", "product__discounts__variants")
+        .prefetch_related("values__attribute", "product__images", "product__discounts__variants")
     }
     result = []
     for pk, qty in data.items():
         v = variants.get(pk)
         row = {"pk": pk, "quantity": qty, "title": "کالای ناموجود", "valid": False}
         if v and v.product_id in visible:
-            price = effective_price(v)
+            price = effective_price(v, discounts=v.product.discounts.all())
             maximum = (
-                min(services.limit(), v.stock) if v.active and v.product.selling_enabled else 0
+                min(services.limit(), available_quantity(v))
+                if v.active and v.product.selling_enabled
+                else 0
             )
             row.update(
                 product=v.product,

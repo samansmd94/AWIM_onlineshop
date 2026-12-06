@@ -1,4 +1,11 @@
-from django.db.models import DecimalField, Exists, ExpressionWrapper, F, OuterRef, Q
+from django.db.models import (
+    DecimalField,
+    Exists,
+    ExpressionWrapper,
+    F,
+    OuterRef,
+    Q,
+)
 from django.db.models.expressions import RawSQL
 from django.db.models.functions import Cast
 from django.utils import timezone
@@ -48,11 +55,16 @@ def public_products(
         products = products.filter(primary_category_id__in=category_ids).distinct()
     if featured:
         products = products.filter(featured=True)
+    from apps.orders.services import with_reserved
+
+    available_variants = with_reserved(
+        Variant.objects.filter(product_id=OuterRef("pk"), active=True)
+    ).filter(stock__gt=F("reserved_count"))
     if in_stock is not None:
-        stock = Variant.objects.filter(product_id=OuterRef("pk"), active=True, stock__gt=0)
+        stock = available_variants
         products = products.filter(Exists(stock) if in_stock else ~Exists(stock))
     if available is not None:
-        sellable = Variant.objects.filter(product_id=OuterRef("pk"), active=True, stock__gt=0)
+        sellable = available_variants
         condition = Q(selling_enabled=True) & Q(Exists(sellable))
         products = products.filter(condition if available else ~condition)
     if offers:
