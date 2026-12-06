@@ -2,7 +2,7 @@
 {% block title %}سبد خرید | گرین جولری
 {% endblock %}
 {% block content %}
-<div class="shopping-page">{% include "components/checkout_stepper.html" with current=1 %}<div class="shopping-heading"><h1 class="page-title">سبد خرید</h1><span class="shopping-count">{{ units|fa_number }} کالا</span></div>
+<div class="shopping-page">{% include "components/checkout_stepper.html" with current=1 navigable=True %}<div class="shopping-heading"><h1 class="page-title">سبد خرید</h1><span class="shopping-count">{{ units|fa_number }} کالا</span></div>
 {% if merge_pending %}<form method="post" action="{% url 'cart:action' 'retry-merge' %}">{% csrf_token %}<button class="store-button">تلاش دوباره برای ادغام سبد مهمان</button></form>{% endif %}
 <div class="shopping-layout"><section class="shopping-items" aria-label="کالاهای سبد خرید">
 {% for row in rows %}{% include "shopping/row.html" %}{% empty %}<div class="shopping-empty">{% include "components/icon.html" with icon="bag" %}<h2>سبد خرید شما خالی است.</h2><a class="store-button" href="{% url 'catalog:products' %}">مشاهده محصولات</a></div>{% endfor %}

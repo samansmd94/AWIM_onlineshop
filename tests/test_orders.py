@@ -359,7 +359,7 @@ def test_quote_changes(client, merchandise, change):
     assert CartItem.objects.count() == 1
 
 
-def test_paid_lifecycle_and_history_delete(client, merchandise):
+def test_paid_lifecycle_and_history_delete(client, merchandise, settings):
     from django.db import IntegrityError, transaction
 
     from apps.orders.services import advance_fulfillment
@@ -375,11 +375,17 @@ def test_paid_lifecycle_and_history_delete(client, merchandise):
         advance_fulfillment(order.pk, user, "confirmed")
     with pytest.raises(IntegrityError), transaction.atomic():
         order.history.all().delete()
-    # Isolated future payment fixture, not an exposed payment action.
-    Order.objects.filter(pk=order.pk).update(payment="paid", tracking="TEST-ONLY")
+    from apps.payments.models import MockReceipt
+    from apps.payments.services import initiate, verify
+
+    settings.PAYMENT_MODE = "mock"
+    attempt = initiate(order.pk, user)
+    MockReceipt.objects.create(attempt=attempt, outcome="success")
+    verify(attempt)
+    Order.objects.filter(pk=order.pk).update(tracking="TEST-ONLY")
     for target in ("confirmed", "processing", "shipped", "delivered"):
         advance_fulfillment(order.pk, staff, target)
-    assert order.history.count() == 5
+    assert order.history.count() == 6
 
 
 @pytest.mark.django_db(transaction=True)
@@ -1453,3 +1459,45 @@ def test_admin_rate_and_reservation_labels(client, merchandise):
     assert not model_admin.has_change_permission(request, reservation)
     assert not model_admin.has_add_permission(request)
     assert not model_admin.has_delete_permission(request, reservation)
+
+
+def test_history_search_filters_and_payment_eligibility(client, merchandise, settings):
+    from apps.catalog.templatetags.storefront import fa_number
+    from apps.payments.services import initiate
+
+    settings.PAYMENT_MODE = "mock"
+    variant, city = merchandise
+    user = customer(client)
+    address = setup_customer(user, variant, city)
+    order = create_order(user, address.pk, uuid.uuid4(), digest(review(user, address.pk)))
+    url = reverse("orders:history")
+    response = client.get(url, {"q": fa_number(order.reference), "payment": "pending"})
+    assert list(response.context["page"]) == [order]
+    assert response.context["page"][0].units == 1
+    assert response.context["page"][0].can_continue
+    assert not order.payments.exists()
+    initiate(order.pk, user)
+    assert not client.get(url).context["page"][0].can_continue
+    assert not client.get(url, {"payment": "paid"}).context["page"].object_list
+    assert not client.get(url, {"q": "999999"}).context["page"].object_list
+
+
+def test_checkout_navigation_eligibility(client, merchandise):
+    variant, city = merchandise
+    user = customer(client)
+    address = setup_customer(user, variant, city)
+    profile = reverse("orders:start")
+    review_url = reverse("orders:checkout", args=["review"])
+    address_url = reverse("orders:checkout", args=["address"])
+    assert not client.get(profile).context["review_ready"]
+    assert client.get(review_url).url == address_url
+    client.post(address_url, {"address": address.pk})
+    assert client.get(profile).context["review_ready"]
+    assert client.get(address_url).context["selected_address"] == address.pk
+    quote = client.get(review_url)
+    assert quote.context["token"]
+    assert not Order.objects.exists()
+    assert client.post(review_url, {"token": quote.context["token"]}).status_code == 302
+    order = Order.objects.get()
+    assert client.get(review_url).url == reverse("orders:detail", args=[order.pk])
+    assert not order.payments.exists()

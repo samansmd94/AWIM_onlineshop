@@ -6,3 +6,5 @@ load_local_env()
 SECRET_KEY = "test-only-green-jewelry-key"
 DATABASES = postgres_config()
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+PAYMENT_ALLOW_MOCK = True

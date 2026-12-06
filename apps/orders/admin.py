@@ -132,6 +132,33 @@ class ReservationFilter(admin.SimpleListFilter):
         return queryset
 
 
+class PaymentQueueFilter(admin.SimpleListFilter):
+    title = "صف پرداخت"
+    parameter_name = "payment_queue"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("ready", "آماده تأیید سفارش"),
+            ("unknown", "در انتظار بررسی پرداخت"),
+            ("reconcile", "نیازمند تطبیق پرداخت"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "ready":
+            return (
+                queryset.filter(payment="paid", fulfillment="pending", payments__state="verified")
+                .exclude(items__reservation__state__in=["active", "released", "expired"])
+                .distinct()
+            )
+        if self.value() == "unknown":
+            return queryset.filter(
+                payments__state__in=["requesting", "ready", "unknown"]
+            ).distinct()
+        if self.value() == "reconcile":
+            return queryset.filter(payments__state="reconcile").distinct()
+        return queryset
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display = (
@@ -143,7 +170,7 @@ class OrderAdmin(admin.ModelAdmin):
         "fulfillment",
         "reservation_active",
     )
-    list_filter = ("payment", "fulfillment", ReservationFilter)
+    list_filter = ("payment", "fulfillment", ReservationFilter, PaymentQueueFilter)
     search_fields = ("customer__mobile", "=id")
     inlines = (Items, History)
     actions = ("cancel_pending", "confirm_paid", "process_paid", "ship_paid", "deliver_paid")

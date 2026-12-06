@@ -4,12 +4,13 @@
     {% url 'cart:page' as cart_url %}
     {% url 'orders:checkout' 'profile' as profile_url %}
     {% url 'orders:checkout' 'address' as address_url %}
-    {% include 'components/checkout_step.html' with number=1 label='سبد خرید' destination=cart_url %}
-    {% include 'components/checkout_step.html' with number=2 label='اطلاعات مشتری' destination=profile_url %}
-    {% include 'components/checkout_step.html' with number=3 label='آدرس و ارسال' destination=address_url %}
-    {% include 'components/checkout_step.html' with number=4 label='بازبینی سفارش' destination='' %}
-    {% include 'components/checkout_step.html' with number=5 label='پرداخت' destination='' %}
-    {% include 'components/checkout_step.html' with number=6 label='تکمیل سفارش' destination='' %}
+    {% include 'components/checkout_step.html' with number=1 label='سبد خرید' destination=cart_url eligible=True %}
+    {% include 'components/checkout_step.html' with number=2 label='اطلاعات مشتری' destination=profile_url eligible=True %}
+    {% include 'components/checkout_step.html' with number=3 label='آدرس و ارسال' destination=address_url eligible=profile_ready %}
+    {% url 'orders:checkout' 'review' as review_url %}
+    {% include 'components/checkout_step.html' with number=4 label='بازبینی سفارش' destination=review_url eligible=review_ready %}
+    {% include 'components/checkout_step.html' with number=5 label='پرداخت' destination=payment_step_url eligible=payment_step_url %}
+    {% include 'components/checkout_step.html' with number=6 label='تکمیل سفارش' destination=completion_step_url eligible=completion_step_url %}
   </ol>
   <p class="checkout-step-count">مرحله {{ current|fa_number }} از ۶</p>
 </nav>

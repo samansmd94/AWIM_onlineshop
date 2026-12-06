@@ -90,3 +90,30 @@ Chrome 43 passed, responsive 80/80. Physical native-select keyboard acceptance
 requirements-to-evidence matrix, migration preparation and acceptance checklist
 are in docs/phase-6-design-specification.md and docs/phase-6-verification.md.
 No Phase 7 payment integration or owner-development migration has begun.
+
+### Phase 7 final local acceptance (Step 100)
+
+Phase 7 implementation and owner-local acceptance are complete; Git checkpoint
+pending owner execution. Earlier interim statuses above are historical.
+Both payment migrations were applied to the development database after
+backup and restoration rehearsal, with preservation fingerprint matching
+(owner-reported). Phase 8 awaits separate authorization.
+
+The payment module uses durable attempts, server-authoritative verification,
+atomic reservation consumption and exactly-once stock deduction, with
+ambiguous or late payments held for reconciliation. Verified, safely finalized
+orders alone qualify for paid fulfillment. Mock payments and the sandbox
+adapter share the lifecycle; actual external sandbox verification remains
+pending, network activation disabled and production mode prohibited.
+Checkout includes a prerequisite-gated interactive RTL stepper and responsive
+order history with owner-scoped search, filters and pagination.
+
+Historical complete PostgreSQL regression: 295 passed; original browser
+regression: 47 passed. Subsequent targeted PostgreSQL selections: 91 and 93
+passed. Owner acceptance: visual 10/10, payment functional 16/16, navigation
+and history 12/12. Final focused browser acceptance: 22/22 across the initial
+21-pass run and corrected single-test rerun (3.24s), not a fresh full-suite run.
+See [Phase 7 verification](phase-7-verification.md) for exact evidence, limitations and checkpoint inventory.
+
+Phase 9 accessibility/performance deferrals remain in force; local acceptance
+does not establish commercial payment or production deployment readiness.

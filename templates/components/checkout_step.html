@@ -1,7 +1,7 @@
 {% load storefront %}
-<li class="checkout-step{% if number < current %} is-complete{% elif number == current %} is-current{% endif %}"{% if number == current %} aria-current="step"{% endif %}>
-  {% if navigable and number < current and destination %}<a href="{{ destination }}">{% else %}<span class="checkout-step-content">{% endif %}
+<li class="checkout-step{% if number < current %} is-complete{% elif number == current %} is-current{% elif eligible and navigable %} is-eligible{% endif %}"{% if number == current %} aria-current="step"{% endif %}>
+  {% if navigable and eligible and destination or historical and number >= 5 and eligible and destination %}<a href="{{ destination }}">{% else %}<span class="checkout-step-content">{% endif %}
   <span class="checkout-step-marker" aria-hidden="true">{% if number < current %}✓{% else %}{{ number|fa_number }}{% endif %}</span>
   <span class="checkout-step-label">{{ label }}{% if number < current %}<span class="sr-only"> (انجام شده)</span>{% endif %}</span>
-  {% if navigable and number < current and destination %}</a>{% else %}</span>{% endif %}
+  {% if navigable and eligible and destination or historical and number >= 5 and eligible and destination %}</a>{% else %}</span>{% endif %}
 </li>

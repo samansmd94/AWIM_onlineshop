@@ -15,3 +15,16 @@ OTP_DIGEST_SECRET = (
 )
 
 CATALOG_DEMO_ENABLED = True
+
+PAYMENT_MODE = os.environ.get("PAYMENT_MODE", "disabled")
+PAYMENT_ALLOW_MOCK = True
+
+ZARINPAL_NETWORK_ENABLED = os.environ.get("ZARINPAL_NETWORK_ENABLED") == "1"
+ZARINPAL_MERCHANT_ID = os.environ.get("ZARINPAL_MERCHANT_ID", "")
+ZARINPAL_CALLBACK_URL = os.environ.get("ZARINPAL_CALLBACK_URL", "")
+
+
+def ZARINPAL_TRANSPORT(*args, **kwargs):
+    from apps.payments.transport import sandbox_transport
+
+    return sandbox_transport(*args, **kwargs)

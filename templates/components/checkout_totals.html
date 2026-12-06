@@ -1,0 +1,7 @@
+{% load storefront %}
+<dl class="checkout-totals">
+<div><dt>جمع کالاها:</dt> <dd>{{ subtotal|toman }} تومان</dd></div>
+<div><dt>تخفیف:</dt> <dd>{{ discount|toman }} تومان</dd></div>
+<div><dt>ارسال:</dt> <dd>{{ fee|toman }} تومان{% if fee == 0 %} (رایگان){% endif %}</dd></div>
+<div class="shopping-total"><dt>مبلغ نهایی:</dt> <dd>{{ total|toman }} تومان</dd></div>
+</dl>

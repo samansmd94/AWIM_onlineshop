@@ -1,0 +1,3 @@
+<form method="post" action="{% url 'payments:mock' attempt.identifier %}">{% csrf_token %}
+<button type="submit" class="mock-action mock-{{ outcome }}" name="outcome" value="{{ outcome }}"><span aria-hidden="true">{{ symbol }}</span>{{ label }}</button>
+</form>

@@ -1284,7 +1284,7 @@ def _staff_fixture():
     User.objects.create_user("09123456782", password="test-password", is_staff=True)
 
 
-def test_order_admin_lifecycle_and_snapshots(page, site, orm, monkeypatch):
+def test_order_admin_lifecycle_and_snapshots(page, site, orm, monkeypatch, settings):
     from datetime import timedelta
 
     from django.contrib import admin
@@ -1379,8 +1379,18 @@ def test_order_admin_lifecycle_and_snapshots(page, site, orm, monkeypatch):
     action("confirm_paid")
     expect(page.locator(".messagelist")).to_contain_text("تغییر وضعیت سفارش مجاز نیست.")
     assert orm(lambda: Order.objects.get(pk=ids[-1]).fulfillment) == "pending"
-    # TEST-ONLY paid fixture; no payment operation or provider request.
-    orm(lambda: Order.objects.filter(pk=ids[-1]).update(payment="paid"))
+    from apps.payments.models import MockReceipt
+    from apps.payments.services import initiate, verify
+
+    settings.PAYMENT_MODE = "mock"
+
+    def pay():
+        order = Order.objects.get(pk=ids[-1])
+        attempt = initiate(order.pk, order.customer)
+        MockReceipt.objects.create(attempt=attempt, outcome="success")
+        verify(attempt)
+
+    orm(pay)
     for name, target in (
         ("confirm_paid", "confirmed"),
         ("process_paid", "processing"),
@@ -1389,7 +1399,7 @@ def test_order_admin_lifecycle_and_snapshots(page, site, orm, monkeypatch):
     ):
         action(name)
         assert orm(lambda: Order.objects.get(pk=ids[-1]).fulfillment) == target
-    assert orm(lambda: Order.objects.get(pk=ids[-1]).history.count()) == 5
+    assert orm(lambda: Order.objects.get(pk=ids[-1]).history.count()) == 6
     orm(lambda: release(ids[0], Order.objects.get(pk=ids[0]).customer).pk)
     page.goto(site + reverse("admin:orders_order_change", args=[ids[0]]))
     expect(content).to_contain_text("آزاد شده")
@@ -1401,13 +1411,13 @@ def test_order_admin_lifecycle_and_snapshots(page, site, orm, monkeypatch):
     expect(rows).to_have_count(0)
     page.goto(site + reverse("admin:catalog_product_changelist") + "?q=lifecycle-variable")
     expect(page.locator("#result_list")).to_contain_text(
-        "موجودی فیزیکی: 100 | رزرو فعال: 0 | موجودی قابل خرید: 100"
+        "موجودی فیزیکی: 99 | رزرو فعال: 0 | موجودی قابل خرید: 99"
     )
     sku = orm(lambda: Variant.objects.get(pk=data["variant"]).sku)
     page.goto(site + reverse("admin:catalog_variant_changelist") + "?q=" + sku)
-    expect(page.locator("#result_list .field-physical_units")).to_have_text("100")
+    expect(page.locator("#result_list .field-physical_units")).to_have_text("99")
     expect(page.locator("#result_list .field-reserved_units")).to_have_text("0")
-    expect(page.locator("#result_list .field-available_units")).to_have_text("100")
+    expect(page.locator("#result_list .field-available_units")).to_have_text("99")
 
 
 def test_order_admin_browser_permissions(browser, site, orm):
@@ -1922,3 +1932,104 @@ def test_phase6_keyboard_profile_validation(page, site, orm):
     _keyboard_tab_to(page, submit)
     page.keyboard.press("Enter")
     expect(page).to_have_url(_checkout_step(site, "address"))
+
+
+@pytest.mark.parametrize("outcome", ["success", "failed", "cancelled", "pending"])
+def test_phase7_mock_payment(page, site, orm, settings, outcome):
+    from apps.orders.models import Order
+
+    settings.PAYMENT_MODE = "mock"
+    data = _lifecycle_review(page, site, orm)
+    from apps.catalog.models import Variant
+
+    stock = orm(lambda: Variant.objects.get(pk=data["variant"]).stock)
+    page.locator("#main form").filter(has=page.locator("input[name=token]")).locator(
+        "button[type=submit]"
+    ).click()
+    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    page.get_by_role("button", name="پرداخت آزمایشی", exact=True).click()
+    expect(page.locator("#account-title")).to_contain_text("درگاه آزمایشی")
+    labels = {
+        "success": "آزمایش پرداخت موفق",
+        "failed": "آزمایش پرداخت ناموفق",
+        "cancelled": "آزمایش لغو پرداخت",
+        "pending": "آزمایش پاسخ نامشخص",
+    }
+    for width in (390, 1280):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        for value, label in labels.items():
+            button = page.get_by_role("button", name=label, exact=True)
+            expect(button).to_be_visible()
+            expect(button).to_be_enabled()
+            expect(button).to_have_attribute("value", value)
+            button.scroll_into_view_if_needed()
+            assert button.bounding_box()["height"] >= 44
+            button.click(trial=True)
+    button = page.get_by_role("button", name=labels[outcome], exact=True)
+    with page.expect_response(
+        lambda r: r.request.method == "POST" and "/payments/mock/" in r.url
+    ) as response:
+        button.click()
+    assert response.value.status == 302
+
+    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    assert (
+        orm(lambda: Order.objects.get().payments.get().state)
+        == {
+            "success": "verified",
+            "failed": "failed",
+            "cancelled": "cancelled",
+            "pending": "unknown",
+        }[outcome]
+    )
+    quantity = orm(lambda: Order.objects.get().items.get().quantity)
+    assert orm(lambda: Variant.objects.get(pk=data["variant"]).stock) == (
+        stock - quantity if outcome == "success" else stock
+    )
+    assert orm(lambda: Order.objects.get().items.get().reservation.state) == (
+        "consumed" if outcome == "success" else "active"
+    )
+    if outcome == "success":
+        expect(page.get_by_text("پرداخت تأیید شد و سفارش با موفقیت ثبت گردید.")).to_be_visible()
+    else:
+        retry = page.get_by_role("button", name="پرداخت آزمایشی", exact=True)
+        expect(retry).to_be_visible()
+        old = orm(lambda: Order.objects.get().payments.get().pk)
+        retry.click()
+        expect(page.locator("#account-title")).to_contain_text("درگاه آزمایشی")
+        assert orm(lambda: Order.objects.get().payments.count()) == (
+            1 if outcome == "pending" else 2
+        )
+        assert (
+            orm(lambda: Order.objects.get().payments.order_by("-pk").first().pk) == old
+            if outcome == "pending"
+            else orm(lambda: Order.objects.get().payments.order_by("-pk").first().pk) != old
+        )
+
+
+def test_phase7_history_and_stepper_navigation(page, site, orm):
+    data = orm(_checkout_seed)
+    _checkout_login(page, site)
+    _checkout_profile(page, site)
+    _checkout_address(page, site, data["address"])
+    _checkout_review(page, site)
+    page.locator(".checkout-stepper").get_by_role("link", name="اطلاعات مشتری", exact=False).click()
+    expect(
+        page.locator(".checkout-stepper").get_by_role("link", name="بازبینی سفارش")
+    ).to_be_visible()
+    page.locator(".checkout-stepper").get_by_role("link", name="بازبینی سفارش").click()
+    page.locator("#main form[data-confirm-form] button").click()
+    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    expect(page.locator(".checkout-stepper a")).to_have_count(1)
+    page.goto(site + reverse("orders:history"))
+    for width in (390, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        expect(page.locator(".order-history-table tbody tr")).to_have_count(1)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    filters = page.locator(".order-history form.order-filters")
+    filters.locator("select[name=payment]").select_option("paid")
+    filters.get_by_role("button", name="جستجو", exact=True).click()
+    expect(page.locator("#main")).to_contain_text("سفارشی مطابق جستجو یافت نشد.")
+    filters.get_by_role("link", name="پاک کردن فیلترها", exact=True).click()
+    expect(page.locator(".order-history-table tbody tr")).to_have_count(1)

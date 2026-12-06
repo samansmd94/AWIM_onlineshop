@@ -1,19 +1,64 @@
 import uuid
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db.models import Exists, OuterRef, Prefetch, Subquery, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts import address_service
 from apps.accounts.forms import AddressForm, ProfileForm
+from apps.accounts.mobile import ascii_digits
 from apps.accounts.views import customer_required
 from apps.cart.services import ShoppingError
+from apps.catalog.models import Product, ProductImage
+from apps.payments.models import PaymentAttempt
 from apps.shipping.services import ShippingError
 
-from .models import Order
+from .models import Order, OrderItem
 from .services import create_order, digest, release, review
+
+
+def presentation_lines(lines):
+    """Attach current illustrative images without changing historical quotes/digests."""
+    products = Product.objects.filter(
+        pk__in=[row.get("product") for row in lines]
+    ).prefetch_related(
+        Prefetch(
+            "images", queryset=ProductImage.objects.filter(cover=True), to_attr="checkout_covers"
+        )
+    )
+    covers = {product.pk: product for product in products}
+    result = []
+    for row in lines:
+        product = covers.get(row.get("product"))
+        result.append(
+            {
+                **row,
+                "catalog_product": product,
+                "image": product.checkout_covers[0]
+                if product and product.checkout_covers
+                else None,
+            }
+        )
+    return result
+
+
+def checkout_navigation(request):
+    user = request.customer_identity
+    profile_ready = bool(
+        user.first_name.strip() and user.last_name.strip() and user.mobile_verified_at
+    )
+    review_ready = False
+    if profile_ready and request.session.get("checkout_address"):
+        try:
+            review(user, request.session["checkout_address"])
+            review_ready = True
+        except (ShoppingError, ShippingError):
+            pass
+    return {"profile_ready": profile_ready, "review_ready": review_ready}
 
 
 @customer_required
@@ -60,12 +105,14 @@ def checkout(request, step="profile"):
         if request.method == "POST" and form.is_valid() and user.mobile_verified_at:
             profile = form.save(commit=False)
             profile.save(update_fields=form.fields)
+            request.session.pop("checkout_quote", None)
             return redirect("orders:checkout", step="address")
         return render(
             request,
             "orders/checkout.html",
             dict(
                 step=step,
+                **checkout_navigation(request),
                 form=form,
                 reuse_profile=profile_complete
                 and request.method == "GET"
@@ -91,7 +138,12 @@ def checkout(request, step="profile"):
         return render(
             request,
             "orders/checkout.html",
-            dict(step=step, addresses=addresses, selected_address=selected),
+            dict(
+                step=step,
+                addresses=addresses,
+                selected_address=selected,
+                **checkout_navigation(request),
+            ),
         )
     if step not in ("shipping", "review"):
         return redirect("orders:checkout", step="profile")
@@ -125,7 +177,9 @@ def checkout(request, step="profile"):
     except (ShoppingError, ShippingError) as exc:
         if confirmation_error and confirmation_error != str(exc):
             messages.error(request, confirmation_error)
-        return render(request, "orders/checkout.html", dict(step=step, error=str(exc)))
+        return render(
+            request, "orders/checkout.html", dict(step=step, error=str(exc), profile_ready=True)
+        )
     if confirmation_error:
         messages.error(request, confirmation_error)
     token = None
@@ -134,7 +188,18 @@ def checkout(request, step="profile"):
         request.session["checkout_quote"] = dict(
             token=token, digest=digest(data), customer=user.pk, address=address_id
         )
-    return render(request, "orders/checkout.html", dict(step=step, quote=data, token=token))
+    return render(
+        request,
+        "orders/checkout.html",
+        dict(
+            step=step,
+            quote=data,
+            token=token,
+            display_lines=presentation_lines(data["lines"]),
+            profile_ready=True,
+            review_ready=True,
+        ),
+    )
 
 
 @customer_required
@@ -155,21 +220,78 @@ def address(request, pk=None):
     )
     if request.method == "POST" and not refresh and form.is_valid():
         address_service.save_address(user, form)
+        request.session.pop("checkout_quote", None)
         return redirect("orders:checkout", step="address")
-    return render(request, "orders/checkout.html", dict(step="new_address", form=form))
+    return render(
+        request,
+        "orders/checkout.html",
+        dict(step="new_address", form=form, **checkout_navigation(request)),
+    )
 
 
 @customer_required
 @require_safe
 def history(request):
+    orders = Order.objects.filter(customer=request.customer_identity)
+    query = ascii_digits(request.GET.get("q", "").strip()).upper()
+    payment = request.GET.get("payment", "")
+    fulfillment = request.GET.get("fulfillment", "")
+    if query:
+        number = query.removeprefix("GJ-ORD-")
+        orders = (
+            orders.filter(pk=int(number))
+            if number.isascii() and number.isdecimal() and len(number) <= 18
+            else orders.none()
+        )
+    if payment in Order.Payment.values:
+        orders = orders.filter(payment=payment)
+    if fulfillment in Order.Fulfillment.values:
+        orders = orders.filter(fulfillment=fulfillment)
+    latest = PaymentAttempt.objects.filter(order_id=OuterRef("pk")).order_by("-pk")
+    orders = orders.annotate(
+        units=Sum("items__quantity"),
+        attempt_state=Subquery(latest.values("state")[:1]),
+        blocked=Exists(
+            PaymentAttempt.objects.filter(
+                order_id=OuterRef("pk"),
+                state__in=["requesting", "ready", "unknown", "verified", "reconcile"],
+            )
+        ),
+        invalid_reservation=Exists(
+            OrderItem.objects.filter(order_id=OuterRef("pk")).exclude(
+                reservation__state="active", reservation__expires_at__gt=timezone.now()
+            )
+        ),
+    ).order_by("-created_at", "-pk")
+    page = Paginator(orders, 20).get_page(request.GET.get("page"))
+    now = timezone.now()
+    for order in page:
+        order.can_continue = (
+            settings.PAYMENT_ALLOW_MOCK
+            and settings.PAYMENT_MODE == "mock"
+            and order.payment == "pending"
+            and order.fulfillment == "pending"
+            and order.expires_at > now
+            and order.total > 0
+            and bool(order.units)
+            and not order.blocked
+            and not order.invalid_reservation
+        )
+    filters = request.GET.copy()
+    filters.pop("page", None)
     return render(
         request,
         "orders/history.html",
-        dict(
-            page=Paginator(Order.objects.filter(customer=request.customer_identity), 20).get_page(
-                request.GET.get("page")
-            )
-        ),
+        {
+            "page": page,
+            "q": request.GET.get("q", ""),
+            "payment": payment,
+            "fulfillment": fulfillment,
+            "payment_choices": Order.Payment.choices,
+            "fulfillment_choices": Order.Fulfillment.choices,
+            "filters": filters.urlencode(),
+            "filtered": bool(query or payment or fulfillment),
+        },
     )
 
 
@@ -180,7 +302,17 @@ def detail(request, pk):
         Order.objects.prefetch_related("items"), customer=request.customer_identity, pk=pk
     )
     return render(
-        request, "orders/detail.html", dict(order=order, expired=order.expires_at <= timezone.now())
+        request,
+        "orders/detail.html",
+        dict(
+            order=order,
+            display_lines=presentation_lines([item.snapshot for item in order.items.all()]),
+            expired=order.expires_at <= timezone.now(),
+            payment_mode=settings.PAYMENT_MODE if settings.PAYMENT_ALLOW_MOCK else "disabled",
+            payment_attempt=order.payments.order_by("-pk").first()
+            if settings.PAYMENT_ALLOW_MOCK and settings.PAYMENT_MODE == "mock"
+            else None,
+        ),
     )
 
 

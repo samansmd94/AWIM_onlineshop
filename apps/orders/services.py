@@ -223,6 +223,12 @@ def advance_fulfillment(order_id, actor, target):
     }
     if order.payment != "paid" or matrix.get(order.fulfillment) != target:
         raise ShoppingError("تغییر وضعیت سفارش مجاز نیست.")
+    # Legacy paid records are not evidence of a verified, consumed payment.
+    if (
+        not order.payments.filter(state="verified", amount=order.total, currency="IRT").exists()
+        or order.items.exclude(reservation__state="consumed").exists()
+    ):
+        raise ShoppingError("پرداخت و موجودی سفارش تأیید نشده است.")
     if target == "shipped" and not order.tracking.strip():
         raise ShoppingError("کد رهگیری ارسال را ثبت کنید.")
     previous = order.fulfillment

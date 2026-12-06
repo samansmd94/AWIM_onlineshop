@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.catalog.apps.CatalogConfig",
     "apps.cart",
     "apps.orders.apps.OrdersConfig",
+    "apps.payments.apps.PaymentsConfig",
     "apps.wishlist",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -113,3 +114,17 @@ OTP_DIGEST_SECRET = None
 MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 
 ORDER_RESERVATION_MINUTES = 20
+
+PAYMENT_MODE = "disabled"
+PAYMENT_ALLOW_MOCK = False
+MOCK_PAYMENT_REQUEST_TIMEOUT = False
+
+MOCK_PAYMENT_VERIFY_TIMEOUT = False
+
+ZARINPAL_NETWORK_ENABLED = False
+ZARINPAL_MERCHANT_ID = ""
+ZARINPAL_CALLBACK_URL = ""
+
+
+def ZARINPAL_TRANSPORT(*args, **kwargs):
+    raise OSError("External transactions disabled")
