@@ -33,6 +33,10 @@ jobs:
       - run: uv sync --locked
       - run: npm ci
       - run: npm run build
+      - name: Verify OTP static asset discovery
+        run: |
+          git ls-files --error-unmatch static/accounts/otp-auto.js
+          uv run --locked python manage.py findstatic accounts/otp-auto.js --settings=config.settings.testing --verbosity 2
       - run: node --test tests/*.test.cjs
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .

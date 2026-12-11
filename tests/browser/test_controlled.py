@@ -27,7 +27,7 @@ def site(transactional_db, live_server, settings, monkeypatch, tmp_path):
     return live_server.url
 
 
-def start(page, site):
+def start(page, site, *, javascript=True):
     login = site + reverse("accounts:sign_in")
     verify = site + reverse("accounts:verify")
     page.goto(login)
@@ -43,6 +43,8 @@ def start(page, site):
     assert response.value.headers["location"] == reverse("accounts:verify")
     expect(page).to_have_url(verify)
     expect(page.locator("#id_code")).to_be_visible()
+    if javascript:
+        expect(page.locator("[data-otp-auto]")).to_have_attribute("data-otp-ready", "true")
 
 
 def test_otp_counts(page, site):
@@ -69,6 +71,37 @@ def test_otp_counts(page, site):
     assert len(calls) == 2
 
 
+def test_otp_static_asset_and_late_initialization(page, site):
+    from django.contrib.staticfiles import finders
+
+    asset = page.request.get(site + "/static/accounts/otp-auto.js?v=2")
+    assert asset.status == 200
+    assert asset.headers["content-type"].split(";")[0] in {
+        "text/javascript",
+        "application/javascript",
+    }
+    from pathlib import Path
+
+    assert asset.body() == Path(finders.find("accounts/otp-auto.js")).read_bytes()
+    start(page, site)
+    # Delay only the enhancement script, not the OTP verification request.
+    pending = []
+    page.route("**/static/accounts/otp-auto.js?*", lambda route: pending.append(route))
+    with page.expect_request("**/static/accounts/otp-auto.js?*"):
+        page.reload(wait_until="commit")
+    code = page.locator("#id_code")
+    expect(code).to_be_visible()
+    expect(page.locator("[data-otp-auto]")).not_to_have_attribute("data-otp-ready", "true")
+    code.fill("01234")
+    assert len(pending) == 1
+    with page.expect_response(
+        lambda r: r.url.endswith("/account/verify/") and r.request.method == "POST"
+    ) as response:
+        pending[0].fulfill(response=asset)
+    assert response.value.status == 200
+    expect(page.locator(".desktop-logout")).to_be_attached()
+
+
 def test_otp_transport_before_server(page, site, orm):
     start(page, site)
     attempts = orm(lambda: OtpChallenge.objects.get().attempts)
@@ -89,7 +122,7 @@ def test_manual_otp_without_js(browser, site):
     context = browser.new_context(java_script_enabled=False, reduced_motion="reduce")
     try:
         page = context.new_page()
-        start(page, site)
+        start(page, site, javascript=False)
         page.locator("#id_code").fill("01234")
         page.locator("[data-otp-fallback]").click()
         expect(page.locator(".desktop-logout")).to_be_attached()
@@ -444,7 +477,7 @@ def test_otp_clipboard_and_pending_duplicate_events(page, site, orm):
     code = page.locator("#id_code")
     code.focus()
     with page.expect_request(lambda r: r.method == "POST" and r.url.endswith("/account/verify/")):
-        code.press("Meta+V")
+        code.press("ControlOrMeta+V")
     expect(page.locator("[data-otp-auto]")).to_have_attribute("aria-busy", "true")
     code.dispatch_event("input")
     code.dispatch_event("change")
@@ -2118,7 +2151,7 @@ def test_phase8_review_no_javascript(browser, site, orm):
     context = browser.new_context(java_script_enabled=False)
     try:
         page = context.new_page()
-        start(page, site)
+        start(page, site, javascript=False)
         page.locator("#id_code").fill("01234")
         page.locator("[data-otp-fallback]").click()
         page.goto(site + reverse("reviews:history"))

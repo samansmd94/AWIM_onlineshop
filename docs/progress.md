@@ -243,3 +243,12 @@ Django 5.2.20 and Pillow 13.0.0 locked; owner reported clean dependency
 audits. Final isolated backend regression: 384 passed. See
 `docs/phase-9-stage-3.md` for compatibility evidence and remaining
 owner-local browser, accessibility and isolated production rehearsal gates.
+
+## Step 116.7 — CI browser regression correction
+
+See [CI browser regression diagnosis](ci-browser-regression.md) for the tracked
+asset investigation, reproducible deferred-initialization defect, portable
+clipboard correction, and actual verification. PostgreSQL 385 distinct cases
+passed across the original suite and new static HTTP test; JavaScript 3 passed.
+Browser collection is 53; managed browser launch remains blocked. Owner-local
+browser and Linux CI acceptance remain pending; no Git checkpoint executed.

@@ -1,6 +1,7 @@
 """Keep Django's synchronous transaction lifecycle outside Playwright's loop."""
 
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlsplit
 
 import pytest
 from django.db import connections
@@ -22,7 +23,29 @@ def browser(site, browser_name, browser_type_launch_args):
 def page(browser):
     context = browser.new_context()
     try:
-        yield context.new_page()
+        page = context.new_page()
+
+        # Avoid logging request bodies, query strings, cookies or console text.
+        def static_response(response):
+            path = urlsplit(response.url).path
+            if path.startswith("/static/"):
+                print(f"static response: {response.status} {path}")
+
+        def failed_request(request):
+            path = urlsplit(request.url).path
+            if path.startswith("/static/"):
+                print(f"static request failed: {path}")
+
+        page.on("response", static_response)
+        page.on("requestfailed", failed_request)
+        page.on("pageerror", lambda _: print("Browser JavaScript exception (details redacted)"))
+        page.on(
+            "console",
+            lambda msg: (
+                print("Browser console error (details redacted)") if msg.type == "error" else None
+            ),
+        )
+        yield page
     finally:
         context.close()
 

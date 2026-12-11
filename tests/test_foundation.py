@@ -60,3 +60,15 @@ def test_admin_login_renders_persian_branding_and_rtl(client):
     assert 'id="site-name"' in html
     assert ">مدیریت پنل ادمین</a>" in html
     assert 'placeholder="09123456789"' in html
+
+
+def test_otp_static_asset_served_by_testing_live_server(live_server):
+    from pathlib import Path
+    from urllib.request import urlopen
+
+    from django.contrib.staticfiles import finders
+
+    with urlopen(live_server.url + "/static/accounts/otp-auto.js?v=2", timeout=10) as response:
+        assert response.status == 200
+        assert response.headers.get_content_type() in {"text/javascript", "application/javascript"}
+        assert response.read() == Path(finders.find("accounts/otp-auto.js")).read_bytes()

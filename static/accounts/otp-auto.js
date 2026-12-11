@@ -16,7 +16,7 @@
     const described = input.getAttribute("aria-describedby");
     input.setAttribute("aria-describedby", [described, status.id].filter(Boolean).join(" "));
     // Do not automatically repeat a rejected value rendered by the server.
-    let previous = normalize(input.value);
+    let previous = normalize(input.defaultValue);
     function message(text, error = false) {
         status.textContent = text;
         status.hidden = false;
@@ -81,4 +81,6 @@
     form.addEventListener("submit", event => { event.preventDefault(); verify(); });
     form.dataset.otpReady = "true";
     fallback.hidden = true;
+    // Input or autofill may precede this deferred script on a slow connection.
+    verify();
 })();

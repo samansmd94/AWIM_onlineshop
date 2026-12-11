@@ -248,3 +248,13 @@ Django 5.2.20 and Pillow 13.0.0 locked; owner reported clean dependency
 audits. Final isolated backend regression: 384 passed. See
 `docs/phase-9-stage-3.md` for compatibility evidence and remaining
 owner-local browser, accessibility and isolated production rehearsal gates.
+
+## Step 116.7 — OTP enhancement startup and portable browser input
+
+A deferred OTP script must not confuse input entered before initialization with
+an unchanged server-rendered rejected value. Initialize the duplicate guard
+from the rendered default and process valid current input once; retain the
+in-flight and uncertain-response protection and ordinary no-JS form. The
+browser suite uses platform-neutral paste and checks enhancement readiness.
+CI discovers the tracked script and captures sanitized static/JS diagnostics;
+see [CI browser regression diagnosis](ci-browser-regression.md).
