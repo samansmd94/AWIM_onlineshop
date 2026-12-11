@@ -1,10 +1,12 @@
 # Green Jewelry
 
-Phase 1 is closed at baseline commit `b7e2b27`. Phase 2 closed at commit `48dcdce`. Phase 3 is implemented and awaiting owner acceptance. See the [catalog verification and acceptance guide](docs/phase-3-verification.md). All 76 PostgreSQL tests passed, including four concurrency tests, and the owner passed all 31 manual browser checks. The development database has no pending migrations. See [progress](docs/progress.md) for verification status and [AGENTS.md](AGENTS.md) for development rules.
+**Local MVP accepted (Step 112).** Phases 0–9 implementation and local acceptance are complete; final owner Git checkpoint is pending. See [final acceptance](docs/final-acceptance.md), [deployment runbook](docs/deployment-runbook.md) and [development rules](AGENTS.md). Historical milestone records below retain their original evidence, not current status.
 
 ## Local setup
 
-The owner verified Python 3.14.7, Django 5.2.19 LTS, uv 0.13.9, Node.js 24.22.3, npm 11.19.1, Tailwind CSS 4.3.5, and PostgreSQL 17.12 through Docker Compose. The npm lockfile pins Fontsource Variable Vazirmatn 5.3.0.
+For the existing accepted development installation, start its existing PostgreSQL container if needed and run `uv run python manage.py runserver`. The steps below are for fresh setup; do not recreate the existing database, overwrite its .env, or regenerate secrets.
+
+The owner verified Python 3.14.7, Django 5.2.20 LTS, Pillow 13.0.0, uv 0.13.9, Node.js 24.22.3, npm 11.19.1, Tailwind CSS 4.3.5, and PostgreSQL 17.12 through Docker Compose. The npm lockfile pins Fontsource Variable Vazirmatn 5.3.0.
 
 1. Open Docker Desktop and run `docker info` in your own terminal. If the socket is denied in a managed session, run Docker commands in your normal terminal with the Desktop context.
 2. Run `git init` from the project directory if Git metadata is absent.
@@ -341,3 +343,25 @@ amount uncertainty and conservative ambiguous-response handling remain as record
 in Phase 7; production payment activation is prohibited. Phase 9 physical native
 select keyboard, screen-reader, comprehensive manual no-JavaScript, accessibility
 and performance verification remain deferred, not Phase 8 implementation failures.
+
+## Phase 9 Stage 2 checkpoint (Step 109/109.1)
+
+The accepted Phase 8 Git baseline is `a0c627d`; Stage 1 is accepted. Stage 2
+corrections and targeted verification are recorded in `docs/phase-9-stage-2.md`.
+Verified-payment review eligibility remains independent of delivery. Production
+payment/SMS activation remains prohibited. Stage 3 comprehensive verification
+and deployment preparation await separate authorization; historical checkpoints
+above are retained as history.
+
+## Stage 3 preparation (Step 110)
+
+See `docs/phase-9-stage-3.md` for verification status and blockers and
+`docs/deployment-runbook.md` for the isolated production-like rehearsal.
+Final regression, owner acceptance and commercial activation remain gated.
+
+## Step 111B dependency verification
+
+Django 5.2.20 and Pillow 13.0.0 locked; owner reported clean dependency
+audits. Final isolated backend regression: 384 passed. See
+`docs/phase-9-stage-3.md` for compatibility evidence and remaining
+owner-local browser, accessibility and isolated production rehearsal gates.

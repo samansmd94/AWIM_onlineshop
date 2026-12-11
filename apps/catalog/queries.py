@@ -58,7 +58,7 @@ def public_products(
     from apps.orders.services import with_reserved
 
     available_variants = with_reserved(
-        Variant.objects.filter(product_id=OuterRef("pk"), active=True)
+        Variant.objects.filter(product_id=OuterRef("pk"), active=True), at=at
     ).filter(stock__gt=F("reserved_count"))
     if in_stock is not None:
         stock = available_variants

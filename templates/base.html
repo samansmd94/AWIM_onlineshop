@@ -1,14 +1,25 @@
-{% load static %}
+{% load static storefront %}
+{% page_seo as seo %}
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}گرین جولری{% endblock %}</title>
+  <title>{% block title %}{{ seo.title|default:"گرین جولری" }}{% endblock %}</title>
+  {% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+  {% if not seo.indexable %}<meta name="robots" content="noindex, follow">{% endif %}
+  {% if seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
+  <meta property="og:locale" content="fa_IR">
+  <meta name="twitter:card" content="summary">
+  <meta property="og:title" content="{{ seo.title }}">
+  <meta property="og:description" content="{{ seo.description }}">
+  {% if seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}
+  {% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
+  {% if seo.structured %}<script type="application/ld+json">{{ seo.structured }}</script>{% endif %}
   <link rel="stylesheet" href="{% static 'generated/store.css' %}">
   <link rel="stylesheet" href="{% static 'storefront/shopping.css' %}?v=6">
   <link rel="stylesheet" href="{% static 'storefront/buttons.css' %}?v=3">
-  <link rel="stylesheet" href="{% static 'storefront/reviews.css' %}">
+  <link rel="stylesheet" href="{% static 'storefront/reviews.css' %}?v=2">
 </head>
 <body class="flex min-h-screen flex-col bg-canvas font-sans text-ink">
   <a class="sr-only focus:not-sr-only" href="#main">رفتن به محتوای اصلی</a>

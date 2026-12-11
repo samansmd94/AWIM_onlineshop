@@ -53,6 +53,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "config.middleware.PrivateStorefrontMiddleware",
     "apps.accounts.session.ContextSessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -133,3 +134,7 @@ ZARINPAL_CALLBACK_URL = ""
 
 def ZARINPAL_TRANSPORT(*args, **kwargs):
     raise OSError("External transactions disabled")
+
+
+PUBLIC_SITE_ORIGIN = ""
+PUBLIC_INDEXING_ENABLED = False

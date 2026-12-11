@@ -1,0 +1,128 @@
+# Deployment preparation — Stage 3
+This is a noncommercial local rehearsal configuration, not a public deployment.
+No domain, merchant, SMS provider, certificate, public indexing or HSTS activation
+is authorized. The original compose.yaml and ordinary development entry point
+are unmodified. Do not run the production rehearsal against original data.
+
+## Isolated rehearsal (owner-local, accepted at Step 112)
+The owner successfully completed the isolated rehearsal (project gj-stage3-1796977521). See [final acceptance](final-acceptance.md) for actual results. Commands below are preserved for future authorized isolated rehearsals only; do not rerun now.
+
+Prerequisites: Docker daemon, Compose, network access to image/package registries,
+OpenSSL, free loopback ports 8080 and 8443. The owner resolved the Django 5.2.20
+and Pillow 13.0.0 security updates and reported clean runtime Python,
+Gunicorn and npm audits in Step 111B. Reaudit only if dependencies change
+or at the eventual release gate.
+From the repository root, use a fresh project name and fresh directory; never
+reuse an existing project or volume blindly. Example commands (zsh):
+
+```sh
+umask 077
+export GJ_STAGE3_CERT_DIR="$(mktemp -d /tmp/gj-stage3-certs.XXXXXX)"
+export GJ_STAGE3_DB_PASSWORD="$(openssl rand -hex 32)"
+export GJ_STAGE3_SECRET="$(openssl rand -hex 48)"
+export GJ_STAGE3_OTP_SECRET="$(openssl rand -hex 32)"
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 \
+  -keyout "$GJ_STAGE3_CERT_DIR/key.pem" -out "$GJ_STAGE3_CERT_DIR/cert.pem" \
+  -subj /CN=localhost -addext 'subjectAltName=DNS:localhost'
+export GJ_STAGE3_PROJECT="gj-stage3-$(date +%s)"
+gj() { docker compose --env-file /dev/null -p "$GJ_STAGE3_PROJECT" -f compose.production.yaml "$@"; }
+gj config --quiet
+gj build
+gj up -d db
+gj run --rm app python manage.py migrate --plan
+gj run --rm app python manage.py migrate
+gj run --rm app python manage.py collectstatic --noinput
+gj up -d app nginx
+gj ps
+curl --cacert "$GJ_STAGE3_CERT_DIR/cert.pem" https://localhost:8443/health/ready/
+curl -I http://localhost:8080/
+curl --cacert "$GJ_STAGE3_CERT_DIR/cert.pem" -I https://localhost:8443/
+curl --cacert "$GJ_STAGE3_CERT_DIR/cert.pem" -I -H 'X-Forwarded-Proto: http' https://localhost:8443/
+curl --cacert "$GJ_STAGE3_CERT_DIR/cert.pem" -I https://localhost:8443/static/generated/store.css
+gj exec app python manage.py check --deploy
+gj exec app python -c 'import django, PIL, gunicorn, os; print(django.get_version(), PIL.__version__, gunicorn.__version__, os.getuid())'
+gj exec app python -c 'from PIL import Image; Image.new("RGB",(16,16),"green").save("/app/media/stage3-rehearsal.webp","WEBP")'
+curl --cacert "$GJ_STAGE3_CERT_DIR/cert.pem" -I https://localhost:8443/media/stage3-rehearsal.webp
+gj restart app nginx
+gj ps
+curl --cacert "$GJ_STAGE3_CERT_DIR/cert.pem" https://localhost:8443/health/ready/
+curl --cacert "$GJ_STAGE3_CERT_DIR/cert.pem" -I https://localhost:8443/media/stage3-rehearsal.webp
+gj stop
+```
+
+Expected: fresh isolated migrations, readiness 200, HTTP 308 to HTTPS, HTTPS
+no redirect loop even with spoofed forwarding header, static 200, noindex and
+no-store on Django HTML, one intentional HSTS warning. Inspect healthy service
+status, versions 5.2.20/13.0.0/27.0.1 and app UID 10001, absence of published app/db ports, socket permissions
+and media serving from a synthetic uploaded image. Test missing/invalid Host,
+secure session/CSRF behavior, readiness unavailable on isolated DB outage
+and recovery. Stop only this project; preserve volumes, do not run down -v.
+Do not use curl -k as evidence of certificate validation. Local trust only;
+never reuse rehearsal credentials or certificates for public hosting.
+
+## Architecture and configuration
+Nginx terminates HTTPS and serves static assets and allowlisted image media
+with nosniff. Gunicorn sync WSGI workers bind only to a shared Unix socket,
+not TCP. PostgreSQL is on a private internal network accessible only to app.
+Nginx replaces Host and forwarding headers; opt-in Django trust is only for
+this socket architecture. No shared page cache. App runs non-root; Nginx
+worker joins socket group. Worker count/timeouts are tuning defaults, not capacity
+claims. Use separate persistent volumes, monitor permissions and disk usage.
+Production actual infrastructure needs approved domain, cert renewal,
+origin/hosts, firewall, pinned image digests and TLS/proxy validation. Keep HSTS
+zero until verified; no preload or includeSubDomains. Production secret values
+are explicit environment values, never image layers. The Dockerfile installs
+locked app dependencies plus a separate hash-pinned Gunicorn/packaging wheel
+requirements file, because the package registry was inaccessible for uv lock
+resolution. Verify installation and compatibility in rehearsal. Django and Pillow are updated in uv.lock; Step 111B tightened the Django
+minimum without changing the resolved packages. Base image tags are not immutable digests; pin verified
+digests before actual launch. Do not enable public indexing until authorized.
+
+## Operations
+Use a dedicated restricted operator account and external secret manager or
+protected environment file for actual hosting. Monitor liveness/readiness,
+5xx rates, latency, PostgreSQL availability/connections and disk/media space.
+Nginx access logging is off for rehearsal to avoid query-string exposure;
+configure sanitized request IDs, status and route labels before launch.
+Do not log raw URLs/query strings, OTPs, session identifiers, mobile numbers,
+payment references or provider bodies. Django error logs require restricted
+access and sanitization review. Alert on repeated authentication failure counts,
+reconciliation-required payment state, stock discrepancy, backup errors and
+health failure. Do not automatically retry unknown payments or manually alter
+financial records; use existing reconciliation workflow and escalate to operator.
+Future SMS provider integration requires authoritative API contract, credentials,
+timeout/retry and delivery semantics, rate-limit and privacy review; existing
+OTP issue path fails closed unless development console is enabled.
+
+Recommended maintenance (not activated): expire_orders every minute or five
+minutes after dry-run review; cleanup_otp daily with retained security-window
+data; inspect reconciliation queue daily and on alerts; backups daily plus
+before changes; rotate restricted logs according to approved retention. Use
+existing commands, not Redis/Celery. Review read-only queue counts and never
+release uncertain payments by manually changing database records.
+
+## Backup and recovery
+Before actual migrations: protected pg_dump custom format plus consistent media
+snapshot while writes are paused or coordinated, record timestamp, app revision,
+migration state and SHA-256 manifest. Encrypt and store off-host with least
+privilege, test restoration only into a fresh isolated database/volume and media
+directory. Verify dump via pg_restore --list, restore into a freshly provisioned
+database with --exit-on-error, verify migrations, representative row counts and
+business invariants, compare sample media hashes, test representative storefront
+and admin journeys. Do not overwrite existing backups or restore DBs. Existing
+Phase 8 rehearsals remain historical; no new restoration claimed. Recommend
+daily backup, 7 daily/4 weekly/6 monthly copies, RPO 24h and RTO 4h as proposed
+targets only; measure and approve before launch. Roll back by reverting app
+image if schema compatible; otherwise use reviewed reverse migration or restore
+to new database after preserving current evidence, with business approval.
+Never restore over original data during rehearsal.
+
+## Commercial launch checklist (separately authorized)
+- Resolve dependency security findings and final regression.
+- Confirm HSTS/proxy, runtime, backup recovery and monitoring.
+- Approve domain, DNS, certificates, public origin, hosting and indexing.
+- Verify real Zarinpal sandbox and provider minimum amount; handle ambiguous
+  provider results conservatively; explicitly authorize commercial payment.
+- Approve SMS provider and external delivery testing; no console fallback.
+- Real shipping configuration, merchandise photography and legal/privacy/returns
+  approval; operational ownership and incident procedure.

@@ -11,6 +11,11 @@
 <label for="min">کمترین قیمت (تومان)</label><input id="min" name="min" type="number" min="0" value="{{ low|default_if_none:'' }}">
 <label for="max">بیشترین قیمت (تومان)</label><input id="max" name="max" type="number" min="0" value="{{ high|default_if_none:'' }}">
 <label><input type="checkbox" name="available" value="1" {% if available %}checked{% endif %}> فقط موجود برای خرید</label>
+<label for="rating">حداقل امتیاز</label>
+<select id="rating" name="rating">
+  <option value="">همه امتیازها</option>
+  {% for n in rating_options %}<option value="{{ n }}" {% if n == rating %}selected{% endif %}>{{ n|fa_number }} ستاره</option>{% endfor %}
+</select>
 <label for="sort">مرتب‌سازی</label><select id="sort" name="sort"><option value="">جدیدترین</option><option value="price" {% if sort == 'price' %}selected{% endif %}>کمترین قیمت</option><option value="-price" {% if sort == '-price' %}selected{% endif %}>بیشترین قیمت</option></select>
 <details><summary>ویژگی‌ها</summary>{% for value in values %}<label><input type="checkbox" name="value" value="{{ value.pk }}" {% if value.pk in selected_ids %}checked{% endif %}>{{ value }}</label>{% endfor %}</details>
 <button class="store-button" type="submit">اعمال فیلترها</button><a href="{{ request.path }}">پاک کردن فیلترها</a>

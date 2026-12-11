@@ -1,0 +1,47 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: gj_ci
+          POSTGRES_USER: gj_ci
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 15
+    env:
+      POSTGRES_DB: gj_ci
+      POSTGRES_USER: gj_ci
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_HOST: 127.0.0.1
+      DJANGO_SECRET_KEY: ci-only-not-a-deployment-secret
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: uv sync --locked
+      - run: npm ci
+      - run: npm run build
+      - run: node --test tests/*.test.cjs
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked python manage.py makemigrations --check --dry-run --settings=config.settings.testing
+      - run: uv run --locked pytest -q tests --ignore=tests/browser
+      - run: uv run --locked playwright install --with-deps chromium
+      - run: uv run --locked pytest -q tests/browser --browser chromium
+      - run: docker build -f deploy/Dockerfile .
+      - run: npm audit --audit-level=high
+      - run: uv export --locked --no-dev --no-emit-project -o /tmp/gj-runtime.txt
+      - run: uvx pip-audit -r /tmp/gj-runtime.txt
+      - run: uvx pip-audit -r deploy/requirements-gunicorn.txt

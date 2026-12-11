@@ -2072,6 +2072,16 @@ def test_phase8_review_lifecycle(page, site, orm, settings):
     reply_form.get_by_role("button", name="ثبت پاسخ", exact=True).click()
     page.goto(site + reverse("catalog:detail", args=[slug]))
     expect(page.locator("#reviews")).to_contain_text("پاسخ آزمایشی")
+    detail_url = page.url
+    review_section = page.locator("#reviews")
+    review_section.get_by_label("فیلتر امتیاز").select_option("1")
+    expect(review_section.locator("#review-results")).to_contain_text(
+        "نظری مطابق این فیلتر یافت نشد."
+    )
+    expect(review_section.locator(".review-average")).to_be_visible()
+    assert page.url == detail_url
+    review_section.get_by_label("فیلتر امتیاز").select_option("5")
+    expect(review_section.locator("#review-results")).to_contain_text("پاسخ آزمایشی")
     for width in (390, 1280):
         page.set_viewport_size({"width": width, "height": 900})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")

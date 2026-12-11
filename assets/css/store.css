@@ -175,7 +175,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .listing-layout{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
 .filters{padding:1rem;display:flex;flex-direction:column;gap:.6rem;background:transparent;border:0;border-inline-end:1px solid var(--line)}
 .filters h2{font-size:1.2rem;font-weight:500}.filter-toggle{display:none}
-.filters input:not([type=checkbox]),.filters select,.detail-info input,.detail-info select{width:100%;min-height:44px;background:white;border:1px solid #819486;padding:.5rem}
+.filters input:not([type=checkbox]),.filters select,.detail-info input,.detail-info select{width:100%;min-height:44px;background:white;border:1px solid #4b6858;padding:.5rem}
 .filters input[type=checkbox]{accent-color:var(--forest)}.filters details label{display:block;padding:.3rem}
 .pagination{display:flex;gap:1rem;justify-content:center;align-items:center;padding:1.5rem 0}.pagination a{padding:.6rem;text-decoration:underline}
 .detail-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(1.2rem,5vw,5rem);align-items:start;margin-top:2rem}
@@ -184,7 +184,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .gallery{display:flex;flex-direction:column;gap:.5rem;grid-column:1;grid-row:1}.gallery img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block}
 .gallery a[aria-current=true]{outline:2px solid var(--forest);outline-offset:2px}
 .gallery-help{grid-column:1/-1}.detail-info{display:grid;gap:.8rem;min-width:0;background:transparent;border:0}.detail-info h1{font-size:clamp(1.65rem,3vw,2.6rem);font-weight:450;line-height:1.5}.detail-info .price{font-size:1.3rem}
-.quantity-stepper{display:flex;max-width:12rem}.quantity-stepper button{min-width:44px;border:1px solid #819486;background:var(--sage)}.quantity-stepper input{text-align:center}
+.quantity-stepper{display:flex;max-width:12rem}.quantity-stepper button{min-width:44px;border:1px solid #4b6858;background:var(--sage)}.quantity-stepper input{text-align:center}
 .spec-row{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:.7rem}.specifications{border-block:1px solid var(--line);padding:1rem 0}.specifications summary{cursor:pointer;font-weight:500;min-height:44px}
 .zoom-dialog{margin:auto;max-width:min(95vw,1100px);max-height:94vh;padding:1rem;background:white}.zoom-dialog::backdrop{background:#152b20dc}.zoom-dialog img{max-height:82vh;object-fit:contain}.zoom-dialog button{min-width:44px;min-height:44px;font-size:1.5rem}
 .site-footer{background:var(--sage);border-top:1px solid var(--line)}

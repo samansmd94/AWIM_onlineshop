@@ -15,16 +15,17 @@ from apps.cart.models import CartItem
 from apps.cart.services import ShoppingError, eligible
 from apps.catalog.models import Product, Variant
 from apps.catalog.services import effective_price
+from apps.payments.evidence import verified_attempts
 from apps.shipping.services import lock_configuration
 from apps.shipping.services import quote as shipping_quote
 
 from .models import InventoryReservation, Order, OrderItem, OrderStatusHistory
 
 
-def with_reserved(query):
+def with_reserved(query, *, at=None):
     rows = (
         InventoryReservation.objects.filter(
-            variant_id=OuterRef("pk"), state="active", expires_at__gt=timezone.now()
+            variant_id=OuterRef("pk"), state="active", expires_at__gt=at or timezone.now()
         )
         .order_by()
         .values("variant_id")
@@ -225,7 +226,8 @@ def advance_fulfillment(order_id, actor, target):
         raise ShoppingError("تغییر وضعیت سفارش مجاز نیست.")
     # Legacy paid records are not evidence of a verified, consumed payment.
     if (
-        not order.payments.filter(state="verified", amount=order.total, currency="IRT").exists()
+        not verified_attempts(order_id=order.pk, amount=order.total).exists()
+        or not order.items.exists()
         or order.items.exclude(reservation__state="consumed").exists()
     ):
         raise ShoppingError("پرداخت و موجودی سفارش تأیید نشده است.")

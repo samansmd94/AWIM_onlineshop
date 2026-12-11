@@ -2,11 +2,31 @@
 <section id="reviews" class="store-section review-panel">
 <h2>امتیاز و نظرات مشتریان</h2>
 <div class="review-overview">
-<div>{% if review_stats.count %}<strong class="review-average">{{ review_stats.average|floatformat:1|fa_number }}</strong><p>از {{ review_stats.count|fa_number }} امتیاز</p>{% else %}<p>هنوز امتیازی ثبت نشده است.</p>{% endif %}</div>
-<div>{% for star,count,percent in review_stats.distribution %}<div class="review-distribution"><span>{{ star|fa_number }} ★</span><meter min="0" max="100" value="{{ percent }}" aria-label="{{ star|fa_number }} ستاره"></meter><span>{{ count|fa_number }}</span></div>{% endfor %}</div>
+<div>{% if review_stats.count %}<strong class="review-average">{{ review_stats.average|floatformat:1|fa_number }}</strong>
+<p>از {{ review_stats.count|fa_number }} امتیاز</p>{% else %}<p>هنوز امتیازی ثبت نشده است.</p>{% endif %}</div>
+<div>{% for star,count,percent in review_stats.distribution %}<div class="review-distribution">
+<span>{{ star|fa_number }} ★</span>
+<meter min="0" max="100" value="{{ percent }}" aria-label="{{ star|fa_number }} ستاره">
+</meter>
+<span>{{ count|fa_number }}</span>
+</div>{% endfor %}</div>
 </div>
 {% if can_review %}<a class="account-primary" href="{% url 'reviews:form' product.pk %}">{% if own_review and not own_review.withdrawn_at %}ویرایش نظر{% else %}ثبت نظر درباره محصول{% endif %}</a>{% else %}<p>امکان ثبت نظر برای خریداران این محصول پس از تأیید پرداخت و نهایی شدن موجودی</p>{% endif %}
-<form method="get" class="review-filter"><label for="rating-filter">فیلتر امتیاز</label><select id="rating-filter" name="rating"><option value="">همه امتیازها</option>{% for star,count,percent in review_stats.distribution %}<option value="{{ star }}" {% if review_filter == star|stringformat:"s" %}selected{% endif %}>{{ star|fa_number }} ستاره</option>{% endfor %}</select><button class="account-primary">نمایش</button></form>
-{% for review in review_page %}<article class="review-card"><header><strong>{{ review.public_name }}</strong><span class="muted">{{ review.published.approved_at|jalali_datetime }}</span></header><p class="review-verified">✓ خریدار تأیید شده</p><p class="review-stars" aria-label="{{ review.published.rating|fa_number }} ستاره">{% for n in "12345" %}{% if forloop.counter <= review.published.rating %}★{% else %}☆{% endif %}{% endfor %}</p>{% if review.variation %}<p class="muted">{{ review.variation }}</p>{% endif %}{% if review.published.title %}<h3>{{ review.published.title }}</h3>{% endif %}{% if review.published.body %}<p class="review-text">{{ review.published.body }}</p>{% endif %}{% if review.reply.body %}<aside class="review-reply"><strong>پاسخ گرین جولری</strong><p class="review-text">{{ review.reply.body }}</p></aside>{% endif %}</article>{% endfor %}
-<nav aria-label="صفحه‌های نظرات">{% if review_page.has_previous %}<a href="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.previous_page_number }}#reviews">قبلی</a>{% endif %} {{ review_page.number|fa_number }} {% if review_page.has_next %}<a href="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.next_page_number }}#reviews">بعدی</a>{% endif %}</nav>
+<form method="get" class="review-filter" hx-get="{{ request.path }}" hx-trigger="change from:#rating-filter" hx-target="#review-results" hx-swap="outerHTML show:none" hx-sync="#reviews:replace" hx-indicator="#review-loading">
+  <label for="rating-filter">فیلتر امتیاز</label>
+  {% if selected %}<input type="hidden" name="variant" value="{{ selected.id }}">{% endif %}
+  <select id="rating-filter" name="rating">
+    <option value="">همه امتیازها</option>
+    {% for star,count,percent in review_stats.distribution %}
+      <option value="{{ star }}" {% if review_filter == star|stringformat:"s" %}selected{% endif %}>{{ star|fa_number }} ستاره</option>
+    {% endfor %}
+  </select>
+  <noscript>
+<button class="account-primary" type="submit">نمایش</button>
+</noscript>
+  <span id="review-loading" class="htmx-indicator" role="status">در حال دریافت نظرات…</span>
+</form>
+<div aria-live="polite" aria-atomic="false">
+  {% include "reviews/results.html" %}
+</div>
 </section>

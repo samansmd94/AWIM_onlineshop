@@ -1,5 +1,7 @@
 # Architectural decisions
 
+**Current checkpoint (Step 112):** local MVP accepted, including owner-local browser, manual accessibility and isolated production rehearsal. Final owner Git checkpoint pending. See [final acceptance](final-acceptance.md); earlier phase statements below are historical.
+
 | Approved choice | Alternative and reason |
 |---|---|
 | Django SSR modular monolith | A separate SPA or service topology adds build, API and operational complexity for the MVP |
@@ -224,3 +226,25 @@ amount uncertainty and conservative ambiguous-response handling remain as record
 in Phase 7; production payment activation is prohibited. Phase 9 physical native
 select keyboard, screen-reader, comprehensive manual no-JavaScript, accessibility
 and performance verification remain deferred, not Phase 8 implementation failures.
+
+## Phase 9 Stage 2 checkpoint (Step 109/109.1)
+
+The accepted Phase 8 Git baseline is `a0c627d`; Stage 1 is accepted. Stage 2
+corrections and targeted verification are recorded in `docs/phase-9-stage-2.md`.
+Verified-payment review eligibility remains independent of delivery. Production
+payment/SMS activation remains prohibited. Stage 3 comprehensive verification
+and deployment preparation await separate authorization; historical checkpoints
+above are retained as history.
+
+## Stage 3 preparation (Step 110)
+
+See `docs/phase-9-stage-3.md` for verification status and blockers and
+`docs/deployment-runbook.md` for the isolated production-like rehearsal.
+Final regression, owner acceptance and commercial activation remain gated.
+
+## Step 111B dependency verification
+
+Django 5.2.20 and Pillow 13.0.0 locked; owner reported clean dependency
+audits. Final isolated backend regression: 384 passed. See
+`docs/phase-9-stage-3.md` for compatibility evidence and remaining
+owner-local browser, accessibility and isolated production rehearsal gates.

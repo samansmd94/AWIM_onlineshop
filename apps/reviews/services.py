@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Avg, BigIntegerField, Count, Exists, F, OuterRef, Q
@@ -8,7 +7,7 @@ from django.utils import timezone
 
 from apps.catalog.models import Product
 from apps.orders.models import OrderItem, OrderStatusHistory
-from apps.payments.models import PaymentAttempt
+from apps.payments.evidence import verified_attempts
 
 from .models import Review, ReviewModerationHistory, ReviewReply, ReviewRevision
 
@@ -16,17 +15,7 @@ ELIGIBLE_FULFILLMENT = ("pending", "confirmed", "processing", "shipped", "delive
 
 
 def verified_payments():
-    # Only simulated providers exist today; never treat these as commercial evidence.
-    verified = PaymentAttempt.objects.filter(
-        order_id=OuterRef("order_id"),
-        state="verified",
-        amount=OuterRef("order__total"),
-        currency="IRT",
-        verified_at__isnull=False,
-    ).filter(Q(provider="mock", environment="test") | Q(provider="zarinpal", environment="sandbox"))
-    if not settings.PAYMENT_ALLOW_MOCK:
-        verified = verified.none()
-    return verified
+    return verified_attempts(order_id=OuterRef("order_id"), amount=OuterRef("order__total"))
 
 
 def qualifying_items():

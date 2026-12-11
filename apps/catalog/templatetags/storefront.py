@@ -33,3 +33,10 @@ def navigation_categories(context):
     if "categories" in context:
         return context["categories"]
     return visible_categories()
+
+
+@register.simple_tag(takes_context=True)
+def page_seo(context):
+    from apps.catalog.seo import metadata
+
+    return metadata(context)

@@ -3,8 +3,8 @@ name = "green-jewelry"
 version = "0.1.0"
 requires-python = ">=3.13,<3.15"
 dependencies = [
-    "Django>=5.2.19,<5.3",
-    "pillow>=12,<13",
+    "Django>=5.2.20,<5.3",
+    "pillow>=13.0.0,<14",
     "psycopg[binary]>=3.2.10,<4",
     "python-dotenv>=1.1,<2",
 ]

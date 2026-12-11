@@ -1,7 +1,9 @@
+from pathlib import Path
+
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import env_list, postgres_config, required_env
+from .base import env_list, os, postgres_config, required_env
 
 SECRET_KEY = required_env("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
@@ -10,6 +12,11 @@ if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 DATABASES = postgres_config()
 SECURE_SSL_REDIRECT = True
+# Enable only in the isolated Unix-socket reverse-proxy deployment.
+if os.environ.get("DJANGO_TRUST_UNIX_PROXY") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+STATIC_ROOT = Path(os.environ.get("DJANGO_STATIC_ROOT", "/app/staticfiles"))
+MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT", "/app/media"))
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
@@ -21,3 +28,18 @@ if (
     or OTP_DIGEST_SECRET.startswith("replace-")
 ):
     raise ImproperlyConfigured("Set a distinct, randomly generated OTP_DIGEST_SECRET")
+
+
+try:
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "0"))
+except ValueError as exc:
+    raise ImproperlyConfigured("DJANGO_HSTS_SECONDS must be an integer") from exc
+if not 0 <= SECURE_HSTS_SECONDS <= 63072000:
+    raise ImproperlyConfigured("DJANGO_HSTS_SECONDS outside permitted range")
+
+from config.seo import public_origin  # noqa: E402
+
+PUBLIC_SITE_ORIGIN = public_origin(os.environ.get("PUBLIC_SITE_ORIGIN", ""))
+PUBLIC_INDEXING_ENABLED = os.environ.get("PUBLIC_INDEXING_ENABLED") == "1"
+if PUBLIC_INDEXING_ENABLED and not PUBLIC_SITE_ORIGIN:
+    raise ImproperlyConfigured("Configure PUBLIC_SITE_ORIGIN before enabling indexing")

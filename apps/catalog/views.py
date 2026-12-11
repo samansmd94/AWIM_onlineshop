@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.core.paginator import Paginator
 from django.db.models import Prefetch
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -19,19 +18,21 @@ from .services import display_image, effective_price
 from .templatetags.storefront import toman
 
 
-def prepared(query):
+def prepared(query, *, variants=None, at=None):
     from apps.orders.services import with_reserved
     from apps.reviews.services import with_ratings
 
     return with_ratings(query).prefetch_related(
         "images",
         "discounts__variants",
-        "specification_set",
+        *(("specification_set",) if variants is None else ()),
         Prefetch(
             "variants",
-            queryset=with_reserved(Variant.objects.filter(active=True)).prefetch_related(
-                "values__attribute"
-            ),
+            queryset=(
+                with_reserved(Variant.objects.filter(active=True), at=at)
+                if variants is None
+                else variants
+            ).prefetch_related("values__attribute"),
         ),
     )
 
@@ -58,11 +59,14 @@ def home(request):
     at = timezone.now()
     base = public_products()
     groups = [
-        ("تازه‌های فروشگاه", [card(p, at) for p in prepared(base)[:8]]),
-        ("منتخب گرین جولری", [card(p, at) for p in prepared(base.filter(featured=True))[:4]]),
+        ("تازه‌های فروشگاه", [card(p, at) for p in prepared(base, at=at)[:8]]),
+        (
+            "منتخب گرین جولری",
+            [card(p, at) for p in prepared(base.filter(featured=True), at=at)[:4]],
+        ),
         (
             "پیشنهادهای ویژه",
-            [card(p, at) for p in prepared(public_products(offers=True, at=at))[:4]],
+            [card(p, at) for p in prepared(public_products(offers=True, at=at), at=at)[:4]],
         ),
     ]
     return render(request, "home.html", {"groups": groups, "categories": categories()})
@@ -83,43 +87,34 @@ def listing(request, slug=None, offers=False):
     available = request.GET.get("available") == "1"
     at = timezone.now()
     discounted = offers or request.GET.get("discount") == "1"
-    products = prepared(
-        public_products(
-            category=category,
-            descendants=True,
-            search=query,
-            offers=discounted,
-            available=True if available else None,
-            at=at,
-        )
-    )
+    from .listing import matching_variants, page_products
+
+    products = public_products(category=category, descendants=True, search=query, at=at)
     low = bounded_number(request.GET.get("min"))
     high = bounded_number(request.GET.get("max"))
     selected = request.GET.getlist("value")[:20]
     selected_ids = {n for raw in selected if (n := bounded_number(raw)) is not None}
-    rows = []
-    for product in products:
-        specs = {spec.value_id for spec in product.specification_set.all()}
-        qualifying = []
-        for variant in product.variants.all():
-            price = effective_price(variant, at=at, discounts=product.discounts.all())
-            if not selected_ids <= specs | {v.pk for v in variant.values.all()}:
-                continue
-            if available and (not product.selling_enabled or not available_quantity(variant)):
-                continue
-            if discounted and not price.discount_amount:
-                continue
-            if low is not None and price.effective < low:
-                continue
-            if high is not None and price.effective > high:
-                continue
-            qualifying.append(variant)
-        if qualifying:
-            rows.append(card(product, at, qualifying))
+    variants = matching_variants(
+        at=at,
+        selected_ids=selected_ids,
+        available=available,
+        discounted=discounted,
+        low=low,
+        high=high,
+    )
     sort = request.GET.get("sort", "")
-    if sort in {"price", "-price"}:
-        rows.sort(key=lambda r: r["price"].effective, reverse=sort == "-price")
-    page = Paginator(rows, 20).get_page(request.GET.get("page"))
+    rating = bounded_number(request.GET.get("rating"))
+    page = page_products(
+        products,
+        variants,
+        sort,
+        request.GET.get("page"),
+        rating=rating if rating in range(1, 6) else None,
+    )
+    # The page slice is already bounded before fetching image and variant details.
+    page.object_list = [
+        card(product, at) for product in prepared(page.object_list, variants=variants, at=at)
+    ]
     params = request.GET.copy()
     params.pop("page", None)
     return render(
@@ -137,12 +132,16 @@ def listing(request, slug=None, offers=False):
             "category_slug": slug,
             "params": params.urlencode(),
             "sort": sort,
+            "rating": rating,
+            "rating_options": range(1, 6),
             "available": available,
             "low": low,
             "high": high,
             "values": AttributeValue.objects.select_related("attribute"),
             "selected_ids": selected_ids,
-            "heading": category.name if slug else ("پیشنهادهای ویژه" if offers else "همه محصولات"),
+            "heading": category.name
+            if category
+            else ("پیشنهادهای ویژه" if offers else "جستجوی محصولات" if query else "همه محصولات"),
         },
     )
 
@@ -204,7 +203,16 @@ def variant_selection(request, slug):
 
 
 @require_safe
+@vary_on_headers("HX-Request", "HX-Target")
 def detail(request, slug):
+    if (
+        request.headers.get("HX-Request") == "true"
+        and request.headers.get("HX-Target") == "review-results"
+    ):
+        from apps.reviews.views import public_context
+
+        product = get_object_or_404(public_products(), slug=slug)
+        return render(request, "reviews/results.html", public_context(request, product))
     product = get_object_or_404(prepared(public_products()), slug=slug)
     at = timezone.now()
     active = list(product.variants.all())

@@ -5,6 +5,7 @@ from django.utils.html import format_html_join
 
 from apps.cart.services import ShoppingError
 from apps.catalog.templatetags.storefront import fa_number, toman
+from apps.payments.evidence import verified_attempts
 
 from .dates import jalali_datetime
 from .models import InventoryReservation, Order, OrderItem, OrderStatusHistory
@@ -145,10 +146,14 @@ class PaymentQueueFilter(admin.SimpleListFilter):
 
     def queryset(self, request, queryset):
         if self.value() == "ready":
-            return (
-                queryset.filter(payment="paid", fulfillment="pending", payments__state="verified")
-                .exclude(items__reservation__state__in=["active", "released", "expired"])
-                .distinct()
+            return queryset.filter(payment="paid", fulfillment="pending").filter(
+                Exists(verified_attempts(order_id=OuterRef("pk"), amount=OuterRef("total"))),
+                Exists(OrderItem.objects.filter(order_id=OuterRef("pk"))),
+                ~Exists(
+                    OrderItem.objects.filter(order_id=OuterRef("pk")).exclude(
+                        reservation__state="consumed"
+                    )
+                ),
             )
         if self.value() == "unknown":
             return queryset.filter(

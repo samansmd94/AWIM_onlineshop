@@ -1,5 +1,7 @@
 # Database design
 
+**Current checkpoint (Step 112):** local MVP accepted, including owner-local browser, manual accessibility and isolated production rehearsal. Final owner Git checkpoint pending. See [final acceptance](final-acceptance.md); earlier phase statements below are historical.
+
 Phase 1 creates accounts.User in accounts/0001_initial. Its unique mobile identifier is an 11-character domestic ASCII string in the form `09xxxxxxxxx`, matching `^09[0-9]{9}$`. Username is absent. Django's password and permission infrastructure stays available for staff. Migration `0002_localize_user_labels` changes the Persian model labels in migration state. Migration `0003_domestic_mobile` converts legacy international values before narrowing the field, then installs the domestic database constraint. Phase 2 reuses domestic identifiers for OTP and verification.
 
 | Planned relationship | Integrity |
@@ -147,3 +149,18 @@ amount uncertainty and conservative ambiguous-response handling remain as record
 in Phase 7; production payment activation is prohibited. Phase 9 physical native
 select keyboard, screen-reader, comprehensive manual no-JavaScript, accessibility
 and performance verification remain deferred, not Phase 8 implementation failures.
+
+## Phase 9 Stage 2 checkpoint (Step 109/109.1)
+
+The accepted Phase 8 Git baseline is `a0c627d`; Stage 1 is accepted. Stage 2
+corrections and targeted verification are recorded in `docs/phase-9-stage-2.md`.
+Verified-payment review eligibility remains independent of delivery. Production
+payment/SMS activation remains prohibited. Stage 3 comprehensive verification
+and deployment preparation await separate authorization; historical checkpoints
+above are retained as history.
+
+## Stage 3 preparation (Step 110)
+
+See `docs/phase-9-stage-3.md` for verification status and blockers and
+`docs/deployment-runbook.md` for the isolated production-like rehearsal.
+Final regression, owner acceptance and commercial activation remain gated.

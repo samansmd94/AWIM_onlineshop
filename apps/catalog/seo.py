@@ -1,0 +1,180 @@
+import json
+from xml.etree.ElementTree import Element, SubElement, tostring
+
+from django.conf import settings
+from django.http import HttpResponse
+from django.urls import reverse
+from django.utils.encoding import iri_to_uri
+from django.utils.html import strip_tags
+from django.utils.safestring import mark_safe
+from django.views.decorators.http import require_safe
+
+from .context import visible_categories
+from .queries import public_products
+
+PUBLIC_NAMES = {
+    "home",
+    "catalog:products",
+    "catalog:category",
+    "catalog:detail",
+    "catalog:offers",
+    "catalog:info",
+}
+
+
+def indexable(request):
+    return bool(
+        settings.PUBLIC_INDEXING_ENABLED
+        and settings.PUBLIC_SITE_ORIGIN
+        and request.resolver_match
+        and request.resolver_match.view_name in PUBLIC_NAMES
+        and not request.GET
+        and request.headers.get("HX-Request") != "true"
+    )
+
+
+def absolute(path):
+    return settings.PUBLIC_SITE_ORIGIN + iri_to_uri(path) if settings.PUBLIC_SITE_ORIGIN else ""
+
+
+def metadata(context):
+    request = context.get("request")
+    if not request:
+        return {}
+    name = request.resolver_match.view_name if request.resolver_match else ""
+    product = context.get("product") if name == "catalog:detail" else None
+    title = product.title if product else context.get("heading", "فروشگاه زیورآلات گرین جولری")
+    category = context.get("category")
+    description = (
+        strip_tags(product.summary or product.title)
+        if product
+        else (
+            category.seo_description
+            or category.description
+            or f"مشاهده مجموعه {category.name} در گرین جولری"
+        )
+        if category
+        else strip_tags(
+            str(context.get("body") or f"{title}؛ مجموعه زیورآلات و اکسسوری گرین جولری.")
+        )
+    )
+    canonical = absolute(request.path) if name in PUBLIC_NAMES else ""
+    data = []
+    if canonical and indexable(request):
+        origin = settings.PUBLIC_SITE_ORIGIN
+        data.extend(
+            [
+                {
+                    "@context": "https://schema.org",
+                    "@type": "OnlineStore",
+                    "name": "گرین جولری",
+                    "url": origin,
+                },
+                {
+                    "@context": "https://schema.org",
+                    "@type": "WebSite",
+                    "name": "گرین جولری",
+                    "url": origin,
+                },
+            ]
+        )
+        if product:
+            node = {
+                "@context": "https://schema.org",
+                "@type": "Product",
+                "name": product.title,
+                "description": description,
+                "url": canonical,
+            }
+            cover = context.get("cover")
+            if cover and cover.file:
+                node["image"] = absolute(cover.file.url)
+            offers = [
+                {
+                    "@type": "Offer",
+                    "price": v["price"] * 10,
+                    "priceCurrency": "IRR",
+                    "availability": "https://schema.org/"
+                    + ("InStock" if v["stock"] else "OutOfStock"),
+                    "sku": v["sku"],
+                }
+                for v in context.get("variants", [])
+            ]
+            if offers:
+                node["offers"] = offers[0] if len(offers) == 1 else offers
+            stats = context.get("review_stats", {})
+            if stats.get("count"):
+                node["aggregateRating"] = {
+                    "@type": "AggregateRating",
+                    "ratingValue": float(stats["average"]),
+                    "ratingCount": stats["count"],
+                }
+            data.append(node)
+            data.append(
+                {
+                    "@context": "https://schema.org",
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "خانه", "item": origin + "/"},
+                        {
+                            "@type": "ListItem",
+                            "position": 2,
+                            "name": product.primary_category.name,
+                            "item": absolute(
+                                reverse("catalog:category", args=[product.primary_category.slug])
+                            ),
+                        },
+                        {
+                            "@type": "ListItem",
+                            "position": 3,
+                            "name": product.title,
+                            "item": canonical,
+                        },
+                    ],
+                }
+            )
+    cover = context.get("cover") if product else None
+    image = absolute(cover.file.url) if cover and cover.file else ""
+    encoded = (
+        json.dumps(data, ensure_ascii=False)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
+    return {
+        "title": title,
+        "description": description[:160],
+        "canonical": canonical,
+        "indexable": indexable(request),
+        "image": image,
+        "structured": mark_safe(encoded) if data else "",
+    }
+
+
+@require_safe
+def robots(request):
+    lines = ["User-agent: *", "Allow: /"]
+    if settings.PUBLIC_INDEXING_ENABLED and settings.PUBLIC_SITE_ORIGIN:
+        lines.append("Sitemap: " + absolute(reverse("sitemap")))
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
+
+
+@require_safe
+def sitemap(request):
+    root = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    if settings.PUBLIC_INDEXING_ENABLED and settings.PUBLIC_SITE_ORIGIN:
+        paths = [reverse("home"), reverse("catalog:products"), reverse("catalog:offers")]
+        paths.extend(reverse("catalog:category", args=[c.slug]) for c in visible_categories())
+        paths.extend(
+            reverse("catalog:info", args=[slug])
+            for slug in ("about", "contact", "faq", "shipping", "returns", "privacy", "terms")
+        )
+        paths.extend(
+            reverse("catalog:detail", args=[slug])
+            for slug in public_products().values_list("slug", flat=True)
+        )
+        for path in paths:
+            SubElement(SubElement(root, "url"), "loc").text = absolute(path)
+    return HttpResponse(
+        tostring(root, encoding="utf-8", xml_declaration=True), content_type="application/xml"
+    )

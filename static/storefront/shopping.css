@@ -27,7 +27,7 @@
 .shopping-action button,.shopping-card-add,.shopping-quantity button,.shopping-clear{min-height:44px;padding:.25rem .5rem;color:#234638;text-decoration:underline}
 .shopping-clear{display:inline-flex;align-items:center;margin-top:.5rem}
 .shopping-quantity{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
-.shopping-stepper{display:inline-flex;max-width:100%;border:1px solid #819486;border-radius:3px;align-items:center;direction:rtl}
+.shopping-stepper{display:inline-flex;max-width:100%;border:1px solid #4b6858;border-radius:3px;align-items:center;direction:rtl}
 .shopping-stepper input{width:3rem;text-align:center;min-width:0;background:transparent;border:0;padding:0}
 .shopping-stepper button{min-width:44px;min-height:44px;text-decoration:none;padding:0}
 .shopping-quantity button:disabled,.shopping-action button:disabled{opacity:.45}
@@ -113,7 +113,7 @@
 .order-history{display:grid;gap:1rem;min-width:0;overflow-wrap:anywhere}
 .order-filters{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem;padding:1rem;background:#f7f5ef;border-radius:12px}
 .order-filters label{display:grid;gap:.35rem;flex:1 1 10rem;min-width:0;color:#234638}
-.order-filters :is(input,select){width:100%;min-width:0;min-height:44px;border:1px solid #b9c8bb;border-radius:8px;padding:.5rem;background:white}
+.order-filters :is(input,select){width:100%;min-width:0;min-height:44px;border:1px solid #4b6858;border-radius:8px;padding:.5rem;background:white}
 .order-history-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.85rem}
 .order-history-table th{background:#e6eee5;color:#234638;text-align:start;padding:.7rem .4rem}
 .order-history-table td{padding:.75rem .4rem;border-bottom:1px solid #e0e3da;vertical-align:middle}

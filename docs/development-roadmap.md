@@ -1,28 +1,26 @@
 # Development roadmap
 
-| Phase | Scope |
+| Phase | Scope and current status |
 |---|---|
-| 0 | Architecture and approval |
-| 1 | Environment, settings, assets, custom user, Persian admin labels, domestic mobile migration, documentation and tests. Closed at baseline commit `b7e2b27` |
-| 2 | OTP using existing domestic mobile identifiers, development SMS, profiles, geography foundation and addresses. Closed at commit `48dcdce` |
-| 3 | Catalog, SKU inventory and pricing, discounts, storage, administration, 100 demo products. Awaiting owner acceptance |
-| 4 | Obtain visual approval covering homepage, cards, product detail, cart, auth, desktop/mobile navigation, typography, tokens, spacing, forms and motion. Then implement storefront, discovery and notifications |
-| 5 | Cart, guest cart merging, wishlist, saved items and HTMX |
-| 6 | Shipping rules, checkout collection of missing required customer and delivery information and reuse of saved details, reservations, orders, history and fulfillment |
-| 7 | Mock payments, verification, reconciliation and verified Zarinpal integration when available |
-| 8 | Reviews, account improvements, related products and draft informational pages. Implementation, migration, verification and owner acceptance complete; Git checkpoint pending owner execution |
-| 9 | End-to-end, security, accessibility, performance and SEO verification. Awaiting separate authorization |
-| 10 | CI completion, deployment preparation, backups and launch review |
+| 0 | Architecture and approval — complete |
+| 1 | Foundation — closed at b7e2b27 |
+| 2 | OTP and customer accounts — closed at 48dcdce |
+| 3 | Catalog and administration — closed at b0889cf |
+| 4 | Approved storefront design and discovery — accepted |
+| 5 | Cart, wishlist and saved items — accepted |
+| 6 | Shipping, checkout, reservations and orders — accepted |
+| 7 | Simulated payments and fulfillment — accepted locally; genuine provider deferred |
+| 8 | Verified-purchase reviews and ratings — closed at a0c627d |
+| 9 | Quality assurance and isolated deployment preparation — local MVP accepted; final Git checkpoint pending |
+| 10 | Actual launch/commercial provisioning — not authorized |
 
 At each gate report files, migrations, dependency changes, commands and verified results, manual checks, security, limitations, commit message and proposed next phase. Work directly in the repository and record which checks ran in the managed session and which were verified locally by the owner. Wait for explicit approval before starting the next phase.
 
 ## Outstanding requirements
 
-- Integrate a production SMS provider and obtain complete, verified Iranian province and city data.
-- Audit deployment postal codes before adding a database format constraint.
-- Schedule OTP cleanup using the existing retention command.
-- Add automated browser testing with Playwright.
-- Merge guest carts in Phase 5 and collect missing required customer and delivery information in Phase 6 checkout.
+Commercial launch requirements and deferred polish are consolidated in
+[final acceptance](final-acceptance.md). Historical milestones below record
+status at the time of execution, not current pending work.
 
 ## Phase 3.1
 
@@ -174,3 +172,18 @@ amount uncertainty and conservative ambiguous-response handling remain as record
 in Phase 7; production payment activation is prohibited. Phase 9 physical native
 select keyboard, screen-reader, comprehensive manual no-JavaScript, accessibility
 and performance verification remain deferred, not Phase 8 implementation failures.
+
+## Phase 9 Stage 2 checkpoint (Step 109/109.1)
+
+The accepted Phase 8 Git baseline is `a0c627d`; Stage 1 is accepted. Stage 2
+corrections and targeted verification are recorded in `docs/phase-9-stage-2.md`.
+Verified-payment review eligibility remains independent of delivery. Production
+payment/SMS activation remains prohibited. Stage 3 comprehensive verification
+and deployment preparation await separate authorization; historical checkpoints
+above are retained as history.
+
+## Stage 3 preparation (Step 110)
+
+See `docs/phase-9-stage-3.md` for verification status and blockers and
+`docs/deployment-runbook.md` for the isolated production-like rehearsal.
+Final regression, owner acceptance and commercial activation remain gated.
