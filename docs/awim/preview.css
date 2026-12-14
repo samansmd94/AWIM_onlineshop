@@ -1,0 +1,81 @@
+@font-face {
+  font-family: "Vazirmatn Variable";
+  src: url("../../static/generated/vazirmatn-arabic-wght-normal.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--awim-color-surface);
+  color: var(--awim-color-text);
+  font: var(--awim-weight-body) var(--awim-size-body)/var(--awim-line-height-body) var(--awim-font-fa);
+}
+
+main { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: 2rem; }
+section + section { margin-block-start: var(--awim-space-12); }
+
+.gallery, .palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--awim-space-4);
+}
+
+figure, .signature-stage, .palette span {
+  margin: 0;
+  padding: var(--awim-space-4);
+  border: 1px solid var(--awim-brand-silver);
+  border-radius: var(--awim-radius-medium);
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: 8rem;
+  object-fit: contain;
+}
+
+figcaption { margin-top: 1rem; text-align: center; overflow-wrap: anywhere; }
+.dark, .white { background: var(--awim-brand-obsidian); color: var(--awim-brand-warm-ivory); }
+.light, .black { background: var(--awim-brand-warm-ivory); color: var(--awim-brand-obsidian); }
+.lime { background: var(--awim-brand-electric-lime); }
+.silver { background: var(--awim-brand-silver); }
+
+.display-fa {
+  font-size: var(--awim-size-display);
+  font-weight: var(--awim-weight-fa-display);
+  line-height: var(--awim-line-height-fa-heading);
+}
+
+[lang="en"] { font-family: var(--awim-font-en-body); }
+.display-en {
+  font-family: var(--awim-font-en-display);
+  font-size: var(--awim-size-display);
+  line-height: var(--awim-line-height-heading);
+}
+
+button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: var(--awim-radius-small);
+  padding: var(--awim-space-2) var(--awim-space-4);
+  font: inherit;
+}
+
+button.primary { background: var(--awim-brand-electric-lime); }
+button:disabled { border-style: dashed; }
+button:focus-visible {
+  outline: var(--awim-focus-width) solid var(--awim-focus-light);
+  outline-offset: var(--awim-focus-offset);
+}
+
+.error { color: var(--awim-color-error); }
+.warning { color: var(--awim-color-warning); }
+.success { color: var(--awim-color-success); }
+
+.icons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--awim-space-4); }
+.icons img { max-width: 100%; height: auto; }

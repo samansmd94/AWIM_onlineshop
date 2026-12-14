@@ -1,0 +1,39 @@
+.signature-stage svg {
+  display: block;
+  width: min(100%, 400px);
+  height: auto;
+  margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signature-stage .blade {
+    transform-origin: 75px 75px;
+    animation: awim-assemble 950ms var(--awim-easing-standard, ease-out) both;
+  }
+
+  .signature-stage .blade-1 { animation-delay: 80ms; }
+  .signature-stage .blade-2 { animation-delay: 160ms; }
+  .signature-stage .blade-3 { animation-delay: 240ms; }
+
+  .signature-stage .center {
+    animation: awim-reveal 260ms ease-out 1050ms both;
+  }
+
+  .signature-stage .wordmark {
+    animation: awim-reveal 280ms ease-out 1240ms both;
+  }
+
+  .signature-stage .slogan {
+    animation: awim-reveal 260ms ease-out 1540ms both;
+  }
+}
+
+@keyframes awim-assemble {
+  from { opacity: 0; transform: rotate(-42deg) scale(.72); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+
+@keyframes awim-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
