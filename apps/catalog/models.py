@@ -155,6 +155,16 @@ class Product(Timestamped):
         "کد محصول", max_length=64, unique=True, null=True, blank=True, editable=False
     )
     selling_enabled = models.BooleanField("فعال برای فروش", default=True)
+    PREVIEW_KEY_PREFIX = "awim-preview-"
+
+    @property
+    def development_preview(self):
+        return bool(self.demo_key and self.demo_key.startswith(self.PREVIEW_KEY_PREFIX))
+
+    def clean(self):
+        super().clean()
+        if self.development_preview and self.selling_enabled:
+            raise ValidationError({"selling_enabled": "فروش پیش‌نمایش توسعه مجاز نیست."})
 
     @property
     def catalog_sku(self):

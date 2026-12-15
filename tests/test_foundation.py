@@ -1,3 +1,5 @@
+from html.parser import HTMLParser
+
 import pytest
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -8,7 +10,17 @@ from django.urls import reverse
 def test_home_renders_persian_rtl(client):
     response = client.get(reverse("home"))
     assert response.status_code == 200
-    assert b'<html lang="fa" dir="rtl">' in response.content
+    root = {}
+
+    class RootParser(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag == "html":
+                root.update(attrs)
+
+    RootParser().feed(response.content.decode())
+    assert root["lang"] == "fa"
+    assert root["dir"] == "rtl"
+    assert "data-awim" in root
 
 
 @pytest.mark.django_db

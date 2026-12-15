@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import DatabaseError, transaction
 
-from apps.catalog.models import Variant
+from apps.catalog.models import Product, Variant
 from apps.catalog.queries import public_products
 from apps.catalog.services import effective_price
 
@@ -68,6 +68,7 @@ def eligible(pk, quantity, product_id=None):
         Variant.objects.filter(
             pk=pk, active=True, product__in=public_products(), product__selling_enabled=True
         )
+        .exclude(product__demo_key__startswith=Product.PREVIEW_KEY_PREFIX)
         .select_related("product")
         .first()
     )

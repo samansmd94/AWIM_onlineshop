@@ -1,8 +1,10 @@
-# Green Jewelry
+# AWIM Online Shop
 
-**Local MVP accepted (Step 112).** Phases 0–9 implementation and local acceptance are complete; final owner Git checkpoint is pending. See [final acceptance](docs/final-acceptance.md), [deployment runbook](docs/deployment-runbook.md) and [development rules](AGENTS.md). Historical milestone records below retain their original evidence, not current status.
+**Historical Green Jewelry MVP acceptance (Step 112).** At that milestone, Phases 0–9 implementation and local acceptance were complete, and the final owner Git checkpoint was pending. See [final acceptance](docs/final-acceptance.md), [deployment runbook](docs/deployment-runbook.md) and [development rules](AGENTS.md). Historical milestone records below retain their original evidence, not current status.
 
 ## Local setup
+
+GitHub repository: [samansmd94/AWIM_onlineshop](https://github.com/samansmd94/AWIM_onlineshop).
 
 For the existing accepted development installation, start its existing PostgreSQL container if needed and run `uv run python manage.py runserver`. The steps below are for fresh setup; do not recreate the existing database, overwrite its .env, or regenerate secrets.
 
@@ -365,3 +367,7 @@ Django 5.2.20 and Pillow 13.0.0 locked; owner reported clean dependency
 audits. Final isolated backend regression: 384 passed. See
 `docs/phase-9-stage-3.md` for compatibility evidence and remaining
 owner-local browser, accessibility and isolated production rehearsal gates.
+
+## AWIM Phase 2.2 closure
+
+The owner accepted Stage D and passed all ten manual storefront and admin checks. Stage E verified eight flat categories and zero purchasable products in the original development database. Stage E.1 restored the missing Gifts product. The live catalog has 40 public products, five per department. Stage E.2 corrected the Playwright callback. The owner-local Chrome suite passed all 64 tests in 95.77 seconds. Phase 2.2 is accepted and ready for commit approval. The [Phase 2.2 report](docs/awim/phase-2.2.md#stage-e-closure-verification) records the current verification, migrations, catalog reproduction, proposed commit scope and commercial limitations.

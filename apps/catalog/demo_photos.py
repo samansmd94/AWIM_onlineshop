@@ -17,7 +17,12 @@ def legacy_digests():
 
 def demo_preview(product, image):
     # A demo_key or a storage namespace alone cannot identify staff uploads.
-    if not product.demo_key or not image or not image.file.name.startswith("catalog/demo/"):
+    if (
+        not product.demo_key
+        or product.demo_key.startswith("awim-real-")
+        or not image
+        or not image.file.name.startswith("catalog/demo/")
+    ):
         return ""
     try:
         with image.file.open("rb") as source:

@@ -19,6 +19,13 @@ def category_photo(slug):
     return f"storefront/photos/{slug if slug in names else 'editorial'}.webp"
 
 
+@register.filter
+def category_link(category):
+    from apps.catalog.departments import category_url
+
+    return category_url(category)
+
+
 @register.simple_tag
 def product_preview(product, image):
     from apps.catalog.demo_photos import demo_preview
@@ -26,13 +33,11 @@ def product_preview(product, image):
     return demo_preview(product, image)
 
 
-@register.simple_tag(takes_context=True)
-def navigation_categories(context):
-    from apps.catalog.context import visible_categories
+@register.simple_tag
+def navigation_departments():
+    from apps.catalog.departments import DEPARTMENTS
 
-    if "categories" in context:
-        return context["categories"]
-    return visible_categories()
+    return DEPARTMENTS
 
 
 @register.simple_tag(takes_context=True)

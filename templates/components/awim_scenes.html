@@ -1,0 +1,44 @@
+{% load static storefront %}
+<section class="awim-showcase" data-awim-scenes aria-label="دنیای آویم">
+  <h1 class="sr-only">آویم، دنیایی در حرکت</h1>
+  <div class="awim-scene-stage">
+    {% for scene in scenes %}
+      <article class="awim-scene scene-{{ scene.key }}" id="awim-scene-{{ scene.key }}" data-scene="{{ scene.key }}">
+        <div class="awim-scene-visual" aria-hidden="true">
+          <img class="awim-scene-photo" src="{% static scene.art %}" alt="" width="384" height="512"
+            {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+          <div class="awim-scene-light"></div>
+          <img class="awim-scene-cutout" src="{% static scene.cutout %}" alt="" width="384" height="384" loading="lazy" decoding="async">
+        </div>
+        <div class="awim-scene-copy">
+          <p class="awim-scene-caption">{{ scene.name }} · تصویرسازی مفهومی</p>
+          <div class="awim-type-mask"><h2>{{ scene.title }}</h2></div>
+          <p>{{ scene.caption }}</p>
+          {% if scene.category %}
+            <a class="awim-cta" href="{% url 'catalog:category' scene.category.slug %}">دیدن {{ scene.name }} <span aria-hidden="true">↖</span></a>
+          {% elif scene.key == 'jewelry' %}
+            <a class="awim-cta" href="{% url 'catalog:products' %}">کشف زیورآلات <span aria-hidden="true">↖</span></a>
+          {% else %}
+            <p class="awim-concept-note">این فضا محصولی برای خرید ندارد.</p>
+            <a class="awim-cta" href="#collections">دیدن دپارتمان‌ها <span aria-hidden="true">↙</span></a>
+          {% endif %}
+        </div>
+        <span class="awim-scene-index" dir="ltr">{{ forloop.counter|fa_number }} / {{ scenes|length|fa_number }}</span>
+      </article>
+    {% endfor %}
+    <div class="awim-scene-steps" data-scene-steps hidden>
+      <button type="button" data-scene-step="-1" aria-label="فضای قبلی">→</button>
+      <button type="button" data-scene-step="1" aria-label="فضای بعدی">←</button>
+    </div>
+    <p class="sr-only" role="status" data-scene-status></p>
+  </div>
+  <fieldset class="awim-scene-picker">
+    <legend class="sr-only">انتخاب فضای نمایشی</legend>
+    {% for scene in scenes %}
+      <label class="awim-scene-option scene-{{ scene.key }}">
+        <input class="sr-only" type="radio" name="awim-scene" value="{{ scene.key }}" aria-controls="awim-scene-{{ scene.key }}"{% if forloop.first %} checked{% endif %}>
+        <span>{{ scene.name }}</span>
+      </label>
+    {% endfor %}
+  </fieldset>
+</section>

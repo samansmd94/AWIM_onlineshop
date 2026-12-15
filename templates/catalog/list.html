@@ -1,12 +1,14 @@
 {% extends "base.html" %}{% load storefront %}
-{% block title %}{{ heading }} | گرین جولری{% endblock %}
+{% block title %}{{ heading }} | آویم{% endblock %}
 {% block content %}
+{% if story %}{% include "components/awim_department_story.html" %}{% endif %}
 <nav aria-label="مسیر صفحه"><a href="{% url 'home' %}">خانه</a> / {{ heading }}</nav>
-<h1 class="page-title">{{ heading }}</h1>{% if q %}<p>نتایج جستجو برای «{{ q }}»</p>{% endif %}
+{% if story %}<h2 class="page-title" id="department-products">محصولات {{ heading }}</h2>{% else %}<h1 class="page-title">{{ heading }}</h1>{% endif %}{% if q %}<p>نتایج جستجو برای «{{ q }}»</p>{% endif %}
 <div class="listing-layout">
 <details class="filter-panel" open><summary class="filter-toggle">فیلتر و مرتب‌سازی</summary><form method="get" class="glass filters" data-filters hx-get="{{ request.path }}" hx-target="#listing-results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="submit">
 <h2>فیلتر محصولات</h2><label for="filter-q">جستجو</label><input id="filter-q" name="q" value="{{ q }}" maxlength="120">
-{% if not category_slug %}<label for="category">دسته‌بندی</label><select id="category" name="category"><option value="">همه دسته‌ها</option>{% for c in categories %}<option value="{{ c.slug }}" {% if c == category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>{% endif %}
+{% if not category_slug and not department %}<label for="department">دسته‌بندی</label>
+<select id="department" name="department"><option value="">همه دسته‌ها</option>{% for item in departments %}<option value="{{ item.key }}"{% if item.key == selected_department %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select>{% endif %}
 <label><input type="checkbox" name="discount" value="1" {% if discounted %}checked{% endif %}> فقط پیشنهادهای ویژه</label>
 <label for="min">کمترین قیمت (تومان)</label><input id="min" name="min" type="number" min="0" value="{{ low|default_if_none:'' }}">
 <label for="max">بیشترین قیمت (تومان)</label><input id="max" name="max" type="number" min="0" value="{{ high|default_if_none:'' }}">

@@ -1,0 +1,15 @@
+{% load static %}
+<section class="motion-hero" data-motion-scene="hero" aria-labelledby="awim-title">
+  <div class="motion-hero-frame">
+    <span class="motion-hero-type" aria-hidden="true" dir="ltr">AWIM</span>
+    <div class="motion-hero-products" aria-hidden="true">
+      <img class="motion-object motion-headphones" src="{% static 'awim/storefront/motion/headphones.webp' %}" srcset="{% static 'awim/storefront/motion/headphones-small.webp' %} 330w, {% static 'awim/storefront/motion/headphones.webp' %} 424w" sizes="(max-width: 680px) 57vw, 33vw" alt="" width="424" height="406" fetchpriority="high">
+      <img class="motion-object motion-shoe" src="{% static 'awim/storefront/motion/sneaker.webp' %}" srcset="{% static 'awim/storefront/motion/sneaker-small.webp' %} 330w, {% static 'awim/storefront/motion/sneaker.webp' %} 507w" sizes="(max-width: 680px) 59vw, 39vw" alt="" width="507" height="281">
+      <img class="motion-object motion-perfume" src="{% static 'awim/storefront/motion/perfume.webp' %}" alt="" width="319" height="376">
+    </div>
+    <div class="motion-hero-copy">
+      <h1 id="awim-title">دنیایی در حرکت</h1>
+      <a class="motion-action" href="#collections">کشف دنیای آویم <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</section>

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db.models import (
     DecimalField,
     Exists,
@@ -37,8 +38,11 @@ def public_products(
     )
     products = products.filter(
         Exists(ProductImage.objects.filter(product_id=OuterRef("pk"), cover=True).exclude(file="")),
-        Exists(Variant.objects.filter(product_id=OuterRef("pk"), active=True)),
+        Q(Exists(Variant.objects.filter(product_id=OuterRef("pk"), active=True)))
+        | Q(demo_key__startswith=Product.PREVIEW_KEY_PREFIX),
     )
+    if not getattr(settings, "AWIM_DEMO_IMPORT_ENABLED", False):
+        products = products.exclude(demo_key__startswith=Product.PREVIEW_KEY_PREFIX)
     if category is not None:
         if not category.hierarchy_active():
             return products.none()

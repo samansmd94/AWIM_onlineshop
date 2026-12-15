@@ -16,7 +16,7 @@ Inspect existing code before editing. Implement only the explicitly approved pha
 
 ## Repository and verification workflow
 
-- Implement directly in the actual `GreenJewelry-OnlineShopProject` repository. Create standalone patches only on explicit request. If repository write access becomes unavailable, report the blocker and stop.
+- Implement directly in the actual `AWIM_onlineshop` repository. Create standalone patches only on explicit request. If repository write access becomes unavailable, report the blocker and stop.
 - Use `uv run --locked` for Python and Django commands. Use the project environment and avoid relying on bare `python`.
 - Run all available automated checks in the current session. Report PostgreSQL, Docker, and Git permission blockers and provide exact commands for any necessary local verification. Attribute owner-run results to the owner and record blocked checks as unverified. Run database and race tests on PostgreSQL.
 - Wait for explicit approval before starting another phase. Respect workspace security restrictions.

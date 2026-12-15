@@ -17,7 +17,7 @@ from django.db.models.functions import Cast, Coalesce, Floor, Least
 
 from apps.orders.services import with_reserved
 
-from .models import Discount, Specification, Variant
+from .models import Discount, Product, Specification, Variant
 
 
 def matching_variants(*, at, selected_ids, available, discounted, low, high):
@@ -78,17 +78,29 @@ def matching_variants(*, at, selected_ids, available, discounted, low, high):
     return variants.distinct()
 
 
-def page_products(products, variants, sort, page_number, *, rating=None):
+def page_products(products, variants, sort, page_number, *, rating=None, preview=None):
     from apps.reviews.services import with_ratings
 
     lowest = variants.filter(product_id=OuterRef("pk")).order_by("listing_price", "pk")
+    selection = Q(listing_min__isnull=False)
+    if preview is not None:
+        selection |= (
+            Q(demo_key__startswith=Product.PREVIEW_KEY_PREFIX)
+            & ~Q(Exists(Variant.objects.filter(product_id=OuterRef("pk"), active=True)))
+            & preview
+        )
     products = products.annotate(listing_min=Subquery(lowest.values("listing_price")[:1])).filter(
-        listing_min__isnull=False
+        selection
     )
     if rating is not None:
         products = with_ratings(products).filter(rating_average__gte=rating)
     if sort in {"price", "-price"}:
+        price_order = F("listing_min")
         products = products.order_by(
-            "listing_min" if sort == "price" else "-listing_min", "-published_at", "pk"
+            price_order.asc(nulls_last=True)
+            if sort == "price"
+            else price_order.desc(nulls_last=True),
+            "-published_at",
+            "pk",
         )
     return Paginator(products, 20).get_page(page_number)

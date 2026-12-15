@@ -1,7 +1,7 @@
 from django.conf import settings
-from django.db.models import Prefetch
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -12,6 +12,15 @@ from apps.catalog.services import available_quantity
 
 from .context import visible_categories
 from .demo_photos import demo_preview
+from .department_stories import department_story
+from .departments import (
+    DEPARTMENT_KEYS_BY_SLUG,
+    DEPARTMENTS,
+    DISCOVERY_DEPARTMENTS,
+    LEGACY_DEPARTMENT_KEYS,
+    LEGACY_JEWELRY_URLS,
+    obsolete_jewelry_category,
+)
 from .models import AttributeValue, Category, Specification, Variant, normalized
 from .queries import public_products
 from .services import display_image, effective_price
@@ -43,10 +52,12 @@ def card(product, at, variants=None):
     return {
         "product": product,
         "image": display_image(product),
-        "price": min(prices, key=lambda p: p.effective),
-        "max_price": max(p.effective for p in prices),
+        "price": min(prices, key=lambda p: p.effective, default=None),
+        "max_price": max((p.effective for p in prices), default=None),
         "variant": variants[0] if product.kind == "simple" and len(variants) == 1 else None,
-        "available": product.selling_enabled and any(available_quantity(v) > 0 for v in variants),
+        "available": not product.development_preview
+        and product.selling_enabled
+        and any(available_quantity(v) > 0 for v in variants),
     }
 
 
@@ -56,20 +67,16 @@ def categories():
 
 @require_safe
 def home(request):
-    at = timezone.now()
-    base = public_products()
-    groups = [
-        ("تازه‌های فروشگاه", [card(p, at) for p in prepared(base, at=at)[:8]]),
-        (
-            "منتخب گرین جولری",
-            [card(p, at) for p in prepared(base.filter(featured=True), at=at)[:4]],
-        ),
-        (
-            "پیشنهادهای ویژه",
-            [card(p, at) for p in prepared(public_products(offers=True, at=at), at=at)[:4]],
-        ),
-    ]
-    return render(request, "home.html", {"groups": groups, "categories": categories()})
+    stories = [department_story(item) for item in DEPARTMENTS]
+    return render(request, "home.html", {"departments": DISCOVERY_DEPARTMENTS, "stories": stories})
+
+
+@require_safe
+def department_landing(request, key):
+    department = next((item for item in DEPARTMENTS if item.key == key), None)
+    if department is None:
+        raise Http404
+    return listing(request, department=department)
 
 
 def bounded_number(raw):
@@ -78,10 +85,26 @@ def bounded_number(raw):
 
 @require_safe
 @vary_on_headers("HX-Request")
-def listing(request, slug=None, offers=False):
-    category_slug = slug or request.GET.get("category", "")[:80]
-    category = get_object_or_404(Category, slug=category_slug) if category_slug else None
-    if category and not category.hierarchy_active():
+def listing(request, slug=None, offers=False, department=None):
+    selected_department = request.GET.get("department", "")
+    catalog_department = department or (
+        next((item for item in DEPARTMENTS if item.key == selected_department), None)
+        if not slug and not request.GET.get("category")
+        else None
+    )
+    visible = categories() if catalog_department else []
+    category_slug = slug or (request.GET.get("category", "")[:80] if not department else "")
+    category = Category.objects.filter(slug=category_slug).first() if category_slug else None
+    key = DEPARTMENT_KEYS_BY_SLUG.get(category_slug) or LEGACY_DEPARTMENT_KEYS.get(category_slug)
+    if key and (category_slug.startswith("awim-") or category is None):
+        return redirect("catalog:department", key=key, permanent=True)
+    if (
+        category
+        and (category_slug in LEGACY_JEWELRY_URLS or not category.active)
+        and obsolete_jewelry_category(category)
+    ):
+        return redirect("catalog:department", key="jewelry", permanent=True)
+    if category_slug and (category is None or not category.hierarchy_active()):
         raise Http404
     query = normalized(request.GET.get("q", "")[:120])[:120]
     available = request.GET.get("available") == "1"
@@ -90,6 +113,16 @@ def listing(request, slug=None, offers=False):
     from .listing import matching_variants, page_products
 
     products = public_products(category=category, descendants=True, search=query, at=at)
+    if catalog_department:
+        roots = catalog_department.roots(visible)
+        branch = {root.pk for root in roots}
+        while True:
+            descendants = {row.pk for row in visible if row.parent_id in branch}
+            if descendants <= branch:
+                break
+            branch.update(descendants)
+        products = products.filter(primary_category_id__in=branch)
+
     low = bounded_number(request.GET.get("min"))
     high = bounded_number(request.GET.get("max"))
     selected = request.GET.getlist("value")[:20]
@@ -104,12 +137,20 @@ def listing(request, slug=None, offers=False):
     )
     sort = request.GET.get("sort", "")
     rating = bounded_number(request.GET.get("rating"))
+    preview = None
+    if not available and not discounted and low is None and high is None:
+        preview = Q()
+        for value_id in selected_ids:
+            preview &= Q(
+                Exists(Specification.objects.filter(product_id=OuterRef("pk"), value_id=value_id))
+            )
     page = page_products(
         products,
         variants,
         sort,
         request.GET.get("page"),
         rating=rating if rating in range(1, 6) else None,
+        preview=preview,
     )
     # The page slice is already bounded before fetching image and variant details.
     page.object_list = [
@@ -125,7 +166,10 @@ def listing(request, slug=None, offers=False):
         {
             "page": page,
             "category": category,
-            "categories": categories(),
+            "department": department,
+            "story": department_story(department) if department else None,
+            "departments": DEPARTMENTS,
+            "selected_department": selected_department,
             "q": query,
             "offers": offers,
             "discounted": discounted,
@@ -139,7 +183,9 @@ def listing(request, slug=None, offers=False):
             "high": high,
             "values": AttributeValue.objects.select_related("attribute"),
             "selected_ids": selected_ids,
-            "heading": category.name
+            "heading": department.name
+            if department
+            else category.name
             if category
             else ("پیشنهادهای ویژه" if offers else "جستجوی محصولات" if query else "همه محصولات"),
         },
@@ -265,7 +311,10 @@ def detail(request, slug):
 
 
 PAGES = {
-    "about": ("درباره ما", "گرین جولری، فروشگاه زیورآلات و اکسسوری با نگاه به زیبایی روزمره."),
+    "about": (
+        "درباره ما",
+        "آویم، دنیایی در حرکت. مجموعه فعلی فروشگاه شامل زیورآلات و اکسسوری است.",
+    ),
     "contact": ("تماس با ما", "اطلاعات تماس رسمی پس از تأیید مالک فروشگاه منتشر می‌شود."),
     "faq": ("پرسش‌های متداول", "برای مشاهده قیمت و موجودی، صفحه هر محصول را بررسی کنید."),
     "shipping": ("ارسال سفارش", "جزئیات ارسال پس از تأیید ضوابط فروشگاه اعلام خواهد شد."),

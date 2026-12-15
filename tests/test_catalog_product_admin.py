@@ -889,7 +889,13 @@ def test_product_changelist_hides_kind_only(staff):
         "inventory",
         "availability",
     )
-    assert tuple(response.context["cl"].list_display) == ("action_checkbox", *columns)
+    assert tuple(response.context["cl"].list_display) == (
+        "action_checkbox",
+        *columns,
+        "delete_link",
+    )
+    assert "حذف محصولات انتخاب‌شده" in html
+    assert "حذف محصول" in html
     assert 'class="column-kind' not in html
     assert 'class="field-kind' not in html
     for column in columns:

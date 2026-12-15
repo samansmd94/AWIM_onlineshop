@@ -86,7 +86,12 @@ class Command(BaseCommand):
         ]
         expected = {key for *_, key in plans}
         existing = dict(Product.objects.filter(demo_key__in=expected).values_list("demo_key", "pk"))
-        if Product.objects.filter(demo_key__isnull=False).exclude(demo_key__in=expected).exists():
+        if (
+            Product.objects.filter(demo_key__isnull=False)
+            .exclude(demo_key__in=expected)
+            .exclude(demo_key__startswith="awim-demo-")
+            .exists()
+        ):
             raise CommandError("Unexpected demo identifiers exist. Review them before loading.")
         missing = expected - existing.keys()
         if Product.objects.filter(slug__in=missing).exists():

@@ -1,7 +1,11 @@
 {% extends "admin/delete_confirmation.html" %}
 {% load admin_urls %}
 {% block delete_forbidden %}<p>مجوز حذف محصول یا وابستگی‌های آن را ندارید.</p>{{ perms_lacking|unordered_list }}{% endblock %}
-{% block delete_protected %}<p>حذف محصول «{{ object }}» به دلیل وجود روابط محافظت‌شده مجاز نیست. می‌توانید محصول را بایگانی کنید.</p>{{ protected|unordered_list }}<a href="{% url 'admin:catalog_product_change' object.pk %}">انصراف</a>{% endblock %}
+{% block delete_protected %}<p>حذف محصول «{{ object }}» به دلیل وجود روابط محافظت‌شده مجاز نیست. می‌توانید محصول را بایگانی کنید.</p>{{ protected|unordered_list }}
+{% if can_archive %}
+<form method="post">{% csrf_token %}<button type="submit" name="confirm_archive" value="yes">بایگانی محصول</button></form>
+{% endif %}
+<a href="{% url 'admin:catalog_product_change' object.pk %}">انصراف</a>{% endblock %}
 {% block delete_confirm %}
 <p>آیا از حذف محصول «{{ object }}» ({{ object.catalog_sku }}) مطمئن هستید؟ حذف دائمی و غیرقابل بازگشت است. فایل‌های رسانه‌ای حذف نمی‌شوند.</p>
 <p>تنوع‌ها، مشخصات، تصاویر ثبت‌شده و تخفیف‌های متعلق به این محصول حذف می‌شوند؛ دسته‌ها، ویژگی‌ها و فایل‌های فیزیکی باقی می‌مانند.</p>

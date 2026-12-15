@@ -2,7 +2,7 @@ import hashlib
 from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, connection, transaction
+from django.db import IntegrityError, OperationalError, connection, transaction
 from django.utils import timezone
 
 from .models import Discount, Product, RetiredSKU, Variant, VariantValue, normalized
@@ -57,6 +57,8 @@ def save_variant(variant, values):
     product = Product.objects.select_for_update().get(pk=variant.product_id)
     if product.status == Product.Status.ARCHIVED:
         raise ValidationError("محصول بایگانی‌شده قابل تغییر نیست.")
+    if product.development_preview and (variant.stock or product.selling_enabled):
+        raise ValidationError("پیش‌نمایش توسعه نباید فروش یا موجودی داشته باشد.")
     values = list(values)
     attribute_ids = [value.attribute_id for value in values]
     configured = set(product.variation_attributes.values_list("pk", flat=True))
@@ -107,6 +109,8 @@ def adjust_stock(variant_id, *, delta=None, quantity=None):
         raise ValidationError("موجودی باید عدد صحیح باشد.")
     variant = Variant.objects.select_for_update().get(pk=variant_id)
     stock = quantity if delta is None else variant.stock + delta
+    if variant.product.development_preview and stock:
+        raise ValidationError("پیش‌نمایش توسعه نباید موجودی داشته باشد.")
     if not 0 <= stock <= 2147483647:
         raise ValidationError("موجودی خارج از محدودهٔ مجاز است.")
     from apps.orders.services import reserved
@@ -138,6 +142,15 @@ def validate_publication(product):
     if errors:
         raise ValidationError(errors)
     product.full_clean()
+    if product.development_preview:
+        variants = list(product.variants.all())
+        if (
+            len(variants) > 1
+            or any(v.stock or not v.active for v in variants)
+            or not product.catalog_sku
+        ):
+            raise ValidationError("پیش‌نمایش باید شناسه داشته باشد و نباید موجودی داشته باشد.")
+        return
     variants = list(product.variants.prefetch_related("values__attribute"))
     active = [variant for variant in variants if variant.active]
     if not active or (product.kind == Product.Kind.SIMPLE and len(variants) != 1):
@@ -160,7 +173,11 @@ def set_status(product_id, status):
         validate_publication(product)
         product.published_at = product.published_at or timezone.now()
     product.status = status
-    product.save(update_fields=["status", "published_at", "updated_at"])
+    fields = ["status", "published_at", "updated_at"]
+    if status == Product.Status.ARCHIVED:
+        product.selling_enabled = False
+        fields.append("selling_enabled")
+    product.save(update_fields=fields)
     return product
 
 
@@ -225,6 +242,7 @@ def purchasable(variant, quantity=1):
         and variant.active
         and variant.product.status == Product.Status.PUBLISHED
         and variant.product.selling_enabled
+        and not variant.product.development_preview
         and variant.product.primary_category.hierarchy_active()
         and variant.product.images.filter(cover=True).exclude(file="").exists()
         and effective_price(variant).effective > 0
@@ -285,17 +303,16 @@ def reconfigure_variant(product_id, variant_id, values, confirmed):
     return variant
 
 
-@transaction.atomic
-def delete_catalog_product(product_id):
-    """Delete explicitly owned rows, never external relations or physical files."""
-    from django.db.models.deletion import ProtectedError, RestrictedError
+def catalog_product_deletion_blockers(
+    product, variants, discounts, images, *, detailed=False, detach_history=False
+):
+    from apps.cart.models import CartItem, SavedItem
+    from apps.orders.models import InventoryReservation, OrderItem
+    from apps.reviews.models import Review
+    from apps.wishlist.models import WishlistItem
 
     from .models import AdditionalCategory, ProductImage, Specification, VariationAttribute
 
-    product = Product.objects.select_for_update().get(pk=product_id)
-    variants = list(product.variants.select_for_update())
-    discounts = list(product.discounts.select_for_update())
-    images = list(product.images.select_for_update())
     owned = {
         Product: {
             Variant,
@@ -309,24 +326,106 @@ def delete_catalog_product(product_id):
         Discount: {Discount.variants.through},
         ProductImage: set(),
     }
+    blockers = []
+    if detach_history:
+        owned[Product].update({Review, WishlistItem})
+        owned[Variant].update({OrderItem, InventoryReservation, CartItem, SavedItem})
+        blockers.extend(commercial_deletion_blockers(variants, detailed=detailed))
     for instance in [product, *variants, *discounts, *images]:
         for relation in instance._meta.related_objects:
             if relation.related_model not in owned[type(instance)]:
-                if relation.related_model._base_manager.filter(
+                count = relation.related_model._base_manager.filter(
                     **{relation.field.name: instance}
-                ).exists():
-                    raise ValidationError("حذف به دلیل وجود روابط تجاری محافظت‌شده مجاز نیست.")
+                ).count()
+                if count:
+                    blockers.append(
+                        f"{relation.related_model._meta.label}.{relation.field.name}: "
+                        f"{count} referencing {instance._meta.label} #{instance.pk}"
+                        if detailed
+                        else "حذف به دلیل وجود روابط تجاری محافظت‌شده مجاز نیست."
+                    )
     # Reject inconsistent cross-product relationships.
     if ProductImage.objects.filter(variant__in=variants).exclude(product=product).exists():
-        raise ValidationError("تصویر وابسته به محصول دیگری است.")
+        blockers.append("تصویر وابسته به محصول دیگری است.")
     if Discount.objects.filter(variants__in=variants).exclude(product=product).exists():
-        raise ValidationError("تخفیف وابسته به محصول دیگری است.")
+        blockers.append("تخفیف وابسته به محصول دیگری است.")
     if (
         Discount.variants.through.objects.filter(discount__product=product)
         .exclude(variant__product=product)
         .exists()
     ):
-        raise ValidationError("تخفیف به کالای محصول دیگری وابسته است.")
+        blockers.append("تخفیف به کالای محصول دیگری وابسته است.")
+    return list(dict.fromkeys(blockers))
+
+
+def commercial_deletion_blockers(variants, *, detailed=False):
+    from django.db.models import Q
+
+    from apps.orders.models import OrderItem
+
+    if not variants:
+        return []
+    ids = [variant.pk for variant in variants]
+    lines = OrderItem.objects.filter(Q(variant_id__in=ids) | Q(reservation__variant_id__in=ids))
+    order_ids = sorted(set(lines.values_list("order_id", flat=True)))
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT id FROM unnest(%s::bigint[]) AS orders(id) "
+            "WHERE NOT gj_catalog_order_detachable(id)",
+            [order_ids],
+        )
+        unresolved = [row[0] for row in cursor.fetchall()]
+    blockers = []
+    if unresolved:
+        blockers.append(
+            "سفارش، پرداخت یا رزرو فعال مانع حذف محصول است. "
+            "ابتدا وضعیت سفارش و پرداخت را از بخش سفارش‌ها تعیین تکلیف کنید."
+            + (f" Order IDs: {', '.join(map(str, unresolved))}." if detailed else "")
+        )
+    for line in lines.filter(variant_id__in=ids):
+        snapshot = line.snapshot
+        if not (
+            snapshot.get("title")
+            and snapshot.get("sku")
+            and snapshot.get("product")
+            and str(snapshot.get("variant")) == str(line.variant_id)
+        ):
+            blockers.append(
+                "اطلاعات تاریخی یکی از اقلام سفارش برای حذف محصول کامل نیست."
+                + (f" Order item #{line.pk}." if detailed else "")
+            )
+    return list(dict.fromkeys(blockers))
+
+
+def check_catalog_product_deletion(product, variants, discounts, images):
+    blockers = catalog_product_deletion_blockers(product, variants, discounts, images)
+    if blockers:
+        raise ValidationError(blockers[0])
+
+
+@transaction.atomic
+def delete_catalog_product(product_id, *, detach_history=False):
+    """Delete explicitly owned rows, never external relations or physical files."""
+    from django.db.models.deletion import ProtectedError, RestrictedError
+
+    product = Product.objects.select_for_update().get(pk=product_id)
+    variants = list(product.variants.select_for_update())
+    discounts = list(product.discounts.select_for_update())
+    images = list(product.images.select_for_update())
+    if detach_history:
+        blockers = catalog_product_deletion_blockers(
+            product, variants, discounts, images, detach_history=True
+        )
+        if blockers:
+            raise ValidationError(blockers)
+        from apps.cart.models import CartItem, SavedItem
+        from apps.wishlist.models import WishlistItem
+
+        CartItem.objects.filter(variant__in=variants).delete()
+        SavedItem.objects.filter(variant__in=variants).delete()
+        WishlistItem.objects.filter(product=product).delete()
+    else:
+        check_catalog_product_deletion(product, variants, discounts, images)
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_xact_lock(%s)", [503103])
     for code in {product.reserved_sku, *(variant.sku for variant in variants)} - {None, ""}:
@@ -338,6 +437,18 @@ def delete_catalog_product(product_id):
         product.delete()
     except (ProtectedError, RestrictedError) as error:
         raise ValidationError("حذف به دلیل وجود روابط محافظت‌شده مجاز نیست.") from error
+    except IntegrityError as error:
+        if not detach_history:
+            raise
+        raise ValidationError(
+            "اطلاعات سفارش یا وابستگی‌های محصول تغییر کرده است. حذف انجام نشد."
+        ) from error
+    except OperationalError as error:
+        if getattr(error.__cause__, "sqlstate", None) not in {"55P03", "40P01"}:
+            raise
+        raise ValidationError(
+            "سفارش یا محصول در حال پردازش است. کمی بعد دوباره تلاش کنید."
+        ) from error
 
 
 def available_quantity(variant):

@@ -73,7 +73,9 @@ def evidence_for(customer, product):
 
 
 def public_reviews(product=None):
-    qs = Review.objects.filter(published__state="approved", withdrawn_at__isnull=True)
+    qs = Review.objects.filter(
+        product__isnull=False, published__state="approved", withdrawn_at__isnull=True
+    )
     # An invalidated purchase is never publicly represented as verified.
     qs = qs.filter(
         Exists(
@@ -154,6 +156,8 @@ def moderator_required(actor):
 def moderate(actor, review_id, action, revision_id=None, reason="", reply=""):
     moderator_required(actor)
     review = Review.objects.select_for_update().get(pk=review_id)
+    if review.product_id is None and action in {"approve", "restore", "reply"}:
+        raise ValidationError("این محصول از کاتالوگ حذف شده است.")
     if review.withdrawn_at:
         raise ValidationError("نظر پس گرفته شده است.")
     revision = review.revisions.filter(pk=revision_id, state="pending").first()

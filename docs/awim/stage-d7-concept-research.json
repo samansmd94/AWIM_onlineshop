@@ -1,0 +1,962 @@
+[
+  {
+    "department": "electronics",
+    "title_fa": "هدفون دورگوشی سرمه‌ای",
+    "demo_key": "awim-demo-d7-electronics-headphones",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Sennheiser MOMENTUM 4 Wireless – ANC-Kopfhörer, 60 Stunden Akkulaufzeit",
+    "benchmark_url": "https://eu.sennheiser-hearing.com/de-de/products/momentum-4-wireless?_pos=1&_sid=704412f53&_ss=r&bvstate=pg%3A9%2Fct%3Ar",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "طراحی هدفون": "دورگوشی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/covers/electronics.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "electronics",
+    "title_fa": "گوشی هوشمند خاکستری",
+    "demo_key": "awim-demo-d7-electronics-phone",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "iPhone 15 - Technische Daten - Apple Support (DE)",
+    "benchmark_url": "https://support.apple.com/de-de/111831",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "رنگ بدنه": "خاکستری"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/phone.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "electronics",
+    "title_fa": "ساعت هوشمند سرمه‌ای",
+    "demo_key": "awim-demo-d7-electronics-watch",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Apple Watch SE (1. Generation) – Technische Daten - Apple Support (DE)",
+    "benchmark_url": "https://support.apple.com/de-de/111862",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم قاب": "چهارگوش"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/demo/electronics-2.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "electronics",
+    "title_fa": "پاوربانک جیبی سرمه‌ای",
+    "demo_key": "awim-demo-d7-electronics-power-bank",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Anker Nano Powerbank | 10.000mAh, USB-C, 30W",
+    "benchmark_url": "https://www.anker.com/de/products/a1259-built-in-kable-powerbank-10000mah",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم پاوربانک": "جیبی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/power-bank.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "electronics",
+    "title_fa": "هندزفری بی‌سیم سرمه‌ای",
+    "demo_key": "awim-demo-d7-electronics-earbuds",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "NCM332941_B2B_Buds FE_SpecSheet.indd",
+    "benchmark_url": "https://image-us.samsung.com/SamsungUS/home/my-assets/010924/B2B_BudsFE_SpecSheet.pdf#page=2",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع محفظه": "جعبهٔ شارژ دردار"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/earbuds.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "fashion",
+    "title_fa": "کت شتری یقه‌دار",
+    "demo_key": "awim-demo-d7-fashion-jacket",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Women's Relaxed Fit Tailored Jacket | UNIQLO ES",
+    "benchmark_url": "https://www.uniqlo.com/es/en/products/E467188-000/00",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "مدل یقه": "برگردان"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/covers/fashion.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "fashion",
+    "title_fa": "پیراهن دکمه‌دار شیری",
+    "demo_key": "awim-demo-d7-fashion-shirt",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Women's Shirts & Blouses (Long Sleeve) | UNIQLO SK",
+    "benchmark_url": "https://www.uniqlo.com/eu-sk/en/women/shirts-and-blouses/shirts-and-blouses/long-sleeve",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع بست": "دکمه"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/shirt.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "fashion",
+    "title_fa": "شلوار جین راسته نیلی",
+    "demo_key": "awim-demo-d7-fashion-jeans",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "UNIQLO",
+    "benchmark_url": "https://www.uniqlo.com/eu-gr/en/men/bottoms/jeans/regular",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "برش شلوار": "راسته"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/jeans.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "fashion",
+    "title_fa": "پلیور بافت کرم",
+    "demo_key": "awim-demo-d7-fashion-knit",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Women's Low Gauge Cable Knit Crew Neck Jumper | UNIQLO HU",
+    "benchmark_url": "https://www.uniqlo.com/eu-hu/en/products/E488243-000/00?colorDisplayCode=14",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "بافت پارچه": "پیچ‌دار"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/demo/fashion-2.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "fashion",
+    "title_fa": "پیراهن زنانه زغالی",
+    "demo_key": "awim-demo-d7-fashion-dress",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Women's Dresses & Jumpsuits - UNIQLO DE",
+    "benchmark_url": "https://www.uniqlo.com/de/en/women/skirts-and-dress/dresses?tagSleeveLength=long-sleeve",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "رنگ پوشاک": "زغالی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/dress.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "jewelry",
+    "title_fa": "انگشتر نگین سبز چهارگوش",
+    "demo_key": "awim-demo-d7-jewelry-ring",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Sublima Cocktailring, Oktagon-Schliff, Grün, 18K goldbeschichtet | Swarovski",
+    "benchmark_url": "https://www.swarovski.com/de-DE/p-M5759920/Sublima-Cocktailring-Oktagon-Schliff-Gruen-18K-goldbeschichtet?color=color-green-gold-plating",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم نگین": "چهارگوش"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/covers/jewelry.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "jewelry",
+    "title_fa": "گردنبند آویز سبز",
+    "demo_key": "awim-demo-d7-jewelry-necklace",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Sublima Collection | Swarovski",
+    "benchmark_url": "https://www.swarovski.com/en-DE/c-swa-root/Categories/f/collection/collection-sublima?sort=relevance",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع گردنبند": "آویزدار"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/demo/jewelry-2.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "jewelry",
+    "title_fa": "دستبند النگویی نگین سبز",
+    "demo_key": "awim-demo-d7-jewelry-bracelet",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Green Bracelets for Men and Women with Crystals | Swarovski",
+    "benchmark_url": "https://www.swarovski.com/en-BE/c-0104/Categories/Jewelry/Braceletsf/consumer_color/color-green",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع دستبند": "النگویی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/bracelet.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "jewelry",
+    "title_fa": "گوشواره میخی نگین سبز",
+    "demo_key": "awim-demo-d7-jewelry-earrings",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Birthstone stud earrings, Square cut, August, Green, Rhodium plated | Swarovski",
+    "benchmark_url": "https://www.swarovski.com/en-HR/p-M5661957/Birthstone-stud-earrings-Square-cut-August-Green-Rhodium-plated?variantID=5661958",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع گوشواره": "میخی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/earrings.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "jewelry",
+    "title_fa": "نیم‌ست آویز و گوشواره سبز",
+    "demo_key": "awim-demo-d7-jewelry-set",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Green Jewelry for Men and Women with Crystals | Swarovski",
+    "benchmark_url": "https://www.swarovski.com/en-DE/c-01/Categories/Jewelry/f/consumer_color/color-green",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "اجزای نیم‌ست": "گردنبند و گوشواره"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/set.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "beauty",
+    "title_fa": "عطر با بطری شیشه‌ای کهربایی",
+    "demo_key": "awim-demo-d7-beauty-perfume",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "REPLICA Jazz Club, Eau de Toilette by Maison Margiela",
+    "benchmark_url": "https://www.maisonmargiela-fragrances.eu/en_GB/fragrances/discover/replica-memories/replica-jazz-club/MM008.html",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع بسته‌بندی": "بطری شیشه‌ای"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/covers/beauty.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "beauty",
+    "title_fa": "پاک‌کننده صورت پمپی",
+    "demo_key": "awim-demo-d7-beauty-cleanser",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "CeraVe Hydrating Facial Cleanser",
+    "benchmark_url": "https://www.cerave.com/skincare/cleansers/hydrating-facial-cleanser",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع خروجی ظرف": "پمپی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/cleanser.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "beauty",
+    "title_fa": "مرطوب‌کننده کاسه‌ای",
+    "demo_key": "awim-demo-d7-beauty-moisturizer",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Moisturizing Cream Refill | CeraVe",
+    "benchmark_url": "https://www.cerave.com/skincare/moisturizers/moisturizing-cream-refill",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع بسته‌بندی": "کاسه‌ای"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/demo/beauty-2.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "beauty",
+    "title_fa": "ضدآفتاب با بسته‌بندی تیوپی",
+    "demo_key": "awim-demo-d7-beauty-sunscreen",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Anthelios Skincare | Broad Spectrum Sunscreen | La Roche-Posay",
+    "benchmark_url": "https://www.laroche-posay.us/our-products/product-line/anthelios?gclsrc=aw.ds",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع بسته‌بندی": "تیوپی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/sunscreen.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "beauty",
+    "title_fa": "شامپو با بطری زیتونی",
+    "demo_key": "awim-demo-d7-beauty-shampoo",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Rosemary Mint Hair & Body Care | Invigorating Plant-Powered Products | Aveda",
+    "benchmark_url": "https://www.aveda.com/rosemary-mint-products",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم بطری": "استوانه‌ای"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/shampoo.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "home",
+    "title_fa": "جاروبرقی ایستاده شارژی",
+    "demo_key": "awim-demo-d7-home-vacuum",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Shop all Dyson V12 Detect cordless vacuum cleaners",
+    "benchmark_url": "https://www.dyson.com/vacuum-cleaners/cordless/v12/shop-all",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم جارو": "ایستاده"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/covers/home.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "home",
+    "title_fa": "جاروبرقی رباتیک گرد",
+    "demo_key": "awim-demo-d7-home-robot",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Roomba® j7 Robot Vacuum | iRobot®",
+    "benchmark_url": "https://www.irobot.com/en_US/irobot-roomba-j7-series/j7-Series-Robot-Vacuums.html",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم بدنه": "دایره‌ای"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/robot.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "home",
+    "title_fa": "اسپرسوساز رومیزی",
+    "demo_key": "awim-demo-d7-home-espresso",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Dedica EC685 | De'Longhi Kaffeemaschinen Hilfe-Center",
+    "benchmark_url": "https://support.delonghi.com/de/dedica",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع دستگاه": "پرتافیلتر‌دار"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/espresso.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "home",
+    "title_fa": "مجموعه ظروف پخت‌وپز دردار",
+    "demo_key": "awim-demo-d7-home-cookware",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Cookware Sets - Cooking Sets - IKEA Germany",
+    "benchmark_url": "https://www.ikea.com/de/en/cat/cookware-sets-31774/",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "طراحی ظروف": "دردار"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/cookware.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "home",
+    "title_fa": "کتری برقی بدنه کرم",
+    "demo_key": "awim-demo-d7-home-kettle",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Kleingeräte",
+    "benchmark_url": "https://www.smeg.com/binaries/content/documents/smeg/switzerland_de/catalogues/kleingeratekatalog/kleingeratekatalog/brx%3Afile#page=16",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "رنگ بدنه": "کرم"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/demo/home-2.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "sports",
+    "title_fa": "کفش دویدن نارنجی",
+    "demo_key": "awim-demo-d7-sports-running-shoe",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Nike Pegasus 41 Straßenlaufschuh (Herren). Nike DE",
+    "benchmark_url": "https://www.nike.com/de/t/pegasus-41-strassenlaufschuh-herren-tThEi9vS/FD2722-120",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع بست": "بندی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/covers/sports.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "sports",
+    "title_fa": "زیرانداز تمرین زغالی",
+    "demo_key": "awim-demo-d7-sports-exercise-mat",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "7 Best Cardio Workouts You Can Do at Home REQ IMAGES – Decathlon",
+    "benchmark_url": "https://www.decathlon.com/blogs/sports-advice/7-best-cardio-workouts-you-can-do-at-home",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم نگهداری": "رول‌شونده"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/exercise-mat.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "sports",
+    "title_fa": "مجموعه کش تمرین حلقه‌ای",
+    "demo_key": "awim-demo-d7-sports-bands",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Workout at Home: 5 Exercises for Your Shoulders, Chest and Triceps – Decathlon",
+    "benchmark_url": "https://www.decathlon.com/blogs/sports-advice/workout-at-home-5-exercises-for-your-shoulders-chest-and-triceps",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم کش": "حلقه‌ای"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/bands.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "sports",
+    "title_fa": "بطری ورزشی سبزآبی",
+    "demo_key": "awim-demo-d7-sports-bottle",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Standard Mouth Bottle | 621 ml | 21 oz | Hydro Flask",
+    "benchmark_url": "https://www.hydroflask.com/de/hydroflask-21-oz-standard-mouth",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم بطری": "استوانه‌ای"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/bottle.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "sports",
+    "title_fa": "کوله‌پشتی طبیعت‌گردی سرمه‌ای",
+    "demo_key": "awim-demo-d7-sports-trail-pack",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Daylite™ Alltagsrucksack für unterwegs | Osprey DE",
+    "benchmark_url": "https://www.osprey.com/de/osprey-daylite",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "کاربری پیشنهادی": "طبیعت‌گردی روزانه"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/trail-pack.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "bags",
+    "title_fa": "کیف دستی عسلی دسته‌دار",
+    "demo_key": "awim-demo-d7-bags-handbag",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Eliza Tasche mit Griff",
+    "benchmark_url": "https://de.coach.com/products/eliza-tasche-mit-griff/CT852%20SVMPL.html",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "مدل حمل": "دستی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/covers/bags.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "bags",
+    "title_fa": "کوله‌پشتی برزنتی قهوه‌ای",
+    "demo_key": "awim-demo-d7-bags-backpack",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Kånken",
+    "benchmark_url": "https://www.fjallraven.com/de/de-de/taschen-ausrustung/kanken/kanken-rucksacke/kanken/",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع بست": "سگک"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/demo/bags-2.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "bags",
+    "title_fa": "کفش روزمره بندی شیری",
+    "demo_key": "awim-demo-d7-bags-sneaker",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "adidas Stan Smith Shoes - White | Free Shipping with adiClub",
+    "benchmark_url": "https://www.adidas.com/us/stan-smith-shoes/LA6639.html",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع بست": "بندی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/sneaker.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "bags",
+    "title_fa": "کفش رسمی آکسفورد مشکی",
+    "demo_key": "awim-demo-d7-bags-oxford",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Mens Craft Arlo Lace Black Leather Oxfords Lace Up Shoes | Clarks",
+    "benchmark_url": "https://www.clarks.com/en-de/craft-arlo-lace/26171449-p",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "سبک کفش": "آکسفورد"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/oxford.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "bags",
+    "title_fa": "چمدان سخت چرخ‌دار گرافیتی",
+    "demo_key": "awim-demo-d7-bags-luggage",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Hardside Luggage & Hardshell Suitcases | Samsonite",
+    "benchmark_url": "https://shop.samsonite.com/luggage/hardside-luggage/",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "فرم بدنه": "سخت"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/luggage.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "gifts",
+    "title_fa": "جعبه هدیه سبز روبان‌دار",
+    "demo_key": "awim-demo-d7-gifts-gift-box",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "VINTERFINT box with lid, heart-pattern brown, 20x20x15 cm - IKEA Germany",
+    "benchmark_url": "https://www.ikea.com/de/en/p/vinterfint-box-with-lid-heart-pattern-brown-10632248/",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "تزئین جعبه": "روبان"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/covers/gifts.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "gifts",
+    "title_fa": "ست دفتر کرم و قلم طلایی",
+    "demo_key": "awim-demo-d7-gifts-notebook",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Smart Writing Set Schwarz | Moleskine",
+    "benchmark_url": "https://www.moleskine.com/de-de/online-shop/moleskine-smart/smart-writing-system/smart-writing-set-schwarz-8056999274795.html",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "اجزای مجموعه": "دفتر و قلم"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/demo/gifts-2.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "gifts",
+    "title_fa": "شمع دکوراتیو در ظرف کهربایی",
+    "demo_key": "awim-demo-d7-gifts-candle",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "LOTSFÅGEL scented candle in glass, Citrus flower light yellow, 20 hr - IKEA Germany",
+    "benchmark_url": "https://www.ikea.com/de/en/p/lotsfagel-scented-candle-in-glass-citrus-flower-light-yellow-40608440/",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع ظرف": "شیشه‌ای"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/candle.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "gifts",
+    "title_fa": "ماگ سرامیکی شیری",
+    "demo_key": "awim-demo-d7-gifts-mug",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Ceramic mugs & cups - IKEA Germany",
+    "benchmark_url": "https://www.ikea.com/de/en/cat/mugs-cups-16045/f/ceramic-mugs-cups-f-materials--50606/",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع دسته": "خمیده"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/mug.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  },
+  {
+    "department": "gifts",
+    "title_fa": "جامدادی رومیزی چوبی",
+    "demo_key": "awim-demo-d7-gifts-pencil-cup",
+    "brand": null,
+    "manufacturer_model": null,
+    "benchmark_title": "Desk Organiser - Monitor Stand - Desk Mat - IKEA Estonia",
+    "benchmark_url": "https://www.ikea.com/ee/en/cat/desk-organisers-accessories-10573/",
+    "research_date": "2026-12-15",
+    "illustrated_attributes_fa": {
+      "نوع جاقلمی": "رومیزی"
+    },
+    "verified_exact_model_specifications": {},
+    "image": "static/awim/storefront/curated/pencil-cup.webp",
+    "image_provenance": "AWIM-generated concept artwork; no third-party product photo reused",
+    "iranian_price_source": null,
+    "demo_price_toman": 100000,
+    "commercial": false,
+    "unverified": [
+      "Exact-model specifications",
+      "Iranian market price and availability",
+      "Commercial image clearance"
+    ]
+  }
+]

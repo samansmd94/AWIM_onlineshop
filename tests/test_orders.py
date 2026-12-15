@@ -756,10 +756,22 @@ def test_history_migration_reverse_reapply(merchandise):
     intended = {
         row
         for row in before_catalog
-        if (row[0] == "function" and row[1] == "gj_protect_order_history()")
+        if (
+            row[0] == "function"
+            and row[1]
+            in {"gj_protect_order_history()", "gj_catalog_order_detachable(bigint,boolean)"}
+        )
+        or (
+            row[0] == "constraint"
+            and row[1]
+            in {
+                "orders_orderitem_historical_variant_id_check",
+                "orders_inventoryreservation_historical_variant_id_check",
+            }
+        )
         or (row[0] == "trigger" and row[1].endswith(".gj_history_guard"))
     }
-    assert len(intended) == 5
+    assert len(intended) == 8
     before = objects()
     assert len(before) == 4
     with pytest.raises(IntegrityError), transaction.atomic():
@@ -772,7 +784,8 @@ def test_history_migration_reverse_reapply(merchandise):
         assert Order.objects.filter(pk=order.pk).exists()
         assert Variant.objects.filter(pk=variant.pk).exists()
     finally:
-        MigrationExecutor(connection).migrate([("orders", "0002_history_protection")])
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
     assert objects() == before
     assert function_exists()
     assert catalog() == before_catalog

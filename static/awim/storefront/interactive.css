@@ -1,0 +1,378 @@
+.glass-header .awim-header-mark {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: row;
+  gap: .55rem;
+  direction: ltr;
+}
+.glass-header .awim-header-mark img { width: clamp(2.6rem, 5vw, 4.7rem); height: auto; }
+.awim-motion-symbol { width: clamp(1.35rem, 3vw, 2rem); height: auto; overflow: visible; flex: none; }
+.awim-motion-symbol .blade { transform-box: view-box; transform-origin: center; }
+.awim-motion-symbol .blade-0 { --x: 11px; --y: -15px; }
+.awim-motion-symbol .blade-1 { --x: 15px; --y: 11px; }
+.awim-motion-symbol .blade-2 { --x: -11px; --y: 15px; }
+.awim-motion-symbol .blade-3 { --x: -15px; --y: -11px; }
+.awim-interactive .awim-motion-symbol .blade {
+  transform: translate(calc(var(--x) * var(--logo-open, 0)), calc(var(--y) * var(--logo-open, 0)))
+    rotate(calc(38deg * var(--logo-open, 0)));
+}
+.awim-interactive .awim-motion-symbol .center {
+  transform-origin: center;
+  transform: scale(calc(1 + .07 * var(--logo-open, 0)));
+}
+#main.awim-home { max-width: none; padding: 0; }
+.motion-hero, .vacuum-scene { --progress: 0; }
+.motion-hero-frame, .vacuum-frame {
+  position: relative;
+  min-height: min(52rem, max(30rem, calc(100svh - var(--motion-header, 5rem))));
+  isolation: isolate;
+  overflow: clip;
+}
+.awim-interactive .motion-hero { height: max(45rem, 158svh); }
+.awim-interactive .motion-hero-frame, .awim-interactive .vacuum-frame {
+  position: sticky;
+  top: var(--motion-header, 0px);
+}
+.motion-hero-frame {
+  display: grid;
+  align-items: end;
+  background: radial-gradient(ellipse at 38% 36%, #36578b, #14264d 55%, #0b1736 81%);
+  color: #f6f4ef;
+}
+.motion-hero-type {
+  position: absolute;
+  z-index: -2;
+  inset: 3% 0 auto;
+  text-align: center;
+  font: 850 clamp(4rem, 25vw, 25rem)/1 Vazirmatn, sans-serif;
+  letter-spacing: -.08em;
+  color: #b8c6dd;
+  opacity: calc(.22 - .17 * var(--progress));
+  transform: translateY(calc(-12% * var(--progress)));
+}
+.motion-hero-products { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.motion-object {
+  position: absolute;
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 1.4rem 1.4rem #050d24aa);
+}
+.motion-headphones {
+  width: min(33%, 29rem);
+  top: 10%;
+  left: 23%;
+  transform: translate(calc(-32% * var(--progress)), calc(22% * var(--progress)))
+    rotate(calc(-16deg - 26deg * var(--progress)));
+}
+.motion-shoe {
+  width: min(35%, 32rem);
+  top: 23%;
+  right: 9%;
+  transform: translate(calc(35% * var(--progress)), calc(14% * var(--progress)))
+    rotate(calc(-14deg + 24deg * var(--progress)));
+}
+.motion-perfume {
+  width: min(17%, 13rem);
+  top: 48%;
+  left: 12%;
+  transform: translate(calc(-38% * var(--progress)), calc(34% * var(--progress)))
+    rotate(calc(8deg - 16deg * var(--progress)));
+}
+.motion-hero-copy { text-shadow: 0 2px 12px #0b1736, 0 4px 24px #0b1736; padding: clamp(1.25rem, 5vw, 5rem); }
+.motion-hero-copy h1, .vacuum-copy h1 {
+  font-size: clamp(2.7rem, 7vw, 7.3rem);
+  font-weight: 850;
+  line-height: 1.12;
+  margin: 0 0 1rem;
+}
+.motion-action {
+  display: inline-flex;
+  gap: 1rem;
+  align-items: center;
+  padding: .8rem 1.2rem;
+  border-radius: 2rem;
+  font-weight: 750;
+  text-shadow: none;
+  color: #0b1736;
+  background: #c6f46a;
+}
+.motion-action:focus-visible, .motion-department:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.motion-discovery {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 5vw, 4.5rem);
+  scroll-margin-top: calc(var(--motion-header, 6rem) + 1rem);
+}
+.motion-departments { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem; }
+.motion-department {
+  --tile-color: #20365a;
+  --progress: .5;
+  position: relative;
+  min-height: clamp(12rem, 23vw, 21rem);
+  grid-column: span 2;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  overflow: clip;
+  padding: clamp(.85rem, 2vw, 1.8rem);
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 28% 22%, var(--tile-color), #101e3b 80%);
+  color: #f6f4ef;
+}
+.motion-department:first-child, .motion-department:nth-child(2) { grid-column: span 3; }
+.motion-department:nth-child(2n) { --tile-color: #604e55; --tile-rotation: -12deg; }
+.motion-department[data-department="home"] { --tile-color: #4a665a; }
+.motion-department img {
+  position: absolute;
+  z-index: -1;
+  inset: 2% auto auto 4%;
+  width: 65%;
+  height: 83%;
+  object-fit: contain;
+  transform: translateY(calc((var(--progress) - .5) * -19%))
+    rotate(calc((var(--progress) - .5) * var(--tile-rotation, 14deg)));
+}
+.motion-department:nth-child(2n) img { inset-inline: 5% auto; }
+.motion-department-copy { display: grid; gap: .25rem; text-shadow: 0 2px 6px #0b1736; }
+.motion-department strong { font-size: clamp(1.05rem, 2.2vw, 2rem); }
+.motion-department small { color: #e0e8f4; }
+.motion-department-arrow { color: #c6f46a; font-size: 1.2rem; }
+.vacuum-scene { --shift: 0; --separate: 0; --settle: 0; margin-bottom: 1.5rem; }
+.awim-interactive .vacuum-scene { height: max(48rem, 234svh); }
+.vacuum-frame {
+  display: grid;
+  align-items: center;
+  padding: clamp(1rem, 5vw, 5rem);
+  background: radial-gradient(ellipse at 30% 42%, #dce5d8, #95a996 55%, #507264);
+  color: #0b1736;
+  border-radius: 1rem;
+}
+.vacuum-copy { max-width: 52%; }
+.vacuum-copy p { margin-bottom: 1rem; }
+.vacuum-objects {
+  position: absolute;
+  inset: 5% 48% 4% 5%;
+  z-index: -1;
+  transform: translate(calc(20% * var(--shift)), calc(12% * var(--settle)))
+    rotate(calc(-9deg + 12deg * var(--shift))) scale(calc(1 - .22 * var(--settle)));
+  filter: drop-shadow(1rem 1.2rem 1.6rem #152b3655);
+}
+.vacuum-objects img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.vacuum-motor { transform: translate(calc(11% * var(--separate)), calc(-5% * var(--separate))); }
+.vacuum-tube { transform: translateX(calc(1.5% * var(--separate))); }
+.vacuum-head {
+  transform-origin: 50% 86%;
+  transform: translate(calc(-12% * var(--separate)), calc(2% * var(--separate)))
+    rotate(calc(-14deg * var(--separate)));
+}
+.department-links { display: flex; flex-wrap: wrap; gap: .6rem; padding-block: 1.5rem; }
+.department-links h2 { flex-basis: 100%; font-size: 1.35rem; }
+.department-links a { border: 1px solid currentColor; border-radius: 2rem; padding: .65rem 1rem; }
+#department-products { scroll-margin-top: calc(var(--motion-header, 6rem) + 1rem); }
+@media (max-width: 680px) {
+  .awim-interactive .motion-hero { height: max(38rem, 125svh); }
+  .motion-hero-type { inset-block-start: 10%; }
+  .motion-headphones { width: 57%; left: 10%; top: 18%; }
+  .motion-shoe { width: 59%; right: 0; top: 33%; }
+  .motion-perfume { display: none; }
+  .motion-departments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .motion-department, .motion-department:nth-child(2) { grid-column: span 1; }
+  .motion-department[data-department="home"],
+  .motion-department[data-department="gifts"] { grid-column: span 2; }
+  .motion-department[data-department="home"] img,
+  .motion-department[data-department="gifts"] img { width: 70%; height: 96%; }
+  .motion-department img { width: 70%; }
+  .awim-interactive .vacuum-scene { height: max(44rem, 153svh); }
+  .vacuum-frame { min-height: max(34rem, calc(90svh - var(--motion-header, 5rem))); align-items: end; }
+  .vacuum-objects { inset: 4% 9% 37%; }
+  .vacuum-copy { max-width: 100%; }
+  .vacuum-copy h1 { font-size: clamp(2rem, 10vw, 4rem); }
+  .vacuum-copy br { display: none; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .awim-interactive .motion-hero, .awim-interactive .vacuum-scene { height: auto; }
+  .awim-interactive .motion-hero-frame, .awim-interactive .vacuum-frame { position: relative; top: auto; }
+}
+
+@media (max-width: 420px) {
+  .glass-header .awim-header-mark { width: auto; gap: .35rem; }
+}
+@media (max-width: 680px) {
+  .motion-hero-frame {
+    min-height: max(26rem, calc(100svh - var(--motion-header, 7rem) - 5rem));
+  }
+}
+
+/* The same composition is mounted in the homepage and catalog landing pages. */
+.awim-hero-switcher { --selector-height: 3.25rem; }
+.awim-hero-selection {
+  position: sticky;
+  top: var(--motion-header, 0px);
+  z-index: 20;
+  min-height: var(--selector-height);
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding-inline: clamp(.55rem, 3vw, 3rem);
+  background: #101f40;
+  color: #f6f4ef;
+  border-bottom: 1px solid #536585;
+}
+.awim-hero-selection nav {
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+  gap: .25rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.awim-hero-selection a, .awim-hero-steps button {
+  flex: none;
+  padding: .5rem .65rem;
+  white-space: nowrap;
+  font-size: .85rem;
+  border-radius: .55rem;
+}
+.awim-hero-selection a[aria-current] { background: #c6f46a; color: #0b1736; font-weight: 750; }
+.awim-hero-selection :focus-visible { outline: 2px solid #c6f46a; outline-offset: -2px; }
+.awim-hero-selection [aria-current]:focus-visible { outline-color: #0b1736; }
+.awim-hero-steps { display: flex; flex: none; }
+.awim-hero-steps[hidden] { display: none; }
+.awim-hero-steps button { min-width: 2.45rem; font-size: 1rem; }
+.awim-hero-selection [data-hero-status]:not(.sr-only) {
+  position: absolute;
+  inset: 100% auto auto 0;
+  padding: .75rem;
+  background: #14264d;
+  max-width: 100%;
+}
+.awim-hero-selection [data-hero-status] a { text-decoration: underline; }
+.awim-hero-switcher .motion-hero-frame {
+  min-height: max(25rem, calc(100svh - var(--motion-header, 5rem) - var(--selector-height)));
+}
+.awim-interactive .awim-hero-switcher .motion-hero-frame,
+.awim-interactive .awim-story-home .awim-story-frame {
+  top: calc(var(--motion-header, 0px) + var(--selector-height));
+}
+.awim-story {
+  --story-base: #14264d;
+  --story-glow: #395c8b;
+  --story-ink: #f6f4ef;
+  --progress: 0;
+  margin-bottom: 1rem;
+}
+.awim-story[data-story="electronics"] { --story-glow: #544f82; }
+.awim-story[data-story="fashion"] { --story-base: #332739; --story-glow: #7e5655; }
+.awim-story[data-story="jewelry"] { --story-base: #102b31; --story-glow: #4a685a; }
+.awim-story[data-story="beauty"] { --story-base: #39283f; --story-glow: #8c5871; }
+.awim-story[data-story="home"] { --story-base: #719184; --story-glow: #e2ecda; --story-ink: #0b1736; }
+.awim-story[data-story="sports"] { --story-base: #132d3d; --story-glow: #37636a; }
+.awim-story[data-story="bags"] { --story-base: #352b39; --story-glow: #7e614f; }
+.awim-story[data-story="gifts"] { --story-base: #202648; --story-glow: #625987; }
+.awim-interactive .awim-story { height: calc(max(29rem, 100svh - var(--motion-header, 5rem)) + clamp(16rem, 44svh, 29rem)); }
+.awim-interactive .awim-story-home { height: calc(max(27rem, 100svh - var(--motion-header, 5rem) - var(--selector-height)) + clamp(16rem, 44svh, 29rem)); }
+.awim-story-frame {
+  position: relative;
+  min-height: max(29rem, calc(100svh - var(--motion-header, 5rem)));
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  align-items: center;
+  padding: clamp(1.25rem, 5vw, 5rem);
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 33% 46%, var(--story-glow), var(--story-base) 78%);
+  color: var(--story-ink);
+}
+.awim-story-home .awim-story-frame {
+  min-height: max(27rem, calc(100svh - var(--motion-header, 5rem) - var(--selector-height)));
+  border-radius: 0;
+}
+.awim-interactive .awim-story-frame { position: sticky; top: var(--motion-header, 0px); }
+.awim-story-art {
+  position: absolute;
+  inset: 5% 47% 5% 4%;
+  z-index: -1;
+  isolation: isolate;
+  pointer-events: none;
+}
+.awim-story-copy { max-width: 49%; }
+.awim-story-copy h1 { font-size: clamp(2.3rem, 6vw, 6.4rem); line-height: 1.13; font-weight: 850; }
+.awim-story-copy p { margin-block: .7rem 1.05rem; }
+.awim-story-beats { display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; margin-top: 1rem; list-style: none; }
+.awim-story-beats a {
+  display: block;
+  border: 1px solid currentColor;
+  border-radius: 1.5rem;
+  padding: .45rem .72rem;
+  font-size: .875rem;
+}
+.awim-story-beats a[aria-current] { background: var(--story-ink); color: var(--story-base); }
+.awim-story-beats a:focus-visible { outline: 3px solid #c6f46a; outline-offset: 3px; }
+.awim-story-links { padding-inline: clamp(1rem, 4vw, 3rem); max-width: 90rem; margin-inline: auto; }
+@media (max-width: 680px) {
+  .awim-hero-switcher .motion-hero-frame {
+    min-height: max(22rem, calc(100svh - var(--motion-header, 7rem) - var(--selector-height) - 5rem));
+  }
+  .awim-hero-selection { padding-inline: .35rem; }
+  .awim-hero-steps button { min-width: 2rem; padding-inline: .3rem; }
+  .awim-interactive .awim-story { height: calc(max(28rem, 100svh - var(--motion-header, 7rem) - 5rem) + clamp(14rem, 37svh, 23rem)); }
+  .awim-interactive .awim-story-home { height: calc(max(25rem, 100svh - var(--motion-header, 7rem) - var(--selector-height) - 5rem) + clamp(14rem, 37svh, 23rem)); }
+  .awim-story-frame, .awim-story-home .awim-story-frame {
+    min-height: max(28rem, calc(100svh - var(--motion-header, 7rem) - 5rem));
+    align-items: end;
+    padding: .9rem;
+  }
+  .awim-story-home .awim-story-frame {
+    min-height: max(25rem, calc(100svh - var(--motion-header, 7rem) - var(--selector-height) - 5rem));
+  }
+  .awim-story-art { inset: 3% 6% 39%; }
+  .awim-story-copy { max-width: 100%; }
+  .awim-story-copy h1 { font-size: clamp(1.75rem, 8vw, 3rem); }
+  .awim-story-copy p { margin-block: .25rem .55rem; }
+  .awim-story-beats { gap: .35rem; margin-top: .5rem; }
+  .awim-story-beats a { padding: .3rem .55rem; font-size: .76rem; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .awim-interactive .awim-story, .awim-interactive .awim-story-home { height: auto; }
+  .awim-interactive .awim-story-frame, .awim-interactive .awim-story-home .awim-story-frame,
+  .awim-interactive .awim-hero-switcher .motion-hero-frame { position: relative; top: auto; }
+}
+
+/* Each pose is composited over the same hero backdrop. */
+.awim-story-frame-image {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.awim-story-frame-image:first-child { --pose-opacity: 1; visibility: visible; }
+.awim-story-frame-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.awim-interactive .awim-story-frame-image {
+  visibility: visible;
+  opacity: var(--pose-opacity, 0);
+  mix-blend-mode: plus-lighter;
+}
+/* Move the ring from the packshot into the first hand's grip. */
+.awim-interactive [data-story="jewelry"] .awim-story-frame-image:first-child {
+  --approach: clamp(0, var(--progress) / .30, 1);
+  transform: translate(calc(12% * var(--approach)), calc(6% * var(--approach)))
+    rotate(calc(-16deg * var(--approach))) scale(calc(1 - .81 * var(--approach)));
+}
+.awim-interactive .awim-story-beats {
+  transform: translateY(calc(-.45rem * var(--discovery, 0)));
+}
+.awim-interactive .awim-story-beats a {
+  box-shadow: inset 0 0 0 calc(.12rem * var(--discovery, 0)) currentColor;
+}
+
+/* Blend the cropped wrists into the backdrop at the edge of the source frame. */
+[data-story="jewelry"] .awim-story-frame-image:not(:first-child) img {
+  mask-image: linear-gradient(to top, transparent, black 7%),
+    linear-gradient(to right, transparent, black 5% 95%, transparent);
+  mask-composite: intersect;
+}

@@ -217,6 +217,8 @@ def purchase_fixture(
         variant=variant,
         snapshot={
             "product": variant.product_id,
+            "variant": variant.pk,
+            "sku": variant.sku,
             "title": variant.product.title,
             "values": values or [],
         },
@@ -545,3 +547,56 @@ def test_verified_payment_eligible_statuses(merchandise, fulfillment, provider, 
     item.order.save(update_fields=["fulfillment"])
     review.refresh_from_db()
     assert review.published_id is None and overview(variant.product)["count"] == 0
+
+
+def test_completed_purchase_and_review_survive_catalog_deletion(merchandise):
+    from apps.catalog.services import delete_catalog_product
+    from apps.wishlist.models import WishlistItem
+
+    variant, _ = merchandise
+    product = variant.product
+    customer = User.objects.create_user("09123456789")
+    actor = User.objects.create_superuser("09123456780", password="fixture-password")
+    item = purchase_fixture(customer, variant)
+    review = submit(customer, product, 4)
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    WishlistItem.objects.create(customer=customer, product=product)
+
+    snapshot = item.snapshot.copy()
+    order = item.order
+    payment = order.payments.get()
+    variant_id, product_id = variant.pk, product.pk
+    delete_catalog_product(product_id, detach_history=True)
+
+    item.refresh_from_db()
+    review.refresh_from_db()
+    assert item.variant_id is None and item.historical_variant_id == variant_id
+    assert item.snapshot == snapshot and item.product_label == product.title
+    assert item.reservation.variant_id is None
+    assert item.reservation.historical_variant_id == variant_id
+    assert item.reservation.state == "consumed"
+    assert order.payments.get().pk == payment.pk and order.history.exists()
+    assert review.product_id is None and review.historical_product_id == product_id
+    assert review.published.rating == 4 and review.history.count() == 2
+    assert review.product_title == product.title
+    assert not WishlistItem.objects.filter(pk__isnull=False).exists()
+
+
+@pytest.mark.parametrize(
+    ("attempt", "reservation"),
+    [("reconcile", "consumed"), ("verified", "active")],
+)
+def test_operational_obligations_block_catalog_deletion(merchandise, attempt, reservation):
+    from apps.catalog.services import delete_catalog_product
+
+    variant, _ = merchandise
+    customer = User.objects.create_user("09123456789")
+    item = purchase_fixture(customer, variant, state=attempt, reservation=reservation)
+    with pytest.raises(ValidationError, match="رزرو فعال"):
+        delete_catalog_product(variant.product_id, detach_history=True)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        type(item).objects.filter(pk=item.pk).update(variant=None)
+    item.refresh_from_db()
+    assert item.variant_id == variant.pk
+    assert item.reservation.variant_id == variant.pk
+    assert item.order.payments.get().state == attempt

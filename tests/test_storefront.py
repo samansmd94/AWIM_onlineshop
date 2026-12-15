@@ -142,10 +142,15 @@ def test_editorial_design_and_local_assets(client):
     Category.objects.create(name="انگشتر", slug="rings")
     Category.objects.create(name="دسته دیگر", slug="other")
     html = client.get(reverse("home")).content.decode()
-    assert "درخشش در" in html and "سادگی" in html
-    assert "/static/storefront/photos/hero.webp" in html
-    assert "/static/storefront/photos/rings.webp" in html
-    assert "/static/storefront/photos/editorial.webp" in html
+    assert "دنیایی در حرکت" in html
+    assert 'content="noindex, follow"' in html
+    assert "/static/awim/brand/icons/favicon.svg" in html
+    assert 'class="awim-motion-symbol"' in html
+    assert html.count('data-motion-scene="tile"') == 8
+    assert f'action="{reverse("catalog:search")}"' in html
+    assert "/static/awim/storefront/motion/headphones.webp" in html
+    assert reverse("catalog:category", args=["rings"]) not in html.split("<main", 1)[0]
+    assert "تازه‌های فروشگاه" not in html and "منتخب آویم" not in html
     assert "/static/generated/htmx.min.js" in html
     assert "hero-ring" not in html
     assert 'href="/wishlist/"' in html
@@ -206,9 +211,10 @@ def test_compact_navigation_destinations(client):
         "/info/about/",
         "/info/contact/",
         "/account/sign-in/",
-        "/category/visible-menu/",
+        "/department/jewelry/",
     ):
         assert f'href="{url}"' in menu
+    assert "/category/visible-menu/" not in menu
     assert "/category/hidden-menu/" not in menu
 
 
@@ -258,3 +264,61 @@ def test_mobile_logout_and_collapsed_categories(client):
     assert "desktop-logout" in html
     assert html.count('id="customer-logout"') == 1
     assert client.get(reverse("accounts:sign_out")).status_code == 405
+
+
+def test_home_department_shows_products_without_subcategory_links(client):
+    response = client.get(reverse("catalog:department", args=["home"]))
+    assert response.status_code == 200
+    assert 'data-story="home"' in response.content.decode()
+    for category in Category.objects.filter(parent__slug="awim-home"):
+        url = reverse("catalog:category", args=[category.slug])
+        assert url not in response.content.decode()
+        assert client.get(url).url == reverse("catalog:department", args=["home"])
+    assert 'id="department-products"' in response.content.decode()
+    assert client.get(reverse("catalog:department", args=["unknown"])).status_code == 404
+
+
+def test_awim_stories_reuse_catalog_scenes(client):
+    from django.contrib.staticfiles import finders
+
+    from apps.catalog.departments import DEPARTMENTS
+
+    homepage = client.get(reverse("home")).content.decode()
+    assert homepage.count("data-hero-template=") == 9
+    for department in DEPARTMENTS:
+        key = department.key
+        url = reverse("catalog:department", args=[key])
+        landing = client.get(url)
+        assert f'data-hero-choice="{key}"' in homepage
+        assert f'data-story="{key}"' in landing.content.decode()
+        story = landing.context["story"]
+        assert story["frames"]
+        timestamps = [frame["start"] for frame in story["frames"]]
+        assert timestamps == sorted(set(timestamps))
+        for frame in story["frames"]:
+            assert finders.find(frame["image"])
+            if frame["mobile"]:
+                assert finders.find(frame["mobile"])
+        assert "awim-story-links" not in landing.content.decode()
+
+
+def test_awim_browser_favicons_have_transparent_canvas():
+    from pathlib import Path
+    from xml.etree import ElementTree
+
+    from django.contrib.staticfiles.finders import find
+    from PIL import Image
+
+    svg = ElementTree.fromstring(Path(find("awim/brand/icons/favicon.svg")).read_text())
+    assert svg.find("{*}rect") is None
+    assert all(path.get("class") != "ground" for path in svg.findall("{*}path"))
+    with Image.open(find("awim/brand/icons/favicon.ico")) as icon:
+        assert icon.ico.sizes() == {(16, 16), (32, 32), (48, 48)}
+        for size in icon.ico.sizes():
+            assert icon.ico.getimage(size).convert("RGBA").getchannel("A").getextrema() == (
+                0,
+                255,
+            )
+    for size in (16, 32, 48):
+        with Image.open(find(f"awim/brand/icons/icon-{size}.png")) as png:
+            assert png.getchannel("A").getextrema() == (0, 255)

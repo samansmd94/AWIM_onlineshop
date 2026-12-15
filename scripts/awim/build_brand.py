@@ -179,6 +179,21 @@ def export(path, size, group, title, scale=2):
     raster(size, group, scale).save(target.parent / f"{target.name}.png", optimize=True)
 
 
+def build_favicons(icons):
+    mark = place(symbol("#0B1736"), 32, 32, 448 / 150)
+    artwork = svg((512, 512), mark, "AWIM")
+    style = f"<style>@media(prefers-color-scheme:dark){{path{{fill:{LIME}}}}}</style>"
+    artwork = artwork.replace("</svg>", f"{style}</svg>")
+    (icons / "favicon.svg").write_text(artwork, encoding="utf-8")
+    sizes = (16, 32, 48)
+    frames = [raster((size, size), place(mark, 0, 0, size / 512), 1) for size in sizes]
+    for size, frame in zip(sizes, frames, strict=True):
+        frame.save(icons / f"icon-{size}.png", optimize=True)
+    frames[-1].save(
+        icons / "favicon.ico", sizes=[(size, size) for size in sizes], append_images=frames[:-1]
+    )
+
+
 def main():
     board = Image.open(BOARD).convert("RGB")
     letter = {key: trace(board, key) for key in CROPS}
@@ -232,11 +247,9 @@ def main():
     icon_group = [("ground", DARK, [[(0, 0), (512, 0), (512, 512), (0, 512)]])]
     regular = icon_group + place(symbol(LIME), 56, 56, 400 / 150)
     maskable = icon_group + place(symbol(LIME), 107, 107, 298 / 150)
-    (icons / "favicon.svg").write_text(svg((512, 512), regular, "AWIM"), encoding="utf-8")
-    for size in (16, 32, 48, 180, 192, 512):
+    build_favicons(icons)
+    for size in (180, 192, 512):
         raster((size, size), place(regular, 0, 0, size / 512), 1).save(icons / f"icon-{size}.png")
-    with Image.open(icons / "icon-48.png") as ico:
-        ico.save(icons / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
     export("icons/maskable", (512, 512), maskable, "AWIM maskable icon", 1)
     social_ground = place(icon_group, 0, 0, 1080 / 512)
     export(

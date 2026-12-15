@@ -28,3 +28,6 @@ def ZARINPAL_TRANSPORT(*args, **kwargs):
     from apps.payments.transport import sandbox_transport
 
     return sandbox_transport(*args, **kwargs)
+
+
+AWIM_DEMO_IMPORT_ENABLED = True

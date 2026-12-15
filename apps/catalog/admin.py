@@ -1,16 +1,19 @@
 from django import forms
 from django.contrib import admin, messages
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Exists, F, OuterRef, Prefetch
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
-from django.urls import path
+from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
 from apps.orders.services import available, with_reserved
 
+from .departments import FORMER_JEWELRY_ROOT, JEWELRY_ROOT, obsolete_jewelry_ids
 from .images import optimized_image
 from .models import (
     Attribute,
@@ -26,6 +29,7 @@ from .models import (
 from .services import (
     adjust_stock,
     assign_parent_sku,
+    catalog_product_deletion_blockers,
     delete_catalog_product,
     display_image,
     effective_price,
@@ -37,6 +41,13 @@ from .services import (
 )
 
 LABELS = {"out": "ناموجود", "low": "کم‌موجود", "in": "موجود"}
+
+
+def admin_obsolete_jewelry_ids(queryset):
+    categories = list(queryset)
+    if not any(row.slug in {JEWELRY_ROOT, FORMER_JEWELRY_ROOT} for row in categories):
+        return set()
+    return obsolete_jewelry_ids(categories, preserve_former_root=True)
 
 
 class ProtectedAdmin(admin.ModelAdmin):
@@ -72,6 +83,10 @@ class CategoryAdmin(admin.ModelAdmin):
     list_select_related = ("parent",)
     list_filter = ("active", "parent")
     search_fields = ("name", "slug")
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        return queryset.exclude(pk__in=admin_obsolete_jewelry_ids(queryset))
 
     @transaction.atomic
     def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
@@ -155,6 +170,11 @@ class ProductForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         product = self.instance
+        # Django excludes model fields from the form for view-only archived products.
+        if category := self.fields.get("primary_category"):
+            obsolete = admin_obsolete_jewelry_ids(category.queryset)
+            obsolete.discard(product.primary_category_id)
+            category.queryset = category.queryset.exclude(pk__in=obsolete)
         self.fields["descriptive_values"].widget = AttributeSelectMultiple(
             choices=self.fields["descriptive_values"].choices
         )
@@ -256,15 +276,9 @@ class ProductAdmin(ProtectedAdmin):
         actions.pop("delete_selected", None)
         return actions
 
-    @transaction.atomic
-    def delete_view(self, request, object_id, extra_context=None):
-        product = self.get_object(request, object_id)
-        if not product or not self.has_delete_permission(request, product):
-            raise PermissionDenied
-        if request.method == "POST":
-            product = Product.objects.select_for_update().get(pk=product.pk)
-        permissions = [
-            model._meta.model_name
+    def deletion_permissions(self, request, product):
+        return [
+            model._meta.verbose_name
             for model, rows in (
                 (Variant, product.variants),
                 (Discount, product.discounts),
@@ -273,14 +287,120 @@ class ProductAdmin(ProtectedAdmin):
             if rows.exists()
             and not request.user.has_perm(f"catalog.delete_{model._meta.model_name}")
         ]
+
+    def deletion_blockers(self, product):
+        return catalog_product_deletion_blockers(
+            product,
+            list(product.variants.all()),
+            list(product.discounts.all()),
+            list(product.images.all()),
+            detach_history=True,
+        )
+
+    @admin.display(description="عملیات")
+    def delete_link(self, product):
+        return format_html(
+            '<a href="{}">حذف محصول</a>', reverse("admin:catalog_product_delete", args=[product.pk])
+        )
+
+    def get_list_display(self, request):
+        fields = super().get_list_display(request)
+        return (*fields, "delete_link") if self.has_delete_permission(request) else fields
+
+    @admin.action(description="حذف محصولات انتخاب‌شده", permissions=["delete"])
+    @transaction.atomic
+    def delete_selected_products(self, request, queryset):
+        confirmed = request.POST.get("confirm_delete") == "yes"
+        selected_ids = list(queryset.values_list("pk", flat=True).distinct())
+        products = Product.objects.filter(pk__in=selected_ids).order_by("pk")
+        if confirmed:
+            products = products.select_for_update(of=("self",))
+        eligible, protected, forbidden = [], [], []
+        for product in products:
+            if not self.has_delete_permission(request, product) or self.deletion_permissions(
+                request, product
+            ):
+                forbidden.append(product)
+            elif self.deletion_blockers(product):
+                protected.append(product)
+            else:
+                eligible.append(product)
+        selection = [
+            [product.pk for product in group] for group in (eligible, protected, forbidden)
+        ]
+        if confirmed:
+            try:
+                approved = signing.loads(
+                    request.POST.get("deletion_plan", ""), salt="catalog.bulk-deletion", max_age=900
+                )
+            except signing.BadSignature:
+                approved = None
+            if approved != [request.user.pk, selection]:
+                self.message_user(
+                    request, "فهرست تغییر کرده است. حذف را دوباره بررسی کنید.", messages.ERROR
+                )
+            elif eligible:
+                try:
+                    with transaction.atomic():
+                        self.log_deletions(request, eligible)
+                        for product in eligible:
+                            delete_catalog_product(product.pk, detach_history=True)
+                except ValidationError:
+                    self.message_user(
+                        request,
+                        "وابستگی محصولات تغییر کرده است. هیچ محصولی حذف نشد.",
+                        messages.ERROR,
+                    )
+                else:
+                    self.message_user(request, f"{len(eligible)} محصول حذف شد.", messages.SUCCESS)
+                return None
+        return TemplateResponse(
+            request,
+            "admin/catalog/product/delete_selected.html",
+            {
+                **self.admin_site.each_context(request),
+                "opts": self.opts,
+                "title": "حذف محصولات انتخاب‌شده",
+                "eligible": eligible,
+                "protected_products": protected,
+                "forbidden": forbidden,
+                "selected": [pk for group in selection for pk in group],
+                "checkbox_name": ACTION_CHECKBOX_NAME,
+                "deletion_plan": signing.dumps(
+                    [request.user.pk, selection], salt="catalog.bulk-deletion"
+                ),
+            },
+        )
+
+    @transaction.atomic
+    def delete_view(self, request, object_id, extra_context=None):
+        product = self.get_object(request, object_id)
+        if not product or not self.has_delete_permission(request, product):
+            raise PermissionDenied
+        if request.method == "POST":
+            product = Product.objects.select_for_update().get(pk=product.pk)
+        permissions = self.deletion_permissions(request, product)
         error = None
+        blockers = self.deletion_blockers(product)
+        can_archive = (
+            bool(blockers)
+            and product.status != Product.Status.ARCHIVED
+            and self.has_change_permission(request, product)
+        )
+        if request.method == "POST" and request.POST.get("confirm_archive") == "yes":
+            if not can_archive:
+                raise PermissionDenied
+            set_status(product.pk, Product.Status.ARCHIVED)
+            self.log_change(request, product, "محصول بایگانی شد.")
+            self.message_user(request, "محصول بایگانی شد.", messages.SUCCESS)
+            return redirect("admin:catalog_product_changelist")
         if request.method == "POST" and request.POST.get("post") == "yes":
             if permissions:
                 raise PermissionDenied
             try:
                 with transaction.atomic():
                     self.log_deletions(request, [product])
-                    delete_catalog_product(product.pk)
+                    delete_catalog_product(product.pk, detach_history=True)
             except ValidationError as exc:
                 error = " ".join(exc.messages)
             else:
@@ -296,7 +416,8 @@ class ProductAdmin(ProtectedAdmin):
                 "opts": self.opts,
                 "object_name": "محصول",
                 "perms_lacking": permissions,
-                "protected": [error] if error else [],
+                "protected": [error] if error else blockers,
+                "can_archive": can_archive,
             },
         )
 
@@ -358,7 +479,7 @@ class ProductAdmin(ProtectedAdmin):
     )
     list_filter = ("status", "kind", "primary_category", ProductStockFilter)
     search_fields = ("title", "slug", "reserved_sku", "variants__sku")
-    actions = ("publish", "draft", "archive")
+    actions = ("publish", "draft", "archive", "delete_selected_products")
     fieldsets = (
         (
             "اطلاعات محصول",

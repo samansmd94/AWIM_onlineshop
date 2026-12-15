@@ -10,12 +10,15 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_safe
 
 from .context import visible_categories
+from .departments import LEGACY_DEPARTMENT_KEYS, category_url
+from .models import Product
 from .queries import public_products
 
 PUBLIC_NAMES = {
     "home",
     "catalog:products",
     "catalog:category",
+    "catalog:department",
     "catalog:detail",
     "catalog:offers",
     "catalog:info",
@@ -43,7 +46,7 @@ def metadata(context):
         return {}
     name = request.resolver_match.view_name if request.resolver_match else ""
     product = context.get("product") if name == "catalog:detail" else None
-    title = product.title if product else context.get("heading", "فروشگاه زیورآلات گرین جولری")
+    title = product.title if product else context.get("heading", "آویم | دنیایی در حرکت")
     category = context.get("category")
     description = (
         strip_tags(product.summary or product.title)
@@ -51,29 +54,28 @@ def metadata(context):
         else (
             category.seo_description
             or category.description
-            or f"مشاهده مجموعه {category.name} در گرین جولری"
+            or f"مشاهده مجموعه {category.name} در آویم"
         )
         if category
-        else strip_tags(
-            str(context.get("body") or f"{title}؛ مجموعه زیورآلات و اکسسوری گرین جولری.")
-        )
+        else strip_tags(str(context.get("body") or f"{title}؛ مجموعه زیورآلات و اکسسوری آویم."))
     )
     canonical = absolute(request.path) if name in PUBLIC_NAMES else ""
     data = []
-    if canonical and indexable(request):
+    can_index = indexable(request) and not (product and product.development_preview)
+    if canonical and can_index:
         origin = settings.PUBLIC_SITE_ORIGIN
         data.extend(
             [
                 {
                     "@context": "https://schema.org",
                     "@type": "OnlineStore",
-                    "name": "گرین جولری",
+                    "name": "آویم",
                     "url": origin,
                 },
                 {
                     "@context": "https://schema.org",
                     "@type": "WebSite",
-                    "name": "گرین جولری",
+                    "name": "آویم",
                     "url": origin,
                 },
             ]
@@ -120,9 +122,7 @@ def metadata(context):
                             "@type": "ListItem",
                             "position": 2,
                             "name": product.primary_category.name,
-                            "item": absolute(
-                                reverse("catalog:category", args=[product.primary_category.slug])
-                            ),
+                            "item": absolute(category_url(product.primary_category)),
                         },
                         {
                             "@type": "ListItem",
@@ -145,7 +145,7 @@ def metadata(context):
         "title": title,
         "description": description[:160],
         "canonical": canonical,
-        "indexable": indexable(request),
+        "indexable": can_index,
         "image": image,
         "structured": mark_safe(encoded) if data else "",
     }
@@ -164,14 +164,20 @@ def sitemap(request):
     root = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     if settings.PUBLIC_INDEXING_ENABLED and settings.PUBLIC_SITE_ORIGIN:
         paths = [reverse("home"), reverse("catalog:products"), reverse("catalog:offers")]
-        paths.extend(reverse("catalog:category", args=[c.slug]) for c in visible_categories())
+        paths.extend(
+            category_url(category)
+            for category in visible_categories()
+            if not (category.slug.startswith("awim-") and category.slug in LEGACY_DEPARTMENT_KEYS)
+        )
         paths.extend(
             reverse("catalog:info", args=[slug])
             for slug in ("about", "contact", "faq", "shipping", "returns", "privacy", "terms")
         )
         paths.extend(
             reverse("catalog:detail", args=[slug])
-            for slug in public_products().values_list("slug", flat=True)
+            for slug in public_products()
+            .exclude(demo_key__startswith=Product.PREVIEW_KEY_PREFIX)
+            .values_list("slug", flat=True)
         )
         for path in paths:
             SubElement(SubElement(root, "url"), "loc").text = absolute(path)

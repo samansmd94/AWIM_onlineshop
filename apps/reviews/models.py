@@ -8,8 +8,13 @@ class Review(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name="مشتری"
     )
     product = models.ForeignKey(
-        "catalog.Product", on_delete=models.PROTECT, related_name="reviews", verbose_name="محصول"
+        "catalog.Product",
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="reviews",
+        verbose_name="محصول",
     )
+    historical_product_id = models.PositiveBigIntegerField(null=True, editable=False)
     evidence = models.ForeignKey(
         "orders.OrderItem", on_delete=models.PROTECT, verbose_name="مدرک خرید"
     )
@@ -38,8 +43,12 @@ class Review(models.Model):
             ),
         ]
 
+    @property
+    def product_title(self):
+        return self.product.title if self.product_id else self.evidence.product_label
+
     def __str__(self):
-        return f"نظر درباره {self.product}"
+        return f"نظر درباره {self.product_title}"
 
 
 class ReviewRevision(models.Model):

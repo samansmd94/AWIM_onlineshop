@@ -68,7 +68,8 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="items")
-    variant = models.ForeignKey("catalog.Variant", on_delete=models.PROTECT)
+    variant = models.ForeignKey("catalog.Variant", null=True, on_delete=models.SET_NULL)
+    historical_variant_id = models.PositiveBigIntegerField(null=True, editable=False)
     snapshot = models.JSONField("مشخصات کالا")
     quantity = models.PositiveIntegerField("تعداد")
     original = models.PositiveBigIntegerField("قیمت اصلی")
@@ -109,8 +110,9 @@ class InventoryReservation(models.Model):
 
     item = models.OneToOneField(OrderItem, on_delete=models.PROTECT, related_name="reservation")
     variant = models.ForeignKey(
-        "catalog.Variant", on_delete=models.PROTECT, related_name="reservations"
+        "catalog.Variant", null=True, on_delete=models.SET_NULL, related_name="reservations"
     )
+    historical_variant_id = models.PositiveBigIntegerField(null=True, editable=False)
     quantity = models.PositiveIntegerField()
     expires_at = models.DateTimeField()
     state = models.CharField(max_length=12, choices=State.choices, default=State.ACTIVE)

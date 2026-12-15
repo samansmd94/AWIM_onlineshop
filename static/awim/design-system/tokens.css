@@ -3,7 +3,11 @@
   --awim-brand-obsidian: #15171C;
   --awim-brand-warm-ivory: #F6F4EF;
   --awim-brand-silver: #969CA8;
-  --awim-color-text: var(--awim-brand-obsidian);
+  --awim-brand-midnight-navy: #0B1736;
+  --awim-brand-deep-ocean: #14264D;
+  --awim-brand-royal-blue: #254681;
+  --awim-brand-ice-silver: #B8C6DD;
+  --awim-color-text: var(--awim-brand-midnight-navy);
   --awim-color-surface: var(--awim-brand-warm-ivory);
   --awim-color-error: #A32032;
   --awim-color-warning: #754500;
@@ -35,7 +39,7 @@
   --awim-shadow-raised: 0 4px 16px rgb(21 23 28 / 12%);
   --awim-focus-width: 2px;
   --awim-focus-offset: 3px;
-  --awim-focus-light: var(--awim-brand-obsidian);
+  --awim-focus-light: var(--awim-brand-royal-blue);
   --awim-focus-dark: var(--awim-brand-electric-lime);
   --awim-duration-fast: 120ms;
   --awim-duration-normal: 220ms;

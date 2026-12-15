@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>تنوع‌ها، مشخصات، تصاویر ثبت‌شده و تخفیف‌های متعلق به محصولات حذف‌شدنی حذف می‌شوند. فایل‌های رسانه‌ای باقی می‌مانند.</p>
+<h2>قابل حذف دائمی ({{ eligible|length }})</h2>
+<ul>{% for product in eligible %}<li>{{ product }} ({{ product.catalog_sku }})</li>{% endfor %}</ul>
+<h2>دارای سوابق محافظت‌شده ({{ protected_products|length }})</h2>
+<ul>{% for product in protected_products %}<li>{{ product }} <a href="{% url 'admin:catalog_product_delete' product.pk %}">بررسی بایگانی محصول</a></li>{% endfor %}</ul>
+{% if forbidden %}<h2>بدون مجوز حذف ({{ forbidden|length }})</h2>{{ forbidden|unordered_list }}{% endif %}
+{% if eligible %}
+<form method="post">
+  {% csrf_token %}
+  {% for pk in selected %}<input type="hidden" name="{{ checkbox_name }}" value="{{ pk|stringformat:'d' }}">{% endfor %}
+  <input type="hidden" name="action" value="delete_selected_products">
+  <input type="hidden" name="deletion_plan" value="{{ deletion_plan }}">
+  <button type="submit" name="confirm_delete" value="yes">بله، حذف دائمی محصولات مجاز</button>
+</form>
+{% endif %}
+<a class="button" href="{% url 'admin:catalog_product_changelist' %}">انصراف</a>
+{% endblock %}

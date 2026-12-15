@@ -2206,3 +2206,137 @@ def test_phase8_review_history_pagination(page, site, orm):
     expect(page.locator(".review-actions")).to_have_count(10)
     page.get_by_role("navigation", name="صفحه‌های نظرات").get_by_role("link", name="بعدی").click()
     expect(page.locator(".review-actions")).to_have_count(1)
+
+
+@pytest.mark.parametrize("javascript", [True, False])
+def test_awim_homepage_scene_controls_and_responsive_layout(browser, site, javascript):
+    context = browser.new_context(java_script_enabled=javascript, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.goto(site + reverse("home"))
+        expect(page.locator('[data-motion-scene="tile"]')).to_have_count(8)
+        expect(page.locator("html")).not_to_have_class("awim-interactive")
+        home = reverse("catalog:department", args=["home"])
+        expect(page.locator('[data-department="home"]')).to_have_attribute("href", home)
+        for width in (320, 375, 390, 430, 768, 1024, 1440, 1920):
+            page.set_viewport_size({"width": width, "height": 900})
+            assert page.evaluate("document.documentElement.scrollWidth") == width
+            if width <= 680:
+                tiles = page.locator(".motion-departments [data-department]")
+                assert tiles.evaluate_all(
+                    "(tiles) => tiles.map(tile => tile.dataset.department)"
+                ) == [
+                    "home",
+                    "electronics",
+                    "fashion",
+                    "jewelry",
+                    "beauty",
+                    "sports",
+                    "bags",
+                    "gifts",
+                ]
+                boxes = [tile.bounding_box() for tile in tiles.all()]
+                assert all(boxes)
+                assert boxes[0]["width"] == boxes[7]["width"]
+                for first, second in ((1, 2), (3, 4), (5, 6)):
+                    assert boxes[first]["y"] == boxes[second]["y"]
+                    assert abs(boxes[first]["width"] - boxes[second]["width"]) < 1
+                    assert boxes[first]["x"] > boxes[second]["x"]
+            header = page.locator(".site-nav")
+            search = header.get_by_role("searchbox")
+            expect(search).to_be_visible()
+            for control in header.locator(".wordmark, summary:visible, .account-link").all():
+                box = control.bounding_box()
+                assert box and 0 <= box["x"] < box["x"] + box["width"] <= width
+
+        choice = page.locator('[data-hero-choice="home"]')
+        choice.focus()
+        page.keyboard.press("Enter")
+        expect(page.locator('[data-story="home"]')).to_be_visible()
+        if javascript:
+            expect(choice).to_have_attribute("aria-current", "true")
+            page.locator('[data-hero-choice="brand"]').click()
+        else:
+            assert page.url.endswith(home)
+            page.goto(site + reverse("home"))
+        search = page.get_by_role("searchbox")
+        search.fill("انگشتر")
+        with page.expect_navigation():
+            search.press("Enter")
+        assert page.url.startswith(site + reverse("catalog:search") + "?q=")
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize(
+    "key", ["electronics", "fashion", "jewelry", "beauty", "home", "sports", "bags", "gifts"]
+)
+def test_awim_motion_progress_reverses(browser, site, key):
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    try:
+        page.goto(site + reverse("home"))
+        page.locator(f'[data-hero-choice="{key}"]').click()
+        scene = f'[data-story="{key}"]'
+        expect(page.locator(scene)).to_be_visible()
+        expected = page.locator(scene + " [data-experience-at]").evaluate_all(
+            "(layers) => layers.map(layer => layer.dataset.experienceAt)"
+        )
+        for path in (None, reverse("catalog:department", args=[key])):
+            if path:
+                page.goto(site + path)
+            section = page.locator(scene)
+            assert (
+                section.locator("[data-experience-at]").evaluate_all(
+                    "(layers) => layers.map(layer => layer.dataset.experienceAt)"
+                )
+                == expected
+            )
+            section.locator("[data-experience-at] img").evaluate_all(
+                "(images) => Promise.all(images.map(image => image.decode()))"
+            )
+            metrics = section.evaluate("""element => ({
+                start: scrollY + element.getBoundingClientRect().top -
+                    parseFloat(getComputedStyle(element.firstElementChild).top),
+                distance: element.offsetHeight - element.firstElementChild.offsetHeight
+            })""")
+            for progress in (0, 0.25, 0.50, 0.75, 1, 0.75, 0.50, 0.25, 0):
+                page.evaluate(
+                    "(top) => scrollTo({top, behavior: 'instant'})",
+                    metrics["start"] + metrics["distance"] * progress,
+                )
+                page.wait_for_function(
+                    """([selector, target]) =>
+                        Math.abs(parseFloat(document.querySelector(selector).style
+                            .getPropertyValue('--progress')) - target) < .035""",
+                    arg=[scene, progress],
+                )
+    finally:
+        page.close()
+
+
+def test_awim_rapid_selection_and_history(browser, site):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    delayed = []
+
+    def delay_route(route):
+        delayed.append(route)
+
+    try:
+        page.route("**/experiences/electronics/0*.webp", delay_route)
+        page.goto(site + reverse("home"))
+        page.locator('[data-hero-choice="electronics"]').click()
+        expect(page.locator("[data-hero-content]")).to_have_attribute("aria-busy", "true")
+        expect(page.locator("#awim-title")).to_be_visible()
+        page.locator('[data-hero-choice="home"]').click()
+        expect(page.locator('[data-story="home"]')).to_be_visible()
+        for request in delayed:
+            request.continue_()
+        expect(page.locator('[data-story="home"]')).to_have_count(1)
+        page.locator('[data-hero-choice="gifts"]').click()
+        expect(page.locator('[data-story="gifts"]')).to_be_visible()
+        page.go_back()
+        expect(page.locator('[data-story="home"]')).to_be_visible()
+        page.go_forward()
+        expect(page.locator('[data-story="gifts"]')).to_be_visible()
+    finally:
+        page.close()

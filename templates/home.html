@@ -1,11 +1,39 @@
-{% extends "base.html" %}{% load static storefront %}
+{% extends "base.html" %}{% load static %}
+{% block main_class %}awim-home{% endblock %}
 {% block content %}
-<section class="hero">
-  <div class="hero-copy"><p class="eyebrow">گرین جولری · زیورآلات و اکسسوری</p><h1>درخشش در<br>سادگی</h1><p>زیبایی در جزئیات کوچک؛ زیورآلاتی برای بیان سبک شخصی شما.</p><div class="hero-actions"><a class="store-button" href="{% url 'catalog:products' %}">کشف محصولات ←</a><a class="store-button secondary-button" href="#collections">مشاهده مجموعه‌ها</a></div></div>
-  <div class="hero-art"><img src="{% static 'storefront/photos/hero.webp' %}" alt="تصویر هنری نمایشی از زیورآلات طلایی در نور طبیعی" width="1440" height="960" fetchpriority="high"></div>
+<div class="awim-hero-switcher" data-hero-switcher>
+  <div class="awim-hero-selection">
+    <nav aria-label="انتخاب دنیای آویم">
+      <a href="{% url 'home' %}" data-hero-choice="brand" aria-current="true">آویم</a>
+      {% for story in stories %}
+        <a href="{{ story.landing }}" data-hero-choice="{{ story.department.key }}">{{ story.department.name }}</a>
+      {% endfor %}
+    </nav>
+    <div class="awim-hero-steps" hidden>
+      <button type="button" data-hero-step="-1" aria-label="دستهٔ قبلی">→</button>
+      <button type="button" data-hero-step="1" aria-label="دستهٔ بعدی">←</button>
+    </div>
+    <p class="sr-only" aria-live="polite" data-hero-status></p>
+  </div>
+  <div data-hero-content>{% include "components/awim_brand_hero.html" %}</div>
+  <template data-hero-template="brand">{% include "components/awim_brand_hero.html" %}</template>
+  {% for story in stories %}
+    <template data-hero-template="{{ story.department.key }}">{% include "components/awim_department_story.html" with home_scene=True %}</template>
+  {% endfor %}
+</div>
+<section class="motion-discovery" id="collections" aria-labelledby="collections-title">
+  <div class="section-heading"><h2 id="collections-title">دنیای آویم را کشف کنید</h2><a href="{% url 'catalog:products' %}">همه محصولات ←</a></div>
+  <div class="motion-departments">
+    {% for item in departments %}
+    <a class="motion-department" href="{% url 'catalog:department' item.key %}" data-department="{{ item.key }}" data-motion-scene="tile">
+      <img src="{% static item.art %}"
+           srcset="{% static item.art|cut:'.webp' %}-mobile.webp 480w, {% static item.art %} 960w"
+           sizes="{% if item.key == 'home' or item.key == 'gifts' %}(max-width: 680px) 90vw, {% endif %}(max-width: 680px) 46vw, 45vw"
+           alt="" width="960" height="{% if item.key == 'home' or item.key == 'gifts' %}540{% else %}720{% endif %}"
+           loading="{% if forloop.counter <= 2 %}eager{% else %}lazy{% endif %}" decoding="async">
+      <span class="motion-department-copy"><strong>{{ item.name }}</strong><small>{{ item.caption }}</small></span><span class="motion-department-arrow" aria-hidden="true">↖</span>
+    </a>
+    {% endfor %}
+  </div>
 </section>
-<section class="store-section" id="collections"><div class="section-heading"><div><p class="eyebrow">انتخاب به سبک شما</p><h2>دنیای زیورآلات</h2></div><a href="{% url 'catalog:products' %}">همه محصولات ←</a></div><div class="category-grid">{% for category in categories %}<a class="category-tile" href="{% url 'catalog:category' category.slug %}"><img src="{% static category.slug|category_photo %}" alt="" width="512" height="512" loading="lazy"><span>{{ category.name }} ←</span></a>{% empty %}<p>دسته‌بندی‌ها به‌زودی نمایش داده می‌شوند.</p>{% endfor %}</div></section>
-{% for title, items in groups %}{% if items %}<section class="store-section"><div class="section-heading"><h2>{{ title }}</h2><a href="{% if title == 'پیشنهادهای ویژه' %}{% url 'catalog:offers' %}{% else %}{% url 'catalog:products' %}{% endif %}">مشاهده همه ←</a></div><div class="product-grid">{% for item in items %}{% include "components/product_card.html" %}{% endfor %}</div></section>{% endif %}{% endfor %}
-<section class="editorial"><img src="{% static 'storefront/photos/editorial.webp' %}" alt="چیدمان هنری نمایشی زیورآلات" width="512" height="418"><div><p class="eyebrow">انتخابی برای هر روز</p><h2>داستان سبک شما</h2><p>سبک خود را با ترکیب زیورآلات و اکسسوری‌های دلخواه بسازید.</p><a class="store-button" href="{% url 'catalog:products' %}">مشاهده مجموعه‌ها</a></div></section>
-<section class="store-section brand-story"><p class="eyebrow">درباره گرین جولری</p><h2>زیبایی در جزئیات است.</h2><p>سادگی، ظرافت و توجه به جزئیات؛ برای انتخاب‌هایی که به سبک شما نزدیک‌اند.</p><a href="{% url 'catalog:info' 'about' %}">آشنایی بیشتر ←</a></section>
 {% endblock %}

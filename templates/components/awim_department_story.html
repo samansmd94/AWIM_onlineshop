@@ -1,0 +1,20 @@
+{% load static l10n %}
+<section class="awim-story{% if home_scene %} awim-story-home{% endif %}" data-motion-scene="story" data-story="{{ story.department.key }}" aria-labelledby="story-{{ story.department.key }}-title">
+  <div class="awim-story-frame">
+    <div class="awim-story-art" role="img" aria-label="{{ story.description }}">
+      {% for frame in story.frames %}
+        <picture class="awim-story-frame-image" data-experience-at="{{ frame.start|unlocalize }}">
+          <source media="(max-width: 680px)" srcset="{% static frame.mobile %}">
+          <img src="{% static frame.image %}" width="768" height="768" alt="" {% if forloop.first %}fetchpriority="high"{% else %}fetchpriority="low"{% endif %} decoding="async">
+        </picture>
+      {% endfor %}
+    </div>
+    <div class="awim-story-copy">
+      <h1 id="story-{{ story.department.key }}-title">{{ story.department.name }}</h1>
+      <p>{{ story.department.caption }}</p>
+      {% if home_scene %}<a class="motion-action" href="{{ story.landing }}">مشاهدهٔ بخش <span aria-hidden="true">↖</span></a>
+      {% else %}<a class="motion-action" href="#department-products">مشاهده محصولات <span aria-hidden="true">↓</span></a>{% endif %}
+
+    </div>
+  </div>
+</section>

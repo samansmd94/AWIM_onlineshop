@@ -137,7 +137,7 @@ def history(request):
     page = Paginator(own, 10).get_page(request.GET.get("submitted"))
     waiting_page = Paginator(waiting, 10).get_page(request.GET.get("waiting"))
     for item in page:
-        item.image = display_image(item.product)
+        item.image = display_image(item.product) if item.product_id else None
         item.variation = historical_variation(item.evidence.snapshot)
         item.can_edit = False
     eligible_ids = set(
