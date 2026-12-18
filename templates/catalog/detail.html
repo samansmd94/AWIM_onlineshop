@@ -2,9 +2,9 @@
 {% block title %}{{ product.title }} | آویم{% endblock %}
 {% block content %}
 <nav aria-label="مسیر صفحه"><a href="{% url 'home' %}">خانه</a> / <a href="{{ product.primary_category|category_link }}">{{ product.primary_category }}</a> / {{ product.title }}</nav>
-<div class="detail-layout store-section">
+<div class="detail-layout store-section" id="product-overview">
 {% include "components/product_gallery.html" %}
-<section class="glass detail-info"><p class="eyebrow">{{ product.primary_category }}</p><h1>{{ product.title }}</h1>{% if product.demo_key|slice:":10" == "awim-demo-" %}<p class="awim-demo-tag">نمونهٔ غیرتجاری · قیمت و موجودی نمایشی</p>{% elif product.development_preview %}<p class="awim-demo-tag">پیش‌نمایش توسعه · فروش فعال نیست</p>{% elif product.demo_key|slice:":10" == "awim-real-" %}<p class="awim-demo-tag">قیمت مرجع بازار ایران · فروش فعال نیست</p>{% endif %}<p>{{ product.summary }}</p>
+<section class="glass detail-info purchase-panel" id="purchase-options"><p class="eyebrow">{{ product.primary_category }}</p><h1>{{ product.title }}</h1>{% if product.demo_key|slice:":10" == "awim-demo-" %}<p class="awim-demo-tag">نمونهٔ غیرتجاری · قیمت و موجودی نمایشی</p>{% elif product.development_preview %}<p class="awim-demo-tag">پیش‌نمایش توسعه · فروش فعال نیست</p>{% elif product.demo_key|slice:":10" == "awim-real-" %}<p class="awim-demo-tag">قیمت مرجع بازار ایران · فروش فعال نیست</p>{% endif %}<p>{{ product.summary }}</p>
 {% if product.development_preview %}
 <p class="price">{% if selected %}قیمت مرجع: {{ selected.price|toman }} تومان{% else %}قیمت در انتظار تأیید{% endif %}</p>
 <p class="muted" dir="ltr">{{ product.catalog_sku }}</p>
@@ -14,11 +14,25 @@
 <p id="detail-stock" role="status">{% if not selected %}ابتدا مدل را انتخاب کنید{% elif selected.stock %}موجود{% else %}ناموجود برای خرید{% endif %}</p>
 <p class="muted" id="detail-sku" dir="ltr">{{ selected.sku }}</p>
 <div data-enhanced-quantity hidden><label for="quantity">تعداد</label><div class="quantity-stepper"><button type="button" data-step="-1" aria-label="کاهش تعداد">−</button><input id="quantity" name="quantity" type="number" min="1" max="{{ selected.stock|default:0 }}" value="{{ quantity }}" {% if not selected.stock %}disabled{% endif %}><button type="button" data-step="1" aria-label="افزایش تعداد">+</button></div></div>
-{% if product.kind != "simple" %}<button class="store-button" data-enhancement-fallback type="submit">نمایش انتخاب</button>{% endif %}</form><form method="post" action="{% url 'cart:action' 'add' %}" data-detail-purchase>{% csrf_token %}<input type="hidden" name="product" value="{{ product.pk }}"><input type="hidden" name="variant" value="{{ selected.id|default:'' }}"><input name="quantity" type="number" min="1" max="{{ selected.stock|default:0 }}" value="{{ quantity }}" aria-label="تعداد خرید" data-purchase-quantity><button class="store-button" type="submit" {% if not selected.stock %}disabled{% endif %}>افزودن به سبد خرید</button></form>{% include "shopping/favorite.html" with favorite_class="store-button" %}
+{% if product.kind != "simple" %}<button class="store-button" data-enhancement-fallback type="submit">نمایش انتخاب</button>{% endif %}</form><form method="post" action="{% url 'cart:action' 'add' %}" id="detail-purchase" data-detail-purchase data-single-purchase>{% csrf_token %}<input type="hidden" name="product" value="{{ product.pk }}"><input type="hidden" name="variant" value="{{ selected.id|default:'' }}"><input name="quantity" type="number" min="1" max="{{ selected.stock|default:0 }}" value="{{ quantity }}" aria-label="تعداد خرید" data-purchase-quantity><button class="store-button" type="submit" {% if not selected.stock %}disabled{% endif %}>افزودن به سبد خرید</button></form>
 <noscript><ul>{% for v in variants %}<li>{{ v.label }} — {{ v.price|toman }} تومان — {% if v.stock %}موجود{% else %}ناموجود{% endif %}</li>{% endfor %}</ul></noscript>
-{{ variants|json_script:"variant-data" }}{% endif %}</section></div>
+{{ variants|json_script:"variant-data" }}{% endif %}{% include "shopping/favorite.html" with favorite_class="store-button" %}</section></div>
+<div class="store-section product-utilities"><button type="button" class="store-button" data-share-product hidden>اشتراک‌گذاری محصول</button><span data-share-status role="status"></span></div>
 <details class="specifications store-section" open><summary>توضیحات و مشخصات</summary><p class="whitespace-pre-line">{{ product.description }}</p><dl>{% for spec in specifications %}<div class="spec-row"><dt>{{ spec.value.attribute }}</dt><dd>{{ spec.value.name }}</dd></div>{% endfor %}</dl></details>
+<aside class="mobile-purchase-bar" data-mobile-purchase aria-label="وضعیت خرید">
+  <div class="mobile-purchase-state" aria-live="polite">
+    <strong data-mobile-price>{% if selected %}{% if product.development_preview %}قیمت مرجع: {% endif %}{{ selected.price|toman }} تومان{% elif product.development_preview %}قیمت در انتظار تأیید{% else %}مدل را انتخاب کنید{% endif %}</strong>
+    <span data-mobile-stock>{% if selected %}{{ selected.label }} · {% endif %}{% if selected.stock %}موجود{% else %}ناموجود برای خرید{% endif %}</span>
+  </div>
+  {% if product.selling_enabled and not product.development_preview %}
+  <a href="#purchase-options" data-mobile-choose {% if selected.stock %}hidden{% endif %}>گزینه‌های خرید</a>
+  <button type="submit" class="store-button" form="detail-purchase" data-mobile-add {% if not selected.stock %}hidden disabled{% endif %}>افزودن به سبد</button>
+  {% endif %}
+</aside>
 {% include "reviews/public.html" %}
 <section class="store-section"><h2>محصولات مرتبط</h2><div class="product-grid">{% for item in related %}{% include "components/product_card.html" %}{% endfor %}</div></section>
 
+<section class="store-section" data-recent-products data-slug="{{ product.slug }}" data-url="{% url 'catalog:recent' %}" hidden>
+  <h2>محصولات اخیراً دیده‌شده</h2><button type="button" data-clear-recent>پاک کردن تاریخچه</button><ul></ul>
+</section>
 {% endblock %}

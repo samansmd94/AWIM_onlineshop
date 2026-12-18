@@ -1,0 +1,32 @@
+{% load storefront %}
+<h2>سبد خرید</h2>
+<span data-mini-cart-count hidden>{{ units|fa_number }}</span>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<ul>{% for row in rows %}
+<li class="mini-cart-row">
+  {% if row.image %}<img src="{{ row.image.file.url }}" alt="{{ row.image.alt }}" width="48" height="48">{% endif %}
+  <div>
+    {% if row.detail_url %}<a href="{{ row.detail_url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}
+    {% if row.label %}<p>{{ row.label }}</p>{% endif %}
+    <p>تعداد: {{ row.quantity|fa_number }}{% if row.product %} · قیمت واحد: {{ row.effective|toman }} تومان{% endif %}</p>
+    {% if row.valid %}<p>جمع: {{ row.subtotal|toman }} تومان</p>{% else %}<p>نیاز به بازبینی</p>{% endif %}
+    {% if row.maximum %}
+      <form data-mini-cart-mutation method="post" action="{% url 'cart:action' 'update' %}">
+        {% csrf_token %}<input type="hidden" name="variant" value="{{ row.pk }}">
+        <label>تعداد <input type="number" name="quantity" min="1" max="{{ row.maximum }}" value="{{ row.quantity }}" required></label>
+        <button type="button" data-mini-step="-1" aria-label="کاهش تعداد">−</button>
+        <button type="button" data-mini-step="1" aria-label="افزایش تعداد">+</button>
+        <button type="submit">به‌روزرسانی</button>
+      </form>
+    {% endif %}
+    <form data-mini-cart-mutation method="post" action="{% url 'cart:action' 'remove' %}">
+      {% csrf_token %}<input type="hidden" name="variant" value="{{ row.pk }}">
+      <button type="submit">حذف</button>
+    </form>
+  </div>
+</li>
+{% empty %}<li>سبد خرید خالی است.</li>{% endfor %}</ul>
+{% if remaining %}<p>{{ remaining|fa_number }} ردیف دیگر در سبد خرید</p>{% endif %}
+{% if rows %}<p>جمع سبد خرید: {{ total|toman }} تومان</p>{% endif %}
+<a class="store-button" href="{% url 'cart:page' %}">مشاهدهٔ سبد خرید</a>
+{% if can_checkout %}<a class="store-button" href="{% url 'orders:start' %}">ثبت سفارش</a>{% endif %}

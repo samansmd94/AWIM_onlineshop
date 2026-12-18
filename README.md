@@ -371,3 +371,7 @@ owner-local browser, accessibility and isolated production rehearsal gates.
 ## AWIM Phase 2.2 closure
 
 The owner accepted Stage D and passed all ten manual storefront and admin checks. Stage E verified eight flat categories and zero purchasable products in the original development database. Stage E.1 restored the missing Gifts product. The live catalog has 40 public products, five per department. Stage E.2 corrected the Playwright callback. The owner-local Chrome suite passed all 64 tests in 95.77 seconds. Phase 2.2 is accepted and ready for commit approval. The [Phase 2.2 report](docs/awim/phase-2.2.md#stage-e-closure-verification) records the current verification, migrations, catalog reproduction, proposed commit scope and commercial limitations.
+
+## AWIM Phase 3 shopping experience
+
+The [Phase 3 audit and closure record](docs/awim/phase-3.md) documents the approved shopping features, bounded typo-tolerant search, variable quick view, mobile purchase bar, interactive mini cart, related-product checks and local performance investigation. Final results: 406 isolated PostgreSQL tests, 66 owner-local Chrome tests and four JavaScript tests passed. All fifteen owner acceptance checks passed. Phase 3 is accepted and ready for commit approval. The development assortment remains noncommercial.

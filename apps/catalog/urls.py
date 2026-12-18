@@ -5,6 +5,9 @@ from . import views
 app_name = "catalog"
 urlpatterns = [
     path("department/<slug:key>/", views.department_landing, name="department"),
+    path("recent/", views.recent_products, name="recent"),
+    path("compare/", views.compare, name="compare"),
+    path("product/<str:slug>/quick/", views.quick_view, name="quick"),
     path("products/", views.listing, name="products"),
     path("category/<str:slug>/", views.listing, name="category"),
     path("offers/", views.listing, {"offers": True}, name="offers"),

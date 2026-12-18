@@ -4,3 +4,4 @@
 <a href="{{ offers_url }}" {% if request.path == offers_url %}aria-current="page"{% endif %}>پیشنهادهای ویژه</a>
 <a href="{{ about_url }}" {% if request.path == about_url %}aria-current="page"{% endif %}>درباره ما</a>
 <a href="{{ contact_url }}" class="compact-only" {% if request.path == contact_url %}aria-current="page"{% endif %}>تماس با ما</a>
+<a href="{% url 'catalog:compare' %}" data-open-comparison>مقایسه محصولات</a>

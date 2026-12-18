@@ -102,17 +102,12 @@ def public_products(
             | Q(kind=Discount.Kind.PERCENT) & Exists(percent)
         )
         products = products.filter(Exists(promotion))
+    products = products.select_related("primary_category").order_by("-published_at", "pk")
     if search:
-        from django.db.models import Func, Value
+        from .search import matching_products, search_text
 
-        from .models import TEXT_MAP
-
-        source = "".join(map(chr, TEXT_MAP))
-        target = source.translate(TEXT_MAP)
-        products = products.alias(
-            search_title=Func(F("title"), Value(source), Value(target), function="translate")
-        ).filter(search_title__icontains=normalized(search))
-    return products.select_related("primary_category").order_by("-published_at", "pk")
+        products = matching_products(products, search_text(search))
+    return products
 
 
 def public_variant(sku):

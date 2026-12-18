@@ -108,6 +108,25 @@ class ReviewModerationHistory(models.Model):
         verbose_name = "سابقه بررسی"
         verbose_name_plural = "سوابق بررسی"
 
+    def __str__(self):
+        digits = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+        action = {
+            "submit": "ثبت نظر",
+            "approve": "تأیید نظر",
+            "reject": "رد نظر",
+            "restore": "بازگردانی نظر",
+            "hide": "پنهان کردن نظر",
+            "reply": "ثبت پاسخ مدیریت",
+            "remove_reply": "حذف پاسخ مدیریت",
+            "withdraw": "پس گرفتن نظر",
+            "invalidate": "لغو اعتبار نظر",
+            "evidence": "ثبت مدرک خرید معتبر دیگر",
+        }.get(self.action, "عملیات نامشخص")
+        record = str(self.pk or "ثبت‌نشده").translate(digits)
+        review_id = str(self.review_id or "نامشخص").translate(digits)
+        title = getattr(getattr(self, "review", None), "product_title", None) or "محصول نامشخص"
+        return f"سابقه بررسی شماره {record} — نظر شماره {review_id} — {action} — {title}"
+
 
 class ReviewReply(models.Model):
     revision = models.ForeignKey(
@@ -123,3 +142,11 @@ class ReviewReply(models.Model):
         verbose_name = "پاسخ مدیریت"
         verbose_name_plural = "پاسخ‌های مدیریت"
         ordering = ["-pk"]
+
+    def __str__(self):
+        digits = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+        review = getattr(getattr(self, "revision", None), "review", None)
+        record = str(self.pk or "ثبت‌نشده").translate(digits)
+        review_id = str(getattr(review, "pk", None) or "نامشخص").translate(digits)
+        title = getattr(review, "product_title", None) or "محصول نامشخص"
+        return f"پاسخ مدیریت شماره {record} — نظر شماره {review_id} — {title}"

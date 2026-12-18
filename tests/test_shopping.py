@@ -679,3 +679,27 @@ def test_cart_reservation_batch_semantics(client, monkeypatch):
     assert CartItem.objects.filter(cart=cart).count() == 3
     assert SavedItem.objects.filter(customer=user).count() == 3
     assert all(v.stock == 5 for v in (plain, first, second))
+
+
+def test_mini_cart_authenticated_owner_and_csrf(client, merchandise):
+    from django.test import Client
+
+    product, variant = merchandise
+    owner = customer(client)
+    other = User.objects.create_user("09123456780", mobile_verified_at=timezone.now())
+    CartItem.objects.create(cart=Cart.objects.create(customer=other), variant=variant, quantity=1)
+    act(client, "add", product=product.pk, variant=variant.pk, quantity=2)
+    url = reverse("cart:action", args=["update"])
+    response = client.post(url, {"variant": variant.pk, "quantity": 3}, HTTP_X_AWIM_MINI_CART="1")
+    assert response.context["units"] == 3
+    assert CartItem.objects.get(cart__customer=owner).quantity == 3
+    assert CartItem.objects.get(cart__customer=other).quantity == 1
+    strict_client = Client(enforce_csrf_checks=True)
+    strict_client.cookies.update(client.cookies)
+    assert (
+        strict_client.post(
+            url, {"variant": variant.pk, "quantity": 4}, HTTP_X_AWIM_MINI_CART="1"
+        ).status_code
+        == 403
+    )
+    assert CartItem.objects.get(cart__customer=owner).quantity == 3

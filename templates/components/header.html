@@ -20,12 +20,12 @@
       {% include "components/confirm_dialog.html" with dialog_id="customer-logout" action=logout_action title="خروج از حساب کاربری" prompt="آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟" confirm_label="بله، خروج" %}
     {% else %}<a class="account-link" href="{% url 'accounts:sign_in' %}" aria-label="ورود">{% include "components/icon.html" with icon="account" %}</a>{% endif %}
     <a class="account-link" href="{% url 'wishlist:page' %}" aria-label="علاقه‌مندی‌ها">{% include "components/icon.html" with icon="heart" %}<span id="desktop-favorite-count">{{ favorite_count|default:0|fa_number }}</span></a>
-    <a class="account-link" href="{% url 'cart:page' %}" aria-label="سبد خرید">{% include "components/icon.html" with icon="bag" %}<span id="desktop-cart-count">{{ cart_count|default:0|fa_number }}</span></a>
+    <a class="account-link" href="{% url 'cart:page' %}" data-store-panel-url="{% url 'cart:summary' %}" aria-label="سبد خرید">{% include "components/icon.html" with icon="bag" %}<span id="desktop-cart-count">{{ cart_count|default:0|fa_number }}</span></a>
   </nav>
 </header>
 <nav class="mobile-nav" aria-label="ناوبری همراه">
   <a href="{% url 'home' %}">{% include "components/icon.html" with icon="home" %}خانه</a>
   <a href="{% url 'catalog:products' %}">{% include "components/icon.html" with icon="grid" %}محصولات</a>
-  <a href="{% url 'wishlist:page' %}" aria-label="علاقه‌مندی‌ها">{% include "components/icon.html" with icon="heart" %}<span id="mobile-favorite-count">{{ favorite_count|default:0|fa_number }}</span></a><a href="{% url 'cart:page' %}" aria-label="سبد خرید">{% include "components/icon.html" with icon="bag" %}<span id="mobile-cart-count">{{ cart_count|default:0|fa_number }}</span></a>
+  <a href="{% url 'wishlist:page' %}" aria-label="علاقه‌مندی‌ها">{% include "components/icon.html" with icon="heart" %}<span id="mobile-favorite-count">{{ favorite_count|default:0|fa_number }}</span></a><a href="{% url 'cart:page' %}" data-store-panel-url="{% url 'cart:summary' %}" aria-label="سبد خرید">{% include "components/icon.html" with icon="bag" %}<span id="mobile-cart-count">{{ cart_count|default:0|fa_number }}</span></a>
   <a href="{% url 'accounts:dashboard' %}">{% include "components/icon.html" with icon="account" %}حساب</a>
 </nav>

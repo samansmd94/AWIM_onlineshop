@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load storefront %}
+{% block title %}مقایسه محصولات | آویم{% endblock %}
+{% block content %}
+<h1 class="page-title">مقایسه محصولات</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if items %}
+<a href="{% url 'catalog:compare' %}" data-clear-comparison>پاک کردن مقایسه</a>
+<div class="comparison-table" tabindex="0" aria-label="جدول مقایسه">
+<table>
+<thead><tr><th scope="col">ویژگی</th>{% for item in items %}<th scope="col"><a href="{% url 'catalog:detail' item.product.slug %}">{{ item.product.title }}</a>{% if item.image %}<img src="{{ item.image.file.url }}" alt="{{ item.image.alt }}" width="90" height="90">{% endif %}<a href="{{ item.remove_url }}" data-remove-comparison="{{ item.product.slug }}">حذف از مقایسه</a></th>{% endfor %}</tr></thead>
+<tbody>
+<tr><th scope="row">امتیاز</th>{% for item in items %}<td>{% if item.product.rating_count %}{{ item.product.rating_average|floatformat:1|fa_number }}{% else %}بدون امتیاز{% endif %}</td>{% endfor %}</tr>
+<tr><th scope="row">قیمت</th>{% for item in items %}<td>{% if item.price %}{% if item.product.development_preview %}قیمت مرجع: {% endif %}{{ item.price.effective|toman }} تومان{% else %}در انتظار تأیید{% endif %}</td>{% endfor %}</tr>
+<tr><th scope="row">موجود برای خرید</th>{% for item in items %}<td>{% if item.available %}بله{% else %}خیر{% endif %}</td>{% endfor %}</tr>
+{% for label, cells in specifications %}<tr><th scope="row">{{ label }}</th>{% for cell in cells %}<td>{{ cell|join:"، "|default:"—" }}</td>{% endfor %}</tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% elif not error %}<p>برای مقایسه، محصولات یک دسته را انتخاب کنید.</p>{% endif %}
+<a class="store-button" href="{% url 'catalog:products' %}">مشاهدهٔ محصولات</a>
+{% endblock %}

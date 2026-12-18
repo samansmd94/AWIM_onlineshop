@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.db.models import Exists, OuterRef, Prefetch, Q
+from django.db.models import Case, Exists, OuterRef, Prefetch, Q, Subquery, Value, When
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -31,18 +31,25 @@ def prepared(query, *, variants=None, at=None):
     from apps.orders.services import with_reserved
     from apps.reviews.services import with_ratings
 
-    return with_ratings(query).prefetch_related(
-        "images",
-        "discounts__variants",
-        *(("specification_set",) if variants is None else ()),
-        Prefetch(
-            "variants",
-            queryset=(
-                with_reserved(Variant.objects.filter(active=True), at=at)
-                if variants is None
-                else variants
-            ).prefetch_related("values__attribute"),
-        ),
+    brand = Specification.objects.filter(
+        product_id=OuterRef("pk"), value__attribute__name__in=("برند", "برند یا تأمین‌کننده")
+    ).order_by("pk")
+    return (
+        with_ratings(query)
+        .annotate(card_brand=Subquery(brand.values("value__name")[:1]))
+        .prefetch_related(
+            "images",
+            "discounts__variants",
+            *(("specification_set",) if variants is None else ()),
+            Prefetch(
+                "variants",
+                queryset=(
+                    with_reserved(Variant.objects.filter(active=True), at=at)
+                    if variants is None
+                    else variants
+                ).prefetch_related("values__attribute"),
+            ),
+        )
     )
 
 
@@ -123,6 +130,21 @@ def listing(request, slug=None, offers=False, department=None):
             branch.update(descendants)
         products = products.filter(primary_category_id__in=branch)
 
+    facet_products = products.order_by().values("pk")
+    values = AttributeValue.objects.select_related("attribute").filter(
+        Q(
+            Exists(
+                Specification.objects.filter(product_id__in=facet_products, value_id=OuterRef("pk"))
+            )
+        )
+        | Q(
+            Exists(
+                Variant.objects.filter(
+                    product_id__in=facet_products, active=True, values=OuterRef("pk")
+                )
+            )
+        )
+    )
     low = bounded_number(request.GET.get("min"))
     high = bounded_number(request.GET.get("max"))
     selected = request.GET.getlist("value")[:20]
@@ -158,6 +180,22 @@ def listing(request, slug=None, offers=False, department=None):
     ]
     params = request.GET.copy()
     params.pop("page", None)
+    active_filters = []
+    for value in values.filter(pk__in=selected_ids).iterator() if selected_ids else ():
+        remaining = params.copy()
+        remaining.setlist("value", [str(pk) for pk in sorted(selected_ids - {value.pk})])
+        active_filters.append((str(value), request.path + "?" + remaining.urlencode()))
+    for name, label in (
+        ("min", "کمترین قیمت"),
+        ("max", "بیشترین قیمت"),
+        ("available", "موجود برای خرید"),
+        ("discount", "پیشنهاد ویژه"),
+        ("rating", "حداقل امتیاز"),
+    ):
+        if params.get(name):
+            remaining = params.copy()
+            remaining.pop(name)
+            active_filters.append((label, request.path + "?" + remaining.urlencode()))
     return render(
         request,
         "catalog/results.html"
@@ -181,8 +219,9 @@ def listing(request, slug=None, offers=False, department=None):
             "available": available,
             "low": low,
             "high": high,
-            "values": AttributeValue.objects.select_related("attribute"),
+            "values": values,
             "selected_ids": selected_ids,
+            "active_filters": active_filters,
             "heading": department.name
             if department
             else category.name
@@ -197,11 +236,118 @@ def suggestions(request):
     query = normalized(request.GET.get("q", "")[:120])[:120]
     results = []
     if len(query) >= 2:
-        results = [
-            {"title": p.title, "url": reverse("catalog:detail", args=[p.slug])}
-            for p in public_products(search=query)[:6]
-        ]
+        at = timezone.now()
+        for product in prepared(public_products(search=query)[:6], at=at):
+            item = card(product, at)
+            image = item["image"]
+            results.append(
+                {
+                    "title": product.title,
+                    "url": reverse("catalog:detail", args=[product.slug]),
+                    "department": product.primary_category.name,
+                    "image": image.file.url if image else "",
+                    "price": toman(item["price"].effective)
+                    if item["available"] and item["price"]
+                    else "",
+                    "available": item["available"],
+                }
+            )
     return JsonResponse({"results": results})
+
+
+@require_safe
+@vary_on_headers("HX-Request")
+def quick_view(request, slug):
+    at = timezone.now()
+    product = get_object_or_404(prepared(public_products(), at=at), slug=slug)
+    variants = variant_options(product, at)
+    requested = request.GET.get("variant")
+    selected = next((v for v in variants if str(v["id"]) == requested), None)
+    if requested is None and len(variants) == 1:
+        selected = variants[0]
+    template = (
+        "catalog/quick_panel.html"
+        if request.headers.get("HX-Request") == "true"
+        else "catalog/quick.html"
+    )
+    return render(
+        request,
+        template,
+        {
+            "variants": variants,
+            "selected": selected,
+            "invalid_variant": requested is not None and selected is None,
+            "item": card(product, at),
+            "specifications": Specification.objects.filter(product=product)
+            .select_related("value__attribute")
+            .order_by("pk")[:6],
+        },
+    )
+
+
+@require_safe
+def recent_products(request):
+    slugs = list(dict.fromkeys(request.GET.getlist("product")[:8]))
+    products = public_products().filter(slug__in=slugs)
+    visible = {
+        product.slug: {
+            "title": product.title,
+            "url": reverse("catalog:detail", args=[product.slug]),
+        }
+        for product in products
+    }
+    return JsonResponse({"results": [visible[slug] for slug in slugs if slug in visible]})
+
+
+@require_safe
+def compare(request):
+    selected = list(dict.fromkeys(request.GET.getlist("product")[:5]))
+    error = ""
+    items, specifications = [], []
+    if len(selected) > 4:
+        error = "حداکثر چهار محصول را می‌توان مقایسه کرد."
+    elif selected:
+        at = timezone.now()
+        products = prepared(public_products().filter(slug__in=selected), at=at)
+        by_slug = {product.slug: product for product in products}
+        if len(by_slug) != len(selected):
+            error = "یکی از محصولات انتخاب‌شده در دسترس نیست."
+        elif len({product.primary_category_id for product in by_slug.values()}) != 1:
+            error = "محصولات مقایسه باید از یک دسته باشند."
+        else:
+            positions = {by_slug[slug].pk: index for index, slug in enumerate(selected)}
+            fields = {}
+            rows = (
+                Specification.objects.filter(product_id__in=positions)
+                .select_related("value__attribute")
+                .order_by("value__attribute__name", "pk")
+            )
+            for spec in rows:
+                attribute = spec.value.attribute
+                cells = fields.setdefault(attribute.pk, (attribute.name, [[] for _ in selected]))[1]
+                cells[positions[spec.product_id]].append(spec.value.name)
+            identity_labels = {"مدل", "برند", "برند یا تأمین‌کننده"}
+            shared = any(
+                all(cells) and label not in identity_labels for label, cells in fields.values()
+            )
+            if len(selected) > 1 and not shared:
+                error = "برای مقایسه، محصولات باید ویژگی مشترک ثبت‌شده داشته باشند."
+            else:
+                items = [card(by_slug[slug], at) for slug in selected]
+                for item in items:
+                    remaining = [slug for slug in selected if slug != item["product"].slug]
+                    item["remove_url"] = reverse("catalog:compare", query={"product": remaining})
+                specifications = list(fields.values())
+    return render(
+        request,
+        "catalog/compare.html",
+        {
+            "items": items,
+            "specifications": specifications,
+            "error": error,
+        },
+        status=400 if error else 200,
+    )
 
 
 def variant_options(product, at):
@@ -274,9 +420,17 @@ def detail(request, slug):
         selected is None or quantity is None or not 1 <= quantity <= selected["stock"]
     ):
         return render(request, "400.html", status=400)
-    related = prepared(public_products(category=product.primary_category).exclude(pk=product.pk))[
-        :4
-    ]
+    common = Specification.objects.filter(
+        product_id=OuterRef("pk"),
+        value_id__in=Specification.objects.filter(product=product).values("value_id"),
+    )
+    related = prepared(
+        public_products(category=product.primary_category)
+        .exclude(pk=product.pk)
+        .alias(related_rank=Case(When(Exists(common), then=Value(0)), default=Value(1)))
+        .order_by("related_rank", "-published_at", "pk"),
+        at=at,
+    )[:4]
     cover = display_image(
         product, next((v for v in active if selected and v.pk == selected["id"]), None)
     )

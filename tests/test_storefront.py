@@ -9,6 +9,7 @@ from apps.catalog.models import (
     Discount,
     Product,
     ProductImage,
+    Specification,
     Variant,
 )
 from apps.catalog.services import save_variant, set_status
@@ -322,3 +323,166 @@ def test_awim_browser_favicons_have_transparent_canvas():
     for size in (16, 32, 48):
         with Image.open(find(f"awim/brand/icons/icon-{size}.png")) as png:
             assert png.getchannel("A").getextrema() == (0, 255)
+
+
+def test_phase_three_catalog_discovery(client):
+    category = Category.objects.create(slug="discovery", name="کالای آزمایشی")
+    first, variant = make_product(category, "first", title="هدفون Sony WH-CH520")
+    second, _ = make_product(category, "second", title="کاور هدفون")
+    hidden, _ = make_product(category, "hidden", title=first.title, publish=False)
+    suggestions = reverse("catalog:suggestions")
+    response = client.get(suggestions, {"q": "sony wh ch۵۲۰"})
+    results = response.json()["results"]
+    assert [item["title"] for item in results] == [first.title]
+    assert results[0]["department"] == category.name
+    assert client.get(suggestions, {"q": variant.sku}).json()["results"][0]["title"] == first.title
+    assert client.get(reverse("catalog:quick", args=[hidden.slug])).status_code == 404
+    assert client.get(reverse("catalog:quick", args=[first.slug])).status_code == 200
+    comparison = reverse("catalog:compare")
+    assert client.get(comparison, {"product": [first.slug, second.slug]}).status_code == 400
+    attribute = Attribute.objects.create(name="جنس")
+    for product in (first, second):
+        value = AttributeValue.objects.create(attribute=attribute, name=product.slug)
+        Specification.objects.create(product=product, value=value)
+    assert client.get(comparison, {"product": [first.slug, second.slug]}).status_code == 200
+    assert client.get(comparison, {"product": [first.slug, hidden.slug]}).status_code == 400
+    assert client.get(comparison, {"product": list("abcde")}).status_code == 400
+    recent = client.get(reverse("catalog:recent"), {"product": [hidden.slug, first.slug]})
+    assert [item["title"] for item in recent.json()["results"]] == [first.title]
+
+
+def test_phase_three_cart_summary_is_private(client):
+    url = reverse("cart:summary")
+    assert client.get(url).url == reverse("cart:page")
+    response = client.get(url, HTTP_HX_REQUEST="true")
+    assert response.status_code == 200
+    assert "private" in response.headers["Cache-Control"]
+    assert "سبد خرید خالی است." in response.content.decode()
+
+
+def test_phase_three_typo_tolerance_and_priority(client):
+    category = Category.objects.create(slug="typo", name="دسته")
+    exact, variant = make_product(category, "exact", title="هدفون Sony")
+    make_product(category, "near", title="هدفون Soney")
+    make_product(category, "private-typo", title="هدفون Sny", publish=False)
+    make_product(category, "unrelated", title="کاور سامسونگ")
+
+    def hits(query):
+        response = client.get(reverse("catalog:suggestions"), {"q": query})
+        return [item["title"] for item in response.json()["results"]]
+
+    assert hits("هدفون Sony")[0] == exact.title
+    assert hits(variant.sku) == [exact.title]
+    for query in ("Sny", "Soiny", "Snoy", "هدوفن Sony", "هفون Sony", "هدفوون Sony"):
+        if query == "Sny":
+            # Very short tokens stay exact.
+            assert not hits(query)
+        else:
+            assert exact.title in hits(query)
+    assert not hits("هدوفن Snoy")  # One typo per query.
+    assert not hits("سونی")
+    assert not hits("تلفن Sony")
+
+
+def test_phase_three_quick_variant_and_mini_cart_mutation(client):
+    category = Category.objects.create(slug="quick-variable", name="دسته")
+    attribute = Attribute.objects.create(name="رنگ")
+    red = AttributeValue.objects.create(attribute=attribute, name="قرمز")
+    blue = AttributeValue.objects.create(attribute=attribute, name="آبی")
+    product = Product.objects.create(
+        primary_category=category,
+        slug="quick-variable",
+        title="محصول متغیر",
+        kind=Product.Kind.VARIABLE,
+    )
+    product.variation_attributes.add(attribute)
+    available = save_variant(Variant(product=product, price=800, stock=4), [red])
+    sold_out = save_variant(Variant(product=product, price=900, stock=0), [blue])
+    ProductImage.objects.create(product=product, file="catalog/test.webp", cover=True, alt="تصویر")
+    set_status(product.pk, Product.Status.PUBLISHED)
+    quick = reverse("catalog:quick", args=[product.slug])
+    headers = {"HTTP_HX_REQUEST": "true"}
+    assert client.get(quick, **headers).context["selected"] is None
+    selected = client.get(quick, {"variant": available.pk}, **headers)
+    assert selected.context["selected"]["price"] == 800
+    assert b"data-single-purchase" in selected.content
+    assert (
+        b"data-single-purchase"
+        not in client.get(quick, {"variant": sold_out.pk}, **headers).content
+    )
+    assert client.get(quick, {"variant": 0}, **headers).context["invalid_variant"]
+    assert client.get(quick, {"variant": available.pk}).status_code == 200
+    assert (
+        client.post(
+            reverse("cart:action", args=["add"]),
+            {
+                "product": product.pk,
+                "variant": available.pk,
+                "quantity": 1,
+            },
+        ).status_code
+        == 302
+    )
+
+    update = reverse("cart:action", args=["update"])
+    changed = client.post(
+        update, {"variant": available.pk, "quantity": 3}, HTTP_X_AWIM_MINI_CART="1"
+    )
+    assert changed.status_code == 200 and changed.context["units"] == 3
+    assert changed.context["total"] == 2400
+    denied = client.post(
+        update, {"variant": available.pk, "quantity": 9}, HTTP_X_AWIM_MINI_CART="1"
+    )
+    assert denied.status_code == 422 and denied.context["total"] == 2400
+    from django.test import Client
+
+    assert Client().get(reverse("cart:summary"), **headers).context["units"] == 0
+    removed = client.post(
+        reverse("cart:action", args=["remove"]),
+        {
+            "variant": available.pk,
+        },
+        HTTP_X_AWIM_MINI_CART="1",
+    )
+    assert removed.status_code == 200 and removed.context["units"] == 0
+    assert removed.context["total"] == 0
+
+
+def test_related_products_visibility_relevance_and_bounded_queries(
+    client, django_assert_max_num_queries
+):
+    department = Category.objects.create(slug="related-department", name="دسته")
+    other = Category.objects.create(slug="unrelated-department", name="دسته دیگر")
+    attribute = Attribute.objects.create(name="جنس")
+    shared = AttributeValue.objects.create(attribute=attribute, name="فلز")
+    color = Attribute.objects.create(name="رنگ")
+    blue = AttributeValue.objects.create(attribute=color, name="آبی")
+    subject, _ = make_product(department, "related-subject")
+    relevant, _ = make_product(department, "related-relevant")
+    for product in (subject, relevant):
+        Specification.objects.create(product=product, value=shared)
+        Specification.objects.create(product=product, value=blue)
+    fallbacks = [make_product(department, f"related-fallback-{i}")[0] for i in range(5)]
+    archived, _ = make_product(department, "related-archived")
+    set_status(archived.pk, Product.Status.ARCHIVED)
+    draft, _ = make_product(department, "related-draft", publish=False)
+    foreign, _ = make_product(other, "related-foreign")
+    for product in (archived, draft, foreign):
+        Specification.objects.create(product=product, value=shared)
+
+    # Equal publication timestamps exercise the stable primary-key tiebreaker.
+    Product.objects.filter(pk__in=[p.pk for p in fallbacks]).update(published_at=timezone.now())
+    url = reverse("catalog:detail", args=[subject.slug])
+    with django_assert_max_num_queries(21):
+        response = client.get(url)
+    assert response.status_code == 200
+    actual = [item["product"].pk for item in response.context["related"]]
+    assert actual == [relevant.pk, *[p.pk for p in fallbacks[:3]]]
+
+    # More eligible candidates must not expand the query budget or response size.
+    for i in range(12):
+        candidate, _ = make_product(department, f"related-extra-{i}")
+        Product.objects.filter(pk=candidate.pk).update(published_at=fallbacks[0].created_at)
+    with django_assert_max_num_queries(21):
+        expanded = client.get(url)
+    assert [item["product"].pk for item in expanded.context["related"]] == actual

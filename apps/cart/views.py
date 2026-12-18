@@ -17,7 +17,7 @@ from .models import CartItem, SavedItem
 
 
 def lines(data, observations=None):
-    visible = set(public_products().values_list("pk", flat=True))
+    visible = set(public_products().filter(variants__pk__in=data).values_list("pk", flat=True))
     variants = {
         v.pk: v
         for v in with_reserved(Variant.objects.filter(pk__in=data))
@@ -52,6 +52,32 @@ def lines(data, observations=None):
             )
         result.append(row)
     return result
+
+
+@never_cache
+@require_safe
+def summary(request):
+    if request.headers.get("HX-Request") != "true":
+        return redirect("cart:page")
+    return render_summary(request)
+
+
+def render_summary(request, error=""):
+    quantities = services.quantities(request)
+    rows = lines(quantities)
+    return render(
+        request,
+        "shopping/cart_summary.html",
+        {
+            "rows": rows[:5],
+            "units": sum(quantities.values()),
+            "error": error,
+            "remaining": max(0, len(rows) - 5),
+            "total": sum(row["subtotal"] for row in rows if row["valid"]),
+            "can_checkout": bool(rows) and all(row["valid"] for row in rows),
+        },
+        status=422 if error else 200,
+    )
 
 
 @never_cache
@@ -101,6 +127,7 @@ def action(request, action):
         return redirect("cart:page")
     if action not in {"add", "update", "remove", "clear", "save", "restore", "discard"}:
         return redirect("cart:page")
+    mini_cart = request.headers.get("X-AWIM-Mini-Cart") == "1" and action in {"update", "remove"}
     try:
         pk = services.number(request.POST.get("variant")) if action != "clear" else None
         if action in {"save", "restore", "discard"}:
@@ -122,9 +149,13 @@ def action(request, action):
             )
             product = services.number(request.POST.get("product")) if action == "add" else None
             services.mutate(request, action, pk, qty, product)
+        if mini_cart:
+            return render_summary(request)
         if request.POST.get("automatic") != "1" or action != "update":
             messages.success(request, "سبد خرید شما به‌روزرسانی شد.")
     except services.ShoppingError as exc:
+        if mini_cart:
+            return render_summary(request, str(exc))
         messages.error(request, str(exc))
     return redirect("cart:page")
 

@@ -22,5 +22,5 @@
 <details><summary>ویژگی‌ها</summary>{% for value in values %}<label><input type="checkbox" name="value" value="{{ value.pk }}" {% if value.pk in selected_ids %}checked{% endif %}>{{ value }}</label>{% endfor %}</details>
 <button class="store-button" type="submit">اعمال فیلترها</button><a href="{{ request.path }}">پاک کردن فیلترها</a>
 </form></details>
-{% include "catalog/results.html" %}</div>
+<div><form id="compare-products" action="{% url 'catalog:compare' %}" method="get"><button class="store-button">مقایسهٔ محصولات انتخاب‌شده</button></form>{% include "catalog/results.html" %}</div></div>
 {% endblock %}

@@ -2,12 +2,15 @@
 <article class="product-card">
   <a href="{% url 'catalog:detail' item.product.slug %}" class="product-photo">
     {% if preview %}<img src="{{ preview }}" alt="تصویر نمایشی دسته {{ item.product.primary_category.name }}" loading="lazy" width="418" height="418"><span class="demo-note">تصویر نمایشی دسته</span>{% elif item.image %}<img src="{{ item.image.file.url }}" alt="{{ item.image.alt }}" loading="lazy" width="400" height="400">{% if item.product.development_preview and "تصویر نمایشی" in item.image.alt %}<span class="demo-note">تصویر نمایشی</span>{% endif %}{% else %}<span class="product-no-photo">تصویر موجود نیست</span>{% endif %}
-    {% if item.price.discount_amount %}<span class="offer-badge">پیشنهاد ویژه</span>{% endif %}
+    {% if item.price.discount_amount and item.available and not item.product.development_preview %}<span class="offer-badge">پیشنهاد ویژه</span>{% endif %}
   </a>
   {% include "shopping/favorite.html" with product=item.product favorite_class="card-favorite" %}
   <div class="product-copy">
     {% if item.product.demo_key|slice:":10" == "awim-demo-" %}<p class="awim-demo-tag">نمونهٔ غیرتجاری</p>{% elif item.product.development_preview %}<p class="awim-demo-tag">پیش‌نمایش توسعه</p>{% elif item.product.demo_key|slice:":10" == "awim-real-" %}<p class="awim-demo-tag">قیمت مرجع بازار ایران</p>{% endif %}<p class="muted text-xs">{{ item.product.primary_category.name }}</p>
+    {% if item.product.card_brand %}<p class="muted text-xs">{{ item.product.card_brand }}</p>{% endif %}
     <h3><a href="{% url 'catalog:detail' item.product.slug %}">{{ item.product.title }}</a></h3>
+    <a class="quick-link" href="{% url 'catalog:quick' item.product.slug %}" data-store-panel>نمای سریع</a>
+    {% if comparison_controls %}<label><input type="checkbox" name="product" value="{{ item.product.slug }}" form="compare-products"> مقایسه</label>{% endif %}
     <p class="review-card-rating">{% if item.product.rating_count %}★ {{ item.product.rating_average|floatformat:1|fa_number }} ({{ item.product.rating_count|fa_number }}){% else %}بدون امتیاز{% endif %}</p>
     {% if item.product.development_preview %}
       <p class="price">{% if item.price %}قیمت مرجع: {{ item.price.effective|toman }} تومان{% else %}قیمت در انتظار تأیید{% endif %}</p>

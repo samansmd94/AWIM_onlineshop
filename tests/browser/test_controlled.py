@@ -2340,3 +2340,113 @@ def test_awim_rapid_selection_and_history(browser, site):
         expect(page.locator('[data-story="gifts"]')).to_be_visible()
     finally:
         page.close()
+
+
+def test_phase_three_discovery_keyboard_and_cart_summary(page, site, orm):
+    from apps.catalog.models import Category
+    from tests.test_storefront import make_product
+
+    def seed():
+        department = Category.objects.create(slug="discovery", name="کالای آزمایشی")
+        make_product(department, "phase-three-sony", title="هدفون Sony WH-CH520")
+
+    orm(seed)
+    page.goto(site + reverse("catalog:products"))
+    search = page.locator("#store-search")
+    search.fill("sony wh ch۵۲۰")
+    suggestion = page.locator("[data-results] a", has_text="WH-CH520")
+    expect(suggestion).to_be_visible()
+    search.press("ArrowDown")
+    expect(suggestion).to_be_focused()
+    suggestion.press("Escape")
+    expect(search).to_be_focused()
+    expect(page.locator("[data-results]")).to_be_hidden()
+
+    quick = page.locator("[data-store-panel]").first
+    quick.click()
+    dialog = page.locator("dialog.store-panel")
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_role("heading", name="هدفون Sony WH-CH520")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    expect(quick).to_be_focused()
+
+    page.locator(".site-nav [data-store-panel-url]").click()
+    expect(dialog.get_by_text("سبد خرید خالی است.")).to_be_visible()
+
+
+def test_phase_three_mobile_sticky_and_mini_cart(page, site, orm):
+    from apps.catalog.models import (
+        Attribute,
+        AttributeValue,
+        Category,
+        Product,
+        ProductImage,
+        Variant,
+    )
+    from apps.catalog.services import save_variant, set_status
+
+    def seed():
+        department = Category.objects.create(slug="comparison", name="کالای آزمایشی")
+        color = Attribute.objects.create(name="رنگ")
+        red = AttributeValue.objects.create(attribute=color, name="قرمز")
+        blue = AttributeValue.objects.create(attribute=color, name="آبی")
+        product = Product.objects.create(
+            primary_category=department,
+            slug="phase-three-mobile",
+            title="محصول متغیر",
+            kind=Product.Kind.VARIABLE,
+        )
+        product.variation_attributes.add(color)
+        available = save_variant(Variant(product=product, price=800, stock=4), [red])
+        sold_out = save_variant(Variant(product=product, price=900, stock=0), [blue])
+        ProductImage.objects.create(
+            product=product, file="catalog/test.webp", cover=True, alt="تصویر"
+        )
+        set_status(product.pk, Product.Status.PUBLISHED)
+        return product.slug, str(available.pk), str(sold_out.pk)
+
+    slug, available, sold_out = orm(seed)
+    page.goto(site + reverse("catalog:products"))
+    page.locator("[data-store-panel]").first.click()
+    dialog = page.locator("dialog.store-panel")
+    select = dialog.locator("[data-quick-variant] select")
+    select.select_option(sold_out)
+    expect(dialog.get_by_text("۹۰۰ تومان · ناموجود برای خرید")).to_be_visible()
+    expect(dialog.locator("[data-single-purchase]")).to_have_count(0)
+    select.select_option(available)
+    expect(dialog.locator("[data-single-purchase]")).to_be_visible()
+    page.keyboard.press("Escape")
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    detail = site + reverse("catalog:detail", args=[slug])
+    page.goto(detail)
+    bar = page.locator("[data-mobile-purchase]")
+    expect(bar).to_be_visible()
+    page.locator("#variant").select_option(available)
+    expect(bar.locator("[data-mobile-price]")).to_have_text("۸۰۰ تومان")
+    page.locator("#quantity").fill("2")
+    bar.locator("[data-mobile-add]").click()
+    expect(page.locator("#mobile-cart-count")).to_have_text("۲")
+
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.locator(".site-nav [data-store-panel-url]").click()
+    expect(dialog.get_by_text("جمع سبد خرید: ۱٬۶۰۰ تومان")).to_be_visible()
+    dialog.get_by_role("button", name="افزایش تعداد").click()
+    expect(dialog.get_by_text("جمع سبد خرید: ۲٬۴۰۰ تومان")).to_be_visible()
+    expect(page.locator("#desktop-cart-count")).to_have_text("۳")
+
+    def fail_remove(route):
+        route.abort()
+
+    removal_pattern = "**/cart/remove/"
+    page.route(removal_pattern, fail_remove)
+    dialog.get_by_role("button", name="حذف", exact=True).click()
+    expect(dialog.get_by_role("alert")).to_contain_text("نتیجهٔ به‌روزرسانی مشخص نیست")
+    expect(page.locator("#desktop-cart-count")).to_have_text("۳")
+    page.unroute(removal_pattern, fail_remove)
+    dialog.get_by_role("button", name="بستن").click()
+    page.locator(".site-nav [data-store-panel-url]").click()
+    dialog.get_by_role("button", name="حذف", exact=True).click()
+    expect(dialog.get_by_text("سبد خرید خالی است.")).to_be_visible()
+    expect(page.locator("#desktop-cart-count")).to_have_text("۰")

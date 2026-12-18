@@ -600,3 +600,50 @@ def test_operational_obligations_block_catalog_deletion(merchandise, attempt, re
     assert item.variant_id == variant.pk
     assert item.reservation.variant_id == variant.pk
     assert item.order.payments.get().state == attempt
+
+
+def test_moderation_history_and_reply_admin_labels(delivered, client):
+    from apps.reviews.models import ReviewModerationHistory, ReviewReply
+
+    user, _, product, actor = delivered
+    review = submit(user, product, 4, body="متن خصوصی نظر")
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    moderate(actor, review.pk, "reply", reply="متن خصوصی پاسخ")
+    history = review.history.get(action="approve")
+    reply = ReviewReply.objects.get(revision__review=review)
+    digits = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+    review_number = str(review.pk).translate(digits)
+    history_number = str(history.pk).translate(digits)
+    reply_number = str(reply.pk).translate(digits)
+    assert str(history) == (
+        f"سابقه بررسی شماره {history_number} — نظر شماره {review_number}"
+        f" — تأیید نظر — {product.title}"
+    )
+    assert str(reply) == (
+        f"پاسخ مدیریت شماره {reply_number} — نظر شماره {review_number} — {product.title}"
+    )
+
+    assert (
+        client.post(
+            reverse("admin:login"), {"username": actor.mobile, "password": "test-password"}
+        ).status_code
+        == 302
+    )
+    for name, record in (
+        ("admin:reviews_reviewmoderationhistory_changelist", history),
+        ("admin:reviews_reviewreply_changelist", reply),
+    ):
+        response = client.get(reverse(name))
+        assert response.status_code == 200
+        assert str(record) in response.content.decode()
+        assert "متن خصوصی" not in response.content.decode()
+        assert not response.context["has_add_permission"]
+
+    # Exercise historical title fallback without changing any persisted relationship.
+    review.product = None
+    history.review = review
+    reply.revision.review = review
+    assert str(history).endswith(review.evidence.product_label)
+    assert str(reply).endswith(review.evidence.product_label)
+    assert "عملیات نامشخص" in str(ReviewModerationHistory(action="unknown"))
+    assert "محصول نامشخص" in str(ReviewReply())

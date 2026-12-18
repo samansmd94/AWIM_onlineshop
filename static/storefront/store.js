@@ -3,32 +3,126 @@ for (const form of document.querySelectorAll("[data-search]")) {
     const input = form.querySelector("input");
     const results = form.querySelector("[data-results]");
     let timer, controller;
-    const close = () => { results.hidden = true; results.replaceChildren(); };
-    input.addEventListener("input", () => {
+    function close() {
         clearTimeout(timer);
         controller?.abort();
+        results.hidden = true;
+        results.replaceChildren();
+    }
+    function status(message) {
+        const text = document.createElement("p");
+        text.textContent = message;
+        results.replaceChildren(text);
+        results.hidden = false;
+    }
+    const historyKey = "awim.recent-searches";
+    function searches() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(historyKey) || "[]");
+            return Array.isArray(saved) ? saved.filter(item => typeof item.query === "string"
+                && item.query.length <= 120 && Date.now() - item.time < 30 * 86400000).slice(0, 6) : [];
+        } catch { return []; }
+    }
+    function saveSearches(items) {
+        try { localStorage.setItem(historyKey, JSON.stringify(items)); } catch {}
+    }
+    function showHistory() {
+        if (input.value.trim()) return;
+        const items = searches();
+        if (!items.length) { close(); return; }
+        status("جستجوهای اخیر");
+        for (const [index, item] of items.entries()) {
+            const row = document.createElement("div");
+            const link = document.createElement("a");
+            const url = new URL(form.action);
+            url.searchParams.set("q", item.query);
+            link.href = url.href;
+            link.textContent = item.query;
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.textContent = "حذف";
+            remove.setAttribute("aria-label", "حذف جستجوی " + item.query);
+            remove.addEventListener("click", () => {
+                saveSearches(items.filter((_, position) => position !== index));
+                input.focus();
+                showHistory();
+            });
+            row.append(link, remove);
+            results.append(row);
+        }
+        const clear = document.createElement("button");
+        clear.type = "button";
+        clear.textContent = "پاک کردن تاریخچه";
+        clear.addEventListener("click", () => {
+            saveSearches([]);
+            input.focus();
+            close();
+        });
+        results.append(clear);
+    }
+    form.addEventListener("submit", () => {
+        const query = input.value.trim().slice(0, 120);
+        if (!query) return;
+        saveSearches([{query, time: Date.now()}, ...searches().filter(item => item.query !== query)].slice(0, 6));
+    });
+    input.addEventListener("focus", showHistory);
+    input.addEventListener("input", () => {
         close();
         const q = input.value.trim();
+        if (!q) { showHistory(); return; }
         if (q.length < 2) return;
         timer = setTimeout(async () => {
-            controller = new AbortController();
+            const request = new AbortController();
+            controller = request;
+            status("در حال جستجو…");
             try {
-                const response = await fetch(form.dataset.url + "?" + new URLSearchParams({q}), {signal: controller.signal});
-                if (!response.ok) return;
+                const response = await fetch(form.dataset.url + "?" + new URLSearchParams({q}), {signal: request.signal});
+                if (!response.ok) throw new Error();
                 const data = await response.json();
-                if (input.value.trim() !== q) return;
+                if (request.signal.aborted || input.value.trim() !== q) return;
+                results.replaceChildren();
+                if (!data.results.length) status("محصولی پیدا نشد.");
                 for (const item of data.results) {
                     const link = document.createElement("a");
                     link.href = item.url;
-                    link.textContent = item.title;
+                    if (item.image) {
+                        const image = document.createElement("img");
+                        image.src = item.image;
+                        image.alt = "";
+                        image.width = image.height = 36;
+                        link.append(image);
+                    }
+                    const detail = item.price ? item.price + " تومان" : item.available ? "موجود" : "غیرقابل خرید";
+                    link.append(item.title + " · " + item.department + " · " + detail);
                     results.append(link);
                 }
-                results.hidden = !results.childElementCount;
-            } catch (e) { if (e.name !== "AbortError") close(); }
+                const seeAll = document.createElement("a");
+                const url = new URL(form.action);
+                url.searchParams.set("q", q);
+                seeAll.href = url.href;
+                seeAll.textContent = "مشاهدهٔ همهٔ نتایج";
+                results.append(seeAll);
+                results.hidden = false;
+            } catch {
+                if (!request.signal.aborted) status("پیشنهادها در دسترس نیستند. جستجو را ارسال کنید.");
+            }
         }, 250);
     });
-    form.addEventListener("keydown", e => { if (e.key === "Escape") {clearTimeout(timer); controller?.abort(); close();} });
-    document.addEventListener("click", e => { if (!form.contains(e.target)) {clearTimeout(timer); controller?.abort(); close();} });
+    form.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            if (!results.hidden) input.focus();
+            close();
+        }
+        if (results.hidden || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
+        const links = [...results.querySelectorAll("a")];
+        if (!links.length) return;
+        event.preventDefault();
+        const index = links.indexOf(document.activeElement);
+        const next = index < 0 ? (event.key === "ArrowDown" ? 0 : links.length - 1)
+            : (index + (event.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+        links[next].focus();
+    });
+    document.addEventListener("click", event => { if (!form.contains(event.target)) close(); });
 }
 const filter = document.querySelector("[data-filters]");
 if (filter) {
@@ -142,6 +236,12 @@ function initializeGallery(root) {
     scope.querySelector("[data-enhanced-quantity]").hidden = false;
     purchaseQuantity.hidden = true;
     scope.querySelectorAll("[data-enhancement-fallback]").forEach(el => el.hidden = true);
+    const mobile = document.querySelector("[data-mobile-purchase]");
+    const mobileAdd = mobile?.querySelector("[data-mobile-add]");
+    const mobileChoose = mobile?.querySelector("[data-mobile-choose]");
+    const price = scope.querySelector("#detail-price");
+    const stock = scope.querySelector("#detail-stock");
+    const sku = scope.querySelector("#detail-sku");
     let resolved = purchase.elements.variant.value, revision = 0;
     let controller;
     function sync() {
@@ -149,7 +249,18 @@ function initializeGallery(root) {
         purchaseQuantity.value = quantity.value;
         purchaseQuantity.max = quantity.max;
         steps.forEach(button => button.disabled = quantity.disabled);
-        submit.disabled = !resolved || quantity.disabled;
+        submit.disabled = !resolved || quantity.disabled || purchase.dataset.submitting === "true";
+        if (mobile) {
+            mobile.querySelector("[data-mobile-price]").textContent = price.textContent.trim();
+            const label = resolved && variant.selectedOptions?.[0]?.textContent.trim();
+            mobile.querySelector("[data-mobile-stock]").textContent =
+                [label, stock.textContent.trim()].filter(Boolean).join(" · ");
+            if (mobileAdd) {
+                mobileAdd.hidden = !resolved || quantity.disabled;
+                mobileAdd.disabled = submit.disabled;
+                mobileChoose.hidden = !mobileAdd.hidden;
+            }
+        }
     }
     variant.addEventListener("change", async () => {
         const current = ++revision;
@@ -157,9 +268,6 @@ function initializeGallery(root) {
         controller = new AbortController();
         resolved = "";
         quantity.disabled = true;
-        const price = scope.querySelector("#detail-price");
-        const stock = scope.querySelector("#detail-stock");
-        const sku = scope.querySelector("#detail-sku");
         price.textContent = "در حال بررسی…";
         stock.textContent = "در حال بررسی مدل";
         sku.textContent = "";
@@ -199,6 +307,7 @@ function initializeGallery(root) {
         if (!quantity.disabled) quantity.value = clamp(Number(quantity.value) + Number(button.dataset.step));
         sync();
     }));
+    purchase.addEventListener("purchase:submitting", sync);
     sync();
 }
 function initializeGalleries() {
@@ -363,5 +472,290 @@ for (const name of ["htmx:sendError", "htmx:responseError", "htmx:timeout"]) {
             page.prepend(status);
         }
         status.textContent = "ارتباط برقرار نشد؛ صفحه را تازه کنید و دوباره تلاش کنید.";
+    });
+}
+
+// Use the original purchase form for both desktop and mobile submissions.
+document.addEventListener("submit", event => {
+    const form = event.target;
+    if (!form.matches("[data-single-purchase]") || event.defaultPrevented) return;
+    if (form.dataset.submitting === "true") {
+        event.preventDefault();
+        return;
+    }
+    form.dataset.submitting = "true";
+    const button = form.querySelector('button[type="submit"]');
+    if (button && !button.disabled) {
+        button.disabled = true;
+        button.dataset.purchaseLocked = "";
+    }
+    form.dispatchEvent(new Event("purchase:submitting"));
+});
+window.addEventListener("pageshow", () => {
+    for (const form of document.querySelectorAll("[data-single-purchase][data-submitting]")) {
+        delete form.dataset.submitting;
+        for (const button of form.querySelectorAll("[data-purchase-locked]")) {
+            button.disabled = false;
+            delete button.dataset.purchaseLocked;
+        }
+        form.dispatchEvent(new Event("purchase:submitting"));
+    }
+});
+
+// Links retain their ordinary destinations when dialogs or fetch are unavailable.
+if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal) {
+    const panel = document.createElement("dialog");
+    panel.className = "store-panel";
+    panel.setAttribute("aria-label", "نمای سریع فروشگاه");
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.textContent = "بستن";
+    const content = document.createElement("div");
+    content.setAttribute("aria-live", "polite");
+    panel.append(dismiss, content);
+    document.body.append(panel);
+    let request, opener, mutating = false;
+    const fragmentFrom = html => new DOMParser().parseFromString(html, "text/html").body;
+    function replacePanel(fragment) {
+        content.replaceChildren(...fragment.childNodes);
+    }
+    function syncCartCount(fragment) {
+        const count = fragment.querySelector("[data-mini-cart-count]")?.textContent;
+        if (count === undefined) return;
+        for (const id of ["desktop-cart-count", "mobile-cart-count"]) {
+            const counter = document.getElementById(id);
+            if (counter) counter.textContent = count;
+        }
+    }
+    panel.addEventListener("change", event => {
+        if (event.target.matches("[data-quick-variant] select") && event.target.value) {
+            event.target.form.requestSubmit();
+        }
+    });
+    panel.addEventListener("click", event => {
+        const step = event.target.closest("[data-mini-step]");
+        if (!step || mutating) return;
+        const form = step.form;
+        const input = form.elements.quantity;
+        const value = Number(input.value);
+        const next = Math.max(Number(input.min), Math.min(Number(input.max), value + Number(step.dataset.miniStep)));
+        if (next !== value) {
+            input.value = next;
+            form.requestSubmit();
+        }
+    });
+    panel.addEventListener("submit", async event => {
+        const form = event.target;
+        const changingVariant = form.matches("[data-quick-variant]");
+        if (!changingVariant && !form.matches("[data-mini-cart-mutation]")) {
+            if (form.matches("[data-single-purchase]") && content.getAttribute("aria-busy") === "true") {
+                event.preventDefault();
+            }
+            return;
+        }
+        event.preventDefault();
+        if (mutating) return;
+        const data = new FormData(form);
+        const url = new URL(form.action);
+        let options;
+        let signal;
+        const active = document.activeElement;
+        if (changingVariant) {
+            request?.abort();
+            request = new AbortController();
+            signal = request.signal;
+            url.search = new URLSearchParams(data).toString();
+            options = {headers: {"HX-Request": "true"}, signal};
+        } else {
+            mutating = true;
+            options = {method: "POST", headers: {"X-AWIM-Mini-Cart": "1"}, body: data};
+        }
+        const controls = [...content.querySelectorAll(changingVariant
+            ? "button:not(:disabled), button[data-variant-busy]"
+            : "button:not(:disabled), input:not(:disabled)")];
+        for (const control of controls) {
+            control.disabled = true;
+            if (changingVariant) control.dataset.variantBusy = "";
+        }
+        content.setAttribute("aria-busy", "true");
+        try {
+            const response = await fetch(url, options);
+            if (response.redirected || (!response.ok && response.status !== 422)) throw new Error();
+            const fragment = fragmentFrom(await response.text());
+            if (signal?.aborted) return;
+            if (!changingVariant) syncCartCount(fragment);
+            if (panel.open) {
+                replacePanel(fragment);
+                if (changingVariant) content.querySelector("[data-quick-variant] select")?.focus();
+                else dismiss.focus();
+            }
+        } catch {
+            if (signal?.aborted) return;
+            const error = document.createElement("p");
+            error.setAttribute("role", "alert");
+            error.textContent = changingVariant ? "بارگیری مدل انجام نشد." : "نتیجهٔ به‌روزرسانی مشخص نیست. سبد خرید را دوباره باز کنید.";
+            content.querySelector("[data-panel-error]")?.remove();
+            error.dataset.panelError = "";
+            content.prepend(error);
+            // Do not retry an uncertain cart write.
+            if (changingVariant && active?.isConnected) active.focus();
+            if (!changingVariant) return;
+        } finally {
+            if (!changingVariant) mutating = false;
+            if (!signal?.aborted) {
+                content.removeAttribute("aria-busy");
+                if (changingVariant) for (const control of controls) {
+                    delete control.dataset.variantBusy;
+                    control.disabled = false;
+                }
+            }
+        }
+    });
+    dismiss.addEventListener("click", () => panel.close());
+    panel.addEventListener("close", () => {
+        request?.abort();
+        opener?.focus();
+    });
+    document.addEventListener("click", async event => {
+        const link = event.target.closest("a[data-store-panel], a[data-store-panel-url]");
+        if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (mutating) return;
+        request?.abort();
+        request = new AbortController();
+        const signal = request.signal;
+        opener = link;
+        content.removeAttribute("aria-busy");
+        content.textContent = "در حال بارگیری…";
+        if (!panel.open) panel.showModal();
+        dismiss.focus();
+        try {
+            const response = await fetch(link.dataset.storePanelUrl || link.href, {
+                headers: {"HX-Request": "true"}, signal,
+            });
+            if (!response.ok) throw new Error();
+            const fragment = new DOMParser().parseFromString(await response.text(), "text/html");
+            if (!signal.aborted) content.replaceChildren(...fragment.body.childNodes);
+        } catch {
+            if (signal.aborted) return;
+            const fallback = document.createElement("a");
+            fallback.href = link.href;
+            fallback.textContent = "باز کردن صفحه";
+            content.replaceChildren("بارگیری انجام نشد. ", fallback);
+        }
+    });
+}
+
+const recent = document.querySelector("[data-recent-products]");
+if (recent) {
+    const key = "awim.recent-products";
+    const controller = new AbortController();
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        const slugs = Array.isArray(saved) ? saved.filter(slug => typeof slug === "string" && /^[a-z0-9-]{1,120}$/.test(slug)).slice(0, 8) : [];
+        const current = recent.dataset.slug;
+        localStorage.setItem(key, JSON.stringify([...new Set([current, ...slugs])].slice(0, 8)));
+        const query = new URLSearchParams(slugs.filter(slug => slug !== current).map(slug => ["product", slug]));
+        if (query.size) {
+            fetch(recent.dataset.url + "?" + query, {signal: controller.signal})
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (controller.signal.aborted || !data?.results.length) return;
+                    const list = recent.querySelector("ul");
+                    for (const product of data.results) {
+                        const li = document.createElement("li");
+                        const a = document.createElement("a");
+                        a.href = product.url;
+                        a.textContent = product.title;
+                        li.append(a);
+                        list.append(li);
+                    }
+                    recent.hidden = false;
+                }).catch(() => {});
+        }
+        recent.querySelector("[data-clear-recent]").addEventListener("click", () => {
+            controller.abort();
+            try { localStorage.removeItem(key); } catch {}
+            recent.hidden = true;
+        });
+    } catch { /* Storage can be disabled. */ }
+}
+
+const comparisonForm = document.querySelector("#compare-products");
+const comparisonKey = "awim.comparison";
+function comparedSlugs() {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(comparisonKey) || "[]");
+        if (Array.isArray(saved)) return saved.filter(slug => typeof slug === "string").slice(0, 4);
+    } catch {}
+    return [];
+}
+function saveComparison(slugs) {
+    try { sessionStorage.setItem(comparisonKey, JSON.stringify(slugs)); } catch {}
+}
+if (comparisonForm) {
+    const field = 'input[form="compare-products"][name="product"]';
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    comparisonForm.append(status);
+    let selected = comparedSlugs();
+    function syncComparison() {
+        document.querySelectorAll(field).forEach(input => { input.checked = selected.includes(input.value); });
+        status.textContent = selected.length ? faDigits(selected.length) + " محصول انتخاب شده" : "";
+    }
+    syncComparison();
+    document.addEventListener("htmx:afterSwap", syncComparison);
+    document.addEventListener("change", event => {
+        if (!event.target.matches(field)) return;
+        const input = event.target;
+        if (input.checked && selected.length >= 4) {
+            input.checked = false;
+            status.textContent = "حداکثر چهار محصول را می‌توان انتخاب کرد.";
+            return;
+        }
+        selected = input.checked ? [...new Set([...selected, input.value])]
+            : selected.filter(slug => slug !== input.value);
+        saveComparison(selected);
+        syncComparison();
+    });
+    comparisonForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const url = new URL(comparisonForm.action);
+        selected.forEach(slug => url.searchParams.append("product", slug));
+        location.assign(url);
+    });
+}
+document.addEventListener("click", event => {
+    const open = event.target.closest("a[data-open-comparison]");
+    if (open && !event.defaultPrevented && !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        const slugs = comparedSlugs();
+        if (slugs.length) {
+            event.preventDefault();
+            const url = new URL(open.href);
+            slugs.forEach(slug => url.searchParams.append("product", slug));
+            location.assign(url);
+        }
+    }
+    const remove = event.target.closest("[data-remove-comparison]");
+    if (remove) saveComparison(comparedSlugs().filter(slug => slug !== remove.dataset.removeComparison));
+    if (event.target.closest("[data-clear-comparison]")) saveComparison([]);
+});
+
+const share = document.querySelector("[data-share-product]");
+if (share && (navigator.share || navigator.clipboard?.writeText)) {
+    share.hidden = false;
+    share.addEventListener("click", async () => {
+        const url = document.querySelector('link[rel="canonical"]')?.href
+            || new URL(location.pathname, location.origin).href;
+        const status = document.querySelector("[data-share-status]");
+        try {
+            if (navigator.share) await navigator.share({title: document.title, url});
+            else {
+                await navigator.clipboard.writeText(url);
+                status.textContent = "پیوند محصول کپی شد.";
+            }
+        } catch (error) {
+            if (error.name !== "AbortError") status.textContent = "اشتراک‌گذاری انجام نشد.";
+        }
     });
 }
