@@ -1,9 +1,9 @@
-{% extends "base.html" %}
-{% block title %}ارسال فرم انجام نشد{% endblock %}
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Form submission failed" %}{% endblock %}
 {% block content %}
   <section class="account-card mx-auto max-w-lg">
-    <h1 class="mb-4 text-2xl font-bold">ارسال فرم انجام نشد</h1>
-    <p class="mb-5">صفحهٔ فرم را دوباره باز کنید و سپس اطلاعات را ارسال کنید.</p>
-    <a class="account-link" href="{% url 'home' %}">بازگشت به فروشگاه</a>
+    <h1 class="mb-4 text-2xl font-bold">{% translate "Form submission failed" %}</h1>
+    <p class="mb-5">{% translate "Reopen the form page and submit your information again." %}</p>
+    <a class="account-link" href="{% url 'home' %}">{% translate "Return to the store" %}</a>
   </section>
 {% endblock %}

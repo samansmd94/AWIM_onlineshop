@@ -126,3 +126,7 @@ Never restore over original data during rehearsal.
 - Approve SMS provider and external delivery testing; no console fallback.
 - Real shipping configuration, merchandise photography and legal/privacy/returns
   approval; operational ownership and incident procedure.
+
+## AWIM Phase 3.3 translation assets
+
+The application runtime image copies `locale/fa/LC_MESSAGES/` with the reviewed `django.po`, `djangojs.po` and compiled MO files. Validate and regenerate both compiled catalogs before build using the [Phase 3.3 workflow](awim/phase-3.3.md). CI verifies the compiled artifacts before running tests. Production runtime does not need gettext tools or writable translation files; catalog changes are released with source and require a worker restart. The metadata migration rollout against development requires separate owner authorization. The current managed session could not access the Docker daemon; build-only verification remains owner-local.

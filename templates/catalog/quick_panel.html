@@ -1,36 +1,36 @@
-{% load storefront %}
+{% load i18n %}{% load storefront %}
 <section>
   <h2>{{ item.product.title }}</h2>
   {% if item.image %}<img src="{{ selected.image|default:item.image.file.url }}" alt="{{ item.image.alt }}" width="240" height="240">{% endif %}
   <p>{{ item.product.summary }}</p>
   {% if item.product.development_preview %}
-  <p>{% if item.price %}قیمت مرجع: {{ item.price.effective|toman }} تومان{% else %}قیمت در انتظار تأیید{% endif %}</p>
-  {% elif item.price and not selected %}<p>{{ item.price.effective|toman }} تومان</p>{% endif %}
-  {% if not item.available %}<p>ناموجود برای خرید</p>{% endif %}
+  <p>{% if item.price %}{% blocktranslate with price=item.price.effective|toman %}Reference price: {{ price }} Toman{% endblocktranslate %}{% else %}{% translate "Price pending verification" %}{% endif %}</p>
+  {% elif item.price and not selected %}<p>{% blocktranslate with price=item.price.effective|toman %}{{ price }} Toman{% endblocktranslate %}</p>{% endif %}
+  {% if not item.available %}<p>{% translate "Unavailable for purchase" %}</p>{% endif %}
   {% if specifications %}<dl>{% for spec in specifications %}<dt>{{ spec.value.attribute.name }}</dt><dd>{{ spec.value.name }}</dd>{% endfor %}</dl>{% endif %}
   {% include "shopping/favorite.html" with product=item.product favorite_class="store-button" %}
-  <a href="{% url 'catalog:compare' %}?product={{ item.product.slug|urlencode }}">مقایسه محصول</a>
+  <a href="{% url 'catalog:compare' %}?product={{ item.product.slug|urlencode }}">{% translate "Compare product" %}</a>
   {% if item.product.selling_enabled and not item.product.development_preview %}
   {% if item.product.kind == "variable" %}
   <form method="get" action="{% url 'catalog:quick' item.product.slug %}" data-quick-variant>
-    <label>انتخاب مدل <select name="variant" required>
-      <option value="">مدل را انتخاب کنید</option>
-      {% for variant in variants %}<option value="{{ variant.id }}" {% if variant.id == selected.id %}selected{% endif %}>{{ variant.label }}{% if not variant.stock %} — ناموجود{% endif %}</option>{% endfor %}
+    <label>{% translate "Select variant" %} <select name="variant" required>
+      <option value="">{% translate "Select a variant" %}</option>
+      {% for variant in variants %}<option value="{{ variant.id }}" {% if variant.id == selected.id %}selected{% endif %}>{{ variant.label }}{% if not variant.stock %} {% translate "— Out of stock" %}{% endif %}</option>{% endfor %}
     </select></label>
-    <button type="submit">نمایش مدل</button>
+    <button type="submit">{% translate "Show variant" %}</button>
   </form>
   {% endif %}
-  {% if invalid_variant %}<p role="alert">مدل انتخاب‌شده در دسترس نیست.</p>{% endif %}
-  {% if selected %}<p role="status">{{ selected.price|toman }} تومان · {% if selected.stock %}موجود{% else %}ناموجود برای خرید{% endif %}</p>{% endif %}
+  {% if invalid_variant %}<p role="alert">{% translate "The selected variant is unavailable." %}</p>{% endif %}
+  {% if selected %}<p role="status">{% blocktranslate with price=selected.price|toman %}{{ price }} Toman{% endblocktranslate %} · {% if selected.stock %}{% translate "In stock" %}{% else %}{% translate "Unavailable for purchase" %}{% endif %}</p>{% endif %}
   {% if selected.stock %}
   <form method="post" data-single-purchase action="{% url 'cart:action' 'add' %}">
     {% csrf_token %}
     <input type="hidden" name="product" value="{{ item.product.pk }}">
     <input type="hidden" name="variant" value="{{ selected.id }}">
-    <label>تعداد <input type="number" name="quantity" min="1" max="{{ selected.stock }}" value="1" required></label>
-    <button class="store-button" type="submit">افزودن به سبد خرید</button>
+    <label>{% translate "Quantity" %} <input type="number" name="quantity" min="1" max="{{ selected.stock }}" value="1" required></label>
+    <button class="store-button" type="submit">{% translate "Add to shopping cart" %}</button>
   </form>
   {% endif %}
   {% endif %}
-  <a class="store-button" href="{% url 'catalog:detail' item.product.slug %}">{% if item.available and not item.variant %}انتخاب مدل در جزئیات محصول{% else %}جزئیات محصول{% endif %}</a>
+  <a class="store-button" href="{% url 'catalog:detail' item.product.slug %}">{% if item.available and not item.variant %}{% translate "Select a variant on the product detail page" %}{% else %}{% translate "Product details" %}{% endif %}</a>
 </section>

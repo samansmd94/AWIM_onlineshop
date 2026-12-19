@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from django.conf import settings
+from django.utils.translation import gettext as _
 
 from .models import MockReceipt
 
@@ -48,5 +49,5 @@ def gateway():
         )
 
     if settings.PAYMENT_MODE != "mock" or not settings.PAYMENT_ALLOW_MOCK:
-        raise ValueError("درگاه پرداخت فعال نیست.")
+        raise ValueError(_("The payment gateway is disabled."))
     return MockGateway()

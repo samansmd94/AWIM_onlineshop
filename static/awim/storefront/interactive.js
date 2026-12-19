@@ -1,3 +1,4 @@
+globalThis.gettext ??= message => message;
 (() => {
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
@@ -147,7 +148,7 @@
         if (selection !== version || !switcher.isConnected) return;
         content.removeAttribute("aria-busy");
         requested = active;
-        status.textContent = "تصاویر این بخش بارگذاری نشد. برای مشاهده، از پیوند بخش استفاده کنید.";
+        status.textContent = gettext("Images for this department could not be loaded. Use the department link to browse.");
         if (!status.querySelector("a")) {
           const fallback = choices[keys.indexOf(key)].cloneNode(true);
           status.append(" ", fallback);

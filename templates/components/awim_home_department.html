@@ -1,4 +1,4 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <section class="vacuum-scene" data-motion-scene="vacuum" aria-labelledby="vacuum-title">
   <div class="vacuum-frame">
     <div class="vacuum-objects" aria-hidden="true">
@@ -7,15 +7,15 @@
       <img class="vacuum-head" src="{% static 'awim/storefront/motion/vacuum-head.webp' %}" alt="" width="490" height="1086">
     </div>
     <div class="vacuum-copy">
-      <h1 id="vacuum-title">خانه و<br>آشپزخانه</h1>
-      <p>ابزار و لوازم برای خانه و کارهای روزمره.</p>
-      <a class="motion-action" href="#department-products">مشاهده محصولات <span aria-hidden="true">↓</span></a>
+      <h1 id="vacuum-title">{% translate "Home and" %}<br>{% translate "Kitchen" %}</h1>
+      <p>{% translate "Tools and essentials for home and everyday tasks." %}</p>
+      <a class="motion-action" href="#department-products">{% translate "View products" %} <span aria-hidden="true">↓</span></a>
     </div>
   </div>
 </section>
 {% if subcategories %}
-<nav class="department-links" aria-label="بخش‌های خانه و آشپزخانه">
-  <h2>بخش‌های خانه و آشپزخانه</h2>
+<nav class="department-links" aria-label="{% translate "Home and kitchen departments" %}">
+  <h2>{% translate "Home and kitchen departments" %}</h2>
   {% for item in subcategories %}<a href="{% url 'catalog:category' item.slug %}">{{ item.name }}</a>{% endfor %}
 </nav>
 {% endif %}

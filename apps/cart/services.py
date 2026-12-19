@@ -3,6 +3,7 @@ import uuid
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import DatabaseError, transaction
+from django.utils.translation import gettext
 
 from apps.catalog.models import Product, Variant
 from apps.catalog.queries import public_products
@@ -29,7 +30,7 @@ def line_limit():
 def number(value):
     value = str(value).translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
     if not value.isascii() or not value.isdecimal() or len(value) > 18 or int(value) < 1:
-        raise ShoppingError("مقدار واردشده معتبر نیست.")
+        raise ShoppingError(gettext("The entered value is invalid."))
     return int(value)
 
 
@@ -73,11 +74,11 @@ def eligible(pk, quantity, product_id=None):
         .first()
     )
     if not v or (product_id is not None and v.product_id != product_id):
-        raise ShoppingError("این محصول در حال حاضر قابل خرید نیست.")
+        raise ShoppingError(gettext("This product is currently unavailable for purchase."))
     from apps.orders.services import available
 
     if quantity < 1 or quantity > min(limit(), available(v)):
-        raise ShoppingError("تعداد درخواستی بیشتر از موجودی یا سقف مجاز است.")
+        raise ShoppingError(gettext("The requested quantity exceeds stock or the allowed limit."))
     return v
 
 
@@ -103,11 +104,11 @@ def mutate(request, action, pk=None, qty=None, product_id=None):
         lines.pop(pk, None)
     else:
         if action == "update" and pk not in lines:
-            raise ShoppingError("کالا در سبد خرید شما نیست.")
+            raise ShoppingError(gettext("The item is not in your cart."))
         target = qty + lines.get(pk, 0) if action == "add" else qty
         v = eligible(pk, target, product_id)
         if pk not in lines and len(lines) >= line_limit():
-            raise ShoppingError("ظرفیت سبد خرید تکمیل است.")
+            raise ShoppingError(gettext("The cart is full."))
         lines[pk] = target
     if not user.is_authenticated:
         save_guest(request.session, lines)
@@ -136,13 +137,13 @@ def merge(user, session):
     try:
         token = uuid.UUID(session[KEY]["token"])
     except (KeyError, ValueError, TypeError):
-        raise ShoppingError("سبد مهمان معتبر نیست.") from None
+        raise ShoppingError(gettext("The guest cart is invalid.")) from None
     lock_customer(user)
     receipt, created = MergeReceipt.objects.get_or_create(
         token=token, defaults={"customer_id": user.pk}
     )
     if receipt.customer_id != user.pk:
-        raise ShoppingError("سبد مهمان قبلاً استفاده شده است.")
+        raise ShoppingError(gettext("The guest cart has already been used."))
     if not created:
         return []
     cart, _ = Cart.objects.get_or_create(customer_id=user.pk)
@@ -151,12 +152,14 @@ def merge(user, session):
     for pk, qty in lines.items():
         v = Variant.objects.filter(pk=pk).first()
         if not v or (pk not in existing and len(existing) >= line_limit()):
-            warnings.append("یک کالا به دلیل حذف یا محدودیت ظرفیت ادغام نشد.")
+            warnings.append(
+                gettext("An item was not merged because it was removed or the cart was full.")
+            )
             continue
         requested = existing.get(pk, 0) + qty
         target = min(limit(), requested)
         if target != requested:
-            warnings.append("تعداد کالا هنگام ادغام به سقف مجاز محدود شد.")
+            warnings.append(gettext("Item quantity was limited to the maximum during merge."))
         try:
             eligible(pk, target)
         except ShoppingError:
@@ -165,9 +168,9 @@ def merge(user, session):
                 from apps.orders.services import available
 
                 target = min(target, available(current))
-                warnings.append("تعداد کالا هنگام ادغام اصلاح شد.")
+                warnings.append(gettext("Item quantity was adjusted during merge."))
             except ShoppingError:
-                warnings.append("یک کالا در سبد باقی ماند اما قابل خرید نیست.")
+                warnings.append(gettext("An item remains in the cart but cannot be purchased."))
         CartItem.objects.update_or_create(
             cart=cart,
             variant_id=pk,
@@ -185,10 +188,10 @@ def saved_mutation(request, action, pk):
     if action == "save":
         qty = quantities(request).get(pk)
         if not qty or not Variant.objects.filter(pk=pk).exists():
-            raise ShoppingError("کالا در سبد خرید موجود نیست.")
+            raise ShoppingError(gettext("The item is not present in the cart."))
         total = qty + (saved.quantity if saved else 0)
         if total > limit():
-            raise ShoppingError("تعداد بیش از سقف مجاز است.")
+            raise ShoppingError(gettext("The quantity exceeds the allowed limit."))
         SavedItem.objects.update_or_create(
             customer_id=customer_id, variant_id=pk, defaults={"quantity": total}
         )
@@ -198,7 +201,7 @@ def saved_mutation(request, action, pk):
             mutate(request, "add", pk, saved.quantity)
         saved.delete()
     else:
-        raise ShoppingError("کالا در فهرست ذخیره‌شده نیست.")
+        raise ShoppingError(gettext("The item is not in saved items."))
 
 
 def recover_merge(request):
@@ -213,7 +216,7 @@ def recover_merge(request):
         for warning in merge(request.user, request.session):
             messages.warning(request, warning)
     except (DatabaseError, ShoppingError):
-        messages.warning(request, "ادغام سبد خرید انجام نشد. لطفاً دوباره تلاش کنید.")
+        messages.warning(request, gettext("Cart merge failed. Please try again."))
         return False
     request.session.pop(KEY, None)
     request.session.pop(MERGE_OWNER, None)
@@ -224,5 +227,5 @@ def recover_merge(request):
         elif intent.get("action") == "save":
             saved_mutation(request, "save", number(intent.get("pk")))
     except (ShoppingError, DatabaseError):
-        messages.warning(request, "عملیات ذخیره‌شده انجام نشد. لطفاً دوباره تلاش کنید.")
+        messages.warning(request, gettext("The saved-item operation failed. Please try again."))
     return True

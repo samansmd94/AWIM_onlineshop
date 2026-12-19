@@ -3,6 +3,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Exists, OuterRef, Prefetch, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_safe
 
 from apps.accounts.views import customer_required
@@ -39,7 +40,7 @@ def public_context(request, product):
     for review in page:
         snapshot = review.evidence.order.customer_snapshot
         surname = snapshot.get("last_name", "").strip()
-        review.public_name = (snapshot.get("first_name", "").strip() or "خریدار") + (
+        review.public_name = (snapshot.get("first_name", "").strip() or _("Buyer")) + (
             " " + surname[0] + "." if surname else ""
         )
         review.variation = historical_variation(review.evidence.snapshot)
@@ -83,7 +84,7 @@ def form(request, product_id):
         except ValidationError as exc:
             form.add_error(None, exc)
         else:
-            messages.success(request, "نظر شما برای بررسی ارسال شد.")
+            messages.success(request, _("Your review was submitted for moderation."))
             return redirect("reviews:history")
     return render(
         request,
@@ -159,6 +160,6 @@ def withdrawal(request, pk):
     )
     if request.method == "POST":
         withdraw(request.customer_identity, review.pk)
-        messages.success(request, "نظر شما پس گرفته شد.")
+        messages.success(request, _("Your review was withdrawn."))
         return redirect("reviews:history")
     return render(request, "reviews/withdraw.html", {"review": review})

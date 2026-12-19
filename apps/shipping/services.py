@@ -1,4 +1,5 @@
 from django.db import connection
+from django.utils.translation import gettext
 
 from .models import City, CityRate, ProvinceRate
 
@@ -23,12 +24,12 @@ def quote(city_id, subtotal):
         .first()
     )
     if not city:
-        raise ShippingError("مقصد ارسال معتبر نیست.")
+        raise ShippingError(gettext("The shipping destination is invalid."))
     rate = CityRate.objects.filter(city=city).first()
     if rate is None:
         rate = ProvinceRate.objects.filter(province=city.province).first()
     if rate is None or not rate.enabled:
-        raise ShippingError("ارسال به این مقصد در حال حاضر امکان‌پذیر نیست.")
+        raise ShippingError(gettext("Shipping to this destination is currently unavailable."))
     return {
         "fee": 0
         if rate.free_threshold is not None and subtotal >= rate.free_threshold

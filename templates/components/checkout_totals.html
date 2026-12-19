@@ -1,7 +1,7 @@
-{% load storefront %}
+{% load i18n %}{% load storefront %}
 <dl class="checkout-totals">
-<div><dt>جمع کالاها:</dt> <dd>{{ subtotal|toman }} تومان</dd></div>
-<div><dt>تخفیف:</dt> <dd>{{ discount|toman }} تومان</dd></div>
-<div><dt>ارسال:</dt> <dd>{{ fee|toman }} تومان{% if fee == 0 %} (رایگان){% endif %}</dd></div>
-<div class="shopping-total"><dt>مبلغ نهایی:</dt> <dd>{{ total|toman }} تومان</dd></div>
+<div><dt>{% translate "Items subtotal:" %}</dt> <dd>{% blocktranslate with price=subtotal|toman %}{{ price }} Toman{% endblocktranslate %}</dd></div>
+<div><dt>{% translate "Discount:" %}</dt> <dd>{% blocktranslate with price=discount|toman %}{{ price }} Toman{% endblocktranslate %}</dd></div>
+<div><dt>{% translate "Shipping:" %}</dt> <dd>{% blocktranslate with price=fee|toman %}{{ price }} Toman{% endblocktranslate %}{% if fee == 0 %} {% translate "(Free)" %}{% endif %}</dd></div>
+<div class="shopping-total"><dt>{% translate "Final amount:" %}</dt> <dd>{% blocktranslate with price=total|toman %}{{ price }} Toman{% endblocktranslate %}</dd></div>
 </dl>

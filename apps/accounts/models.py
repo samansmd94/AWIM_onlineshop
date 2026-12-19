@@ -51,12 +51,12 @@ class UserManager(BaseUserManager):
 class User(AbstractUser):
     username = None
     mobile = models.CharField(
-        _("شماره موبایل"),
+        _("Mobile number"),
         max_length=11,
         unique=True,
         help_text=MOBILE_HELP_TEXT,
         validators=[canonical_mobile],
-        error_messages={"unique": _("این شماره موبایل قبلاً ثبت شده است.")},
+        error_messages={"unique": _("This mobile number is already registered.")},
     )
     mobile_verified_at = models.DateTimeField(null=True, blank=True, editable=False)
 
@@ -79,8 +79,8 @@ class User(AbstractUser):
         super().clean_fields(exclude=exclude)
 
     class Meta:
-        verbose_name = _("کاربر")
-        verbose_name_plural = _("کاربران")
+        verbose_name = _("User")
+        verbose_name_plural = _("Users")
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(mobile__regex=DOMESTIC_MOBILE_PATTERN),
@@ -89,28 +89,32 @@ class User(AbstractUser):
         ]
 
 
-postal_code_validator = RegexValidator(r"\A[0-9]{10}\Z", "کد پستی باید ده رقم باشد.")
+postal_code_validator = RegexValidator(
+    r"\A[0-9]{10}\Z", _("The postal code must contain ten digits.")
+)
 
 
 class Address(models.Model):
     owner = models.ForeignKey(
-        "accounts.User", on_delete=models.CASCADE, related_name="addresses", verbose_name="کاربر"
+        "accounts.User", on_delete=models.CASCADE, related_name="addresses", verbose_name=_("User")
     )
-    recipient = models.CharField("نام گیرنده", max_length=150)
-    mobile = models.CharField("موبایل گیرنده", max_length=11, validators=[canonical_mobile])
-    city = models.ForeignKey("shipping.City", on_delete=models.PROTECT, verbose_name="شهر")
+    recipient = models.CharField(_("Recipient name"), max_length=150)
+    mobile = models.CharField(
+        _("Recipient mobile number"), max_length=11, validators=[canonical_mobile]
+    )
+    city = models.ForeignKey("shipping.City", on_delete=models.PROTECT, verbose_name=_("City"))
     postal_code = models.CharField(
-        "کد پستی",
+        _("Postal code"),
         max_length=10,
         validators=[postal_code_validator],
     )
-    street = models.CharField("نشانی کامل", max_length=400)
-    is_default = models.BooleanField("نشانی پیش‌فرض", default=False)
+    street = models.CharField(_("Full address"), max_length=400)
+    is_default = models.BooleanField(_("Default shipping address"), default=False)
 
     class Meta:
         ordering = ["-is_default", "pk"]
-        verbose_name = "نشانی"
-        verbose_name_plural = "نشانی‌ها"
+        verbose_name = _("Address")
+        verbose_name_plural = _("Addresses")
         constraints = [
             models.UniqueConstraint(
                 fields=["owner"],

@@ -1,6 +1,7 @@
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class ShippingConfig(AppConfig):
     name = "apps.shipping"
-    verbose_name = "مناطق ارسال"
+    verbose_name = _("Shipping regions")

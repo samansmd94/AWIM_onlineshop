@@ -1,25 +1,25 @@
-{% extends 'accounts/account_layout.html' %}{% load storefront order_dates %}
+{% extends 'accounts/account_layout.html' %}{% load i18n %}{% load storefront order_dates %}
 {% block account_content %}
 <section class="order-history">
-<h1 id="account-title">سفارش‌های من</h1>
+<h1 id="account-title">{% translate "My orders" %}</h1>
 <form method="get" class="order-filters">
-<label>شماره سفارش<input name="q" value="{{ q }}" placeholder="GJ-ORD-000001" dir="ltr"></label>
-<label>وضعیت پرداخت<select name="payment"><option value="">همه</option>{% for value,label in payment_choices %}<option value="{{ value }}"{% if payment == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-<label>وضعیت سفارش<select name="fulfillment"><option value="">همه</option>{% for value,label in fulfillment_choices %}<option value="{{ value }}"{% if fulfillment == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-<button class="account-primary" type="submit">جستجو</button><a class="account-secondary" href="{% url 'orders:history' %}">پاک کردن فیلترها</a>
+<label>{% translate "Order number" %}<input name="q" value="{{ q }}" placeholder="GJ-ORD-000001" dir="ltr"></label>
+<label>{% translate "Payment status" %}<select name="payment"><option value="">{% translate "All" %}</option>{% for value,label in payment_choices %}<option value="{{ value }}"{% if payment == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>{% translate "Order status" %}<select name="fulfillment"><option value="">{% translate "All" %}</option>{% for value,label in fulfillment_choices %}<option value="{{ value }}"{% if fulfillment == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<button class="account-primary" type="submit">{% translate "Search" %}</button><a class="account-secondary" href="{% url 'orders:history' %}">{% translate "Clear filters" %}</a>
 </form>
 {% if page.object_list %}
-<table class="order-history-table"><thead><tr><th scope="col">شماره سفارش</th><th scope="col">تاریخ ثبت سفارش</th><th scope="col">تعداد کالاها</th><th scope="col">مبلغ کل</th><th scope="col">وضعیت پرداخت</th><th scope="col">وضعیت سفارش</th><th scope="col">عملیات</th></tr></thead>
+<table class="order-history-table"><thead><tr><th scope="col">{% translate "Order number" %}</th><th scope="col">{% translate "Order date" %}</th><th scope="col">{% translate "Number of items" %}</th><th scope="col">{% translate "Total amount" %}</th><th scope="col">{% translate "Payment status" %}</th><th scope="col">{% translate "Order status" %}</th><th scope="col">{% translate "Action" %}</th></tr></thead>
 <tbody>{% for order in page %}<tr>
-<td data-label="شماره سفارش"><bdi>{{ order.reference|fa_number }}</bdi></td>
-<td data-label="تاریخ ثبت سفارش">{{ order.created_at|jalali_datetime }}</td>
-<td data-label="تعداد کالاها">{{ order.units|default:0|fa_number }}</td>
-<td data-label="مبلغ کل">{{ order.total|toman }} تومان</td>
-<td data-label="وضعیت پرداخت"><span class="checkout-badge">{% if order.attempt_state == 'reconcile' %}نیازمند بررسی{% elif order.attempt_state == 'unknown' or order.attempt_state == 'requesting' %}در انتظار بررسی{% else %}{% if order.attempt_state == 'failed' %}ناموفق{% elif order.attempt_state == 'cancelled' %}پرداخت لغو شد{% else %}{{ order.get_payment_display }}{% endif %}{% endif %}</span></td>
-<td data-label="وضعیت سفارش"><span class="checkout-badge">{{ order.get_fulfillment_display }}</span></td>
-<td data-label="عملیات"><a class="account-secondary" href="{% url 'orders:detail' order.pk %}">مشاهده جزئیات <span class="sr-only">{{ order.reference|fa_number }}</span></a>{% if order.can_continue %}<a class="account-primary" href="{% url 'orders:detail' order.pk %}">ادامه پرداخت</a>{% endif %}</td>
+<td data-label="{% translate "Order number" %}"><bdi>{{ order.reference|fa_number }}</bdi></td>
+<td data-label="{% translate "Order date" %}">{{ order.created_at|jalali_datetime }}</td>
+<td data-label="{% translate "Number of items" %}">{{ order.units|default:0|fa_number }}</td>
+<td data-label="{% translate "Total amount" %}">{% blocktranslate with price=order.total|toman %}{{ price }} Toman{% endblocktranslate %}</td>
+<td data-label="{% translate "Payment status" %}"><span class="checkout-badge">{% if order.attempt_state == 'reconcile' %}{% translate "Requires review" %}{% elif order.attempt_state == 'unknown' or order.attempt_state == 'requesting' %}{% translate "Pending review" %}{% else %}{% if order.attempt_state == 'failed' %}{% translate "Failed" %}{% elif order.attempt_state == 'cancelled' %}{% translate "Payment cancelled" %}{% else %}{{ order.get_payment_display }}{% endif %}{% endif %}</span></td>
+<td data-label="{% translate "Order status" %}"><span class="checkout-badge">{{ order.get_fulfillment_display }}</span></td>
+<td data-label="{% translate "Action" %}"><a class="account-secondary" href="{% url 'orders:detail' order.pk %}">{% translate "View details" %} <span class="sr-only">{{ order.reference|fa_number }}</span></a>{% if order.can_continue %}<a class="account-primary" href="{% url 'orders:detail' order.pk %}">{% translate "Continue payment" %}</a>{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
-{% else %}<p class="checkout-inset">{% if filtered %}سفارشی مطابق جستجو یافت نشد.{% else %}هنوز سفارشی ثبت نشده است.{% endif %}</p>{% endif %}
-<nav class="order-pages" aria-label="صفحات سفارش‌ها">{% if page.has_previous %}<a class="account-secondary" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page.previous_page_number }}">قبلی</a>{% endif %}<span>صفحه {{ page.number|fa_number }} از {{ page.paginator.num_pages|fa_number }}</span>{% if page.has_next %}<a class="account-secondary" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page.next_page_number }}">بعدی</a>{% endif %}</nav>
+{% else %}<p class="checkout-inset">{% if filtered %}{% translate "No order matched the search." %}{% else %}{% translate "No orders have been placed yet." %}{% endif %}</p>{% endif %}
+<nav class="order-pages" aria-label="{% translate "Order pages" %}">{% if page.has_previous %}<a class="account-secondary" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}<span>{% blocktranslate with page=page.number|fa_number total=page.paginator.num_pages|fa_number %}Page {{ page }} of {{ total }}{% endblocktranslate %}</span>{% if page.has_next %}<a class="account-secondary" href="?{% if filters %}{{ filters }}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}</nav>
 </section>
 {% endblock %}

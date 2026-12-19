@@ -1,25 +1,26 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Province(models.Model):
-    name = models.CharField("نام استان", max_length=100, unique=True)
+    name = models.CharField(_("Province name"), max_length=100, unique=True)
 
-    is_active = models.BooleanField("فعال", default=True)
+    is_active = models.BooleanField(_("Active"), default=True)
 
     def __str__(self):
         return self.name
 
     class Meta:
         ordering = ["name"]
-        verbose_name = "استان"
-        verbose_name_plural = "استان‌ها"
+        verbose_name = _("Province")
+        verbose_name_plural = _("Provinces")
 
 
 class City(models.Model):
-    province = models.ForeignKey(Province, on_delete=models.PROTECT, verbose_name="استان")
-    name = models.CharField("نام شهر", max_length=100)
+    province = models.ForeignKey(Province, on_delete=models.PROTECT, verbose_name=_("Province"))
+    name = models.CharField(_("City name"), max_length=100)
 
-    is_active = models.BooleanField("فعال", default=True)
+    is_active = models.BooleanField(_("Active"), default=True)
 
     def __str__(self):
         return f"{self.province}، {self.name}"
@@ -29,35 +30,39 @@ class City(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["province", "name"], name="shipping_unique_city")
         ]
-        verbose_name = "شهر"
-        verbose_name_plural = "شهرها"
+        verbose_name = _("City")
+        verbose_name_plural = _("Cities")
 
 
 class ProvinceRate(models.Model):
-    province = models.OneToOneField(Province, on_delete=models.PROTECT, verbose_name="استان")
-    enabled = models.BooleanField("ارسال مجاز", default=True)
-    fee = models.PositiveIntegerField("هزینه ارسال (تومان)")
-    free_threshold = models.PositiveIntegerField("حد ارسال رایگان", null=True, blank=True)
-    estimate = models.CharField("زمان تقریبی ارسال", max_length=150, blank=True)
+    province = models.OneToOneField(Province, on_delete=models.PROTECT, verbose_name=_("Province"))
+    enabled = models.BooleanField(_("Shipping permitted"), default=True)
+    fee = models.PositiveIntegerField(_("Shipping cost (Toman)"))
+    free_threshold = models.PositiveIntegerField(
+        _("Free shipping threshold"), null=True, blank=True
+    )
+    estimate = models.CharField(_("Estimated shipping time"), max_length=150, blank=True)
 
     def __str__(self):
         return self.province.name
 
     class Meta:
-        verbose_name = "تعرفه استان"
-        verbose_name_plural = "تعرفه‌های استان"
+        verbose_name = _("Province rate")
+        verbose_name_plural = _("Province rates")
 
 
 class CityRate(models.Model):
-    city = models.OneToOneField(City, on_delete=models.PROTECT, verbose_name="شهر")
-    enabled = models.BooleanField("ارسال مجاز", default=True)
-    fee = models.PositiveIntegerField("هزینه ارسال (تومان)")
-    free_threshold = models.PositiveIntegerField("حد ارسال رایگان", null=True, blank=True)
-    estimate = models.CharField("زمان تقریبی ارسال", max_length=150, blank=True)
+    city = models.OneToOneField(City, on_delete=models.PROTECT, verbose_name=_("City"))
+    enabled = models.BooleanField(_("Shipping permitted"), default=True)
+    fee = models.PositiveIntegerField(_("Shipping cost (Toman)"))
+    free_threshold = models.PositiveIntegerField(
+        _("Free shipping threshold"), null=True, blank=True
+    )
+    estimate = models.CharField(_("Estimated shipping time"), max_length=150, blank=True)
 
     def __str__(self):
         return f"{self.city.name} — {self.city.province.name}"
 
     class Meta:
-        verbose_name = "تعرفه شهر"
-        verbose_name_plural = "تعرفه‌های شهر"
+        verbose_name = _("City rate")
+        verbose_name_plural = _("City rates")

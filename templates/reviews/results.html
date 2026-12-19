@@ -1,14 +1,14 @@
-{% load storefront order_dates %}
+{% load i18n %}{% load storefront order_dates %}
 <div id="review-results">
 {% for review in review_page %}<article class="review-card">
 <header>
 <strong>{{ review.public_name }}</strong>
 <span class="muted">{{ review.published.approved_at|jalali_datetime }}</span>
 </header>
-<p class="review-verified">✓ خریدار تأیید شده</p>
-<p class="review-stars" aria-label="{{ review.published.rating|fa_number }} ستاره">{% for n in "12345" %}{% if forloop.counter <= review.published.rating %}★{% else %}☆{% endif %}{% endfor %}</p>{% if review.variation %}<p class="muted">{{ review.variation }}</p>{% endif %}{% if review.published.title %}<h3>{{ review.published.title }}</h3>{% endif %}{% if review.published.body %}<p class="review-text">{{ review.published.body }}</p>{% endif %}{% if review.reply.body %}<aside class="review-reply">
-<strong>پاسخ آویم</strong>
+<p class="review-verified">✓ {% translate "Verified buyer" %}</p>
+<p class="review-stars" aria-label="{% blocktranslate with rating=review.published.rating|fa_number %}{{ rating }} stars{% endblocktranslate %}">{% for n in "12345" %}{% if forloop.counter <= review.published.rating %}★{% else %}☆{% endif %}{% endfor %}</p>{% if review.variation %}<p class="muted">{{ review.variation }}</p>{% endif %}{% if review.published.title %}<h3>{{ review.published.title }}</h3>{% endif %}{% if review.published.body %}<p class="review-text">{{ review.published.body }}</p>{% endif %}{% if review.reply.body %}<aside class="review-reply">
+<strong>{% translate "AWIM reply" %}</strong>
 <p class="review-text">{{ review.reply.body }}</p>
-</aside>{% endif %}</article>{% empty %}<p>نظری مطابق این فیلتر یافت نشد.</p>{% endfor %}
-<nav aria-label="صفحه‌های نظرات">{% if review_page.has_previous %}<a hx-get="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.previous_page_number }}" hx-target="#review-results" hx-swap="outerHTML show:none" hx-indicator="#review-loading" hx-sync="#reviews:replace" href="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.previous_page_number }}{% if selected %}&amp;variant={{ selected.id }}{% endif %}#reviews">قبلی</a>{% endif %} {{ review_page.number|fa_number }} {% if review_page.has_next %}<a hx-get="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.next_page_number }}" hx-target="#review-results" hx-swap="outerHTML show:none" hx-indicator="#review-loading" hx-sync="#reviews:replace" href="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.next_page_number }}{% if selected %}&amp;variant={{ selected.id }}{% endif %}#reviews">بعدی</a>{% endif %}</nav>
+</aside>{% endif %}</article>{% empty %}<p>{% translate "No reviews matched this filter." %}</p>{% endfor %}
+<nav aria-label="{% translate "Review pages" %}">{% if review_page.has_previous %}<a hx-get="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.previous_page_number }}" hx-target="#review-results" hx-swap="outerHTML show:none" hx-indicator="#review-loading" hx-sync="#reviews:replace" href="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.previous_page_number }}{% if selected %}&amp;variant={{ selected.id }}{% endif %}#reviews">{% translate "Previous" %}</a>{% endif %} {{ review_page.number|fa_number }} {% if review_page.has_next %}<a hx-get="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.next_page_number }}" hx-target="#review-results" hx-swap="outerHTML show:none" hx-indicator="#review-loading" hx-sync="#reviews:replace" href="?rating={{ review_filter|default_if_none:'' }}&amp;review_page={{ review_page.next_page_number }}{% if selected %}&amp;variant={{ selected.id }}{% endif %}#reviews">{% translate "Next" %}</a>{% endif %}</nav>
 </div>

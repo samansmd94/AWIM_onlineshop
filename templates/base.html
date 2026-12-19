@@ -1,4 +1,4 @@
-{% load static storefront %}
+{% load i18n %}{% load static storefront %}
 {% page_seo as seo %}
 <!doctype html>
 <html lang="fa" dir="rtl" data-awim>
@@ -26,11 +26,12 @@
   <link rel="stylesheet" href="{% static 'awim/design-system/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'awim/storefront/store.css' %}">
   <link rel="stylesheet" href="{% static 'awim/storefront/interactive.css' %}">
+  <script defer src="{% url 'javascript-catalog' %}"></script>
   <script defer src="{% static 'awim/storefront/interactive.js' %}"></script>
   {% block page_assets %}{% endblock %}
 </head>
 <body class="flex min-h-screen flex-col bg-canvas font-sans text-ink">
-  <a class="sr-only focus:not-sr-only" href="#main">رفتن به محتوای اصلی</a>
+  <a class="sr-only focus:not-sr-only" href="#main">{% translate "Skip to main content" %}</a>
   {% include "components/header.html" %}
   <main id="main" tabindex="-1" class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-8 {% block main_class %}{% endblock %}">
     {% include "components/toasts.html" %}

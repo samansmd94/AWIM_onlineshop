@@ -29,8 +29,8 @@
 {% if change and not is_popup %}
   <ul class="object-tools">
     {% block object-tools-items %}
-      {% if has_delete_permission %}<li><a href="{% url 'admin:catalog_product_delete' original.pk %}">حذف محصول</a></li>{% endif %}
-      {% if has_change_permission %}<li><a href="{% url 'admin:catalog_product_reconfigure' original.pk %}">اصلاح ترکیب یا تبدیل محصول</a></li>{% endif %}
+      {% if has_delete_permission %}<li><a href="{% url 'admin:catalog_product_delete' original.pk %}">{% translate "Delete product" %}</a></li>{% endif %}
+      {% if has_change_permission %}<li><a href="{% url 'admin:catalog_product_reconfigure' original.pk %}">{% translate "Correct product combination or type" %}</a></li>{% endif %}
       {% change_form_object_tools %}
     {% endblock %}
   </ul>
@@ -43,7 +43,7 @@
 {% if save_on_top %}{% block submit_buttons_top %}{% submit_row %}{% endblock %}{% endif %}
 {% if errors %}
     <p class="errornote">
-    {% if errors|length == 1 %}لطفاً خطای زیر را برطرف کنید.{% else %}لطفاً خطاهای زیر را برطرف کنید.{% endif %}
+    {% if errors|length == 1 %}{% translate "Please correct the error below." %}{% else %}{% translate "Please correct the errors below." %}{% endif %}
     </p>
     {{ adminform.form.non_field_errors }}
 {% endif %}
@@ -63,8 +63,8 @@
 {% endblock %}
 
 {% block after_related_objects %}
-<noscript><p>برای افزودن تنوع، تصویر یا تخفیف ابتدا تغییرات فعلی را ذخیره کنید.</p>
-<p><a href="?add_variant=1">افزودن تنوع محصول</a> · <a href="?add_image=1">افزودن تصویر</a> · <a href="?add_discount=1">افزودن تخفیف</a></p></noscript>
+<noscript><p>{% translate "Save your current changes before adding a variant, image or discount." %}</p>
+<p><a href="?add_variant=1">{% translate "Add product variant" %}</a> · <a href="?add_image=1">{% translate "Add image" %}</a> · <a href="?add_discount=1">{% translate "Add discount" %}</a></p></noscript>
 {% endblock %}
 
 {% block submit_buttons_bottom %}{% submit_row %}{% endblock %}

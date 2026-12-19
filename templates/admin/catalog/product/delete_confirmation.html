@@ -1,16 +1,16 @@
-{% extends "admin/delete_confirmation.html" %}
+{% extends "admin/delete_confirmation.html" %}{% load i18n %}
 {% load admin_urls %}
-{% block delete_forbidden %}<p>مجوز حذف محصول یا وابستگی‌های آن را ندارید.</p>{{ perms_lacking|unordered_list }}{% endblock %}
-{% block delete_protected %}<p>حذف محصول «{{ object }}» به دلیل وجود روابط محافظت‌شده مجاز نیست. می‌توانید محصول را بایگانی کنید.</p>{{ protected|unordered_list }}
+{% block delete_forbidden %}<p>{% translate "You do not have permission to delete the product or its dependencies." %}</p>{{ perms_lacking|unordered_list }}{% endblock %}
+{% block delete_protected %}<p>{% blocktranslate with product=object %}Product “{{ product }}” cannot be deleted because it has protected relationships. You can archive the product.{% endblocktranslate %}</p>{{ protected|unordered_list }}
 {% if can_archive %}
-<form method="post">{% csrf_token %}<button type="submit" name="confirm_archive" value="yes">بایگانی محصول</button></form>
+<form method="post">{% csrf_token %}<button type="submit" name="confirm_archive" value="yes">{% translate "Archive product" %}</button></form>
 {% endif %}
-<a href="{% url 'admin:catalog_product_change' object.pk %}">انصراف</a>{% endblock %}
+<a href="{% url 'admin:catalog_product_change' object.pk %}">{% translate "Cancel" %}</a>{% endblock %}
 {% block delete_confirm %}
-<p>آیا از حذف محصول «{{ object }}» ({{ object.catalog_sku }}) مطمئن هستید؟ حذف دائمی و غیرقابل بازگشت است. فایل‌های رسانه‌ای حذف نمی‌شوند.</p>
-<p>تنوع‌ها، مشخصات، تصاویر ثبت‌شده و تخفیف‌های متعلق به این محصول حذف می‌شوند؛ دسته‌ها، ویژگی‌ها و فایل‌های فیزیکی باقی می‌مانند.</p>
+<p>{% blocktranslate with product=object sku=object.catalog_sku %}Are you sure you want to delete “{{ product }}” ({{ sku }})? Deletion is permanent and irreversible. Media files will remain.{% endblocktranslate %}</p>
+<p>{% translate "Variants, specifications, recorded images and discounts belonging to this product will be deleted; categories, attributes and physical files will remain." %}</p>
 <form method="post">{% csrf_token %}<input type="hidden" name="post" value="yes">
-<input type="submit" value="بله، حذف محصول">
-<a class="button" href="{% url 'admin:catalog_product_change' object.pk %}">انصراف</a>
+<input type="submit" value="{% translate "Yes, delete product" %}">
+<a class="button" href="{% url 'admin:catalog_product_change' object.pk %}">{% translate "Cancel" %}</a>
 </form>
 {% endblock %}

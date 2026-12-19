@@ -18,6 +18,7 @@ COPY deploy/requirements-gunicorn.txt /tmp/requirements-gunicorn.txt
 RUN uv pip install --python /app/.venv/bin/python --require-hashes --only-binary :all: -r /tmp/requirements-gunicorn.txt
 COPY apps apps
 COPY config config
+COPY locale locale
 COPY templates templates
 COPY manage.py manage.py
 COPY static static

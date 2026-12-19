@@ -1,8 +1,8 @@
-{% extends "admin/base_site.html" %}
+{% extends "admin/base_site.html" %}{% load i18n %}
 {% block content %}
 <h2>{{ product }}</h2>
-<p>ابتدا محصول را به پیش‌نویس تغییر دهید. فقط ترکیب همان کالا اصلاح می‌شود؛ شناسهٔ داخلی، کد کالا، قیمت، موجودی، تصاویر و تخفیف‌ها حفظ می‌شوند. تبدیل محصول دارای چند تنوع به ساده مجاز نیست.</p>
-<p>در تبدیل ساده به متغیر کد مستقل جدید برای محصول ایجاد می‌شود؛ در تبدیل متغیر به ساده کد مستقل محصول کنار گذاشته می‌شود و کد همان کالای قابل فروش باقی می‌ماند.</p>
+<p>{% translate "First change the product to draft. Only the combination of the same item is corrected; its internal identifier, item code, price, stock, images and discounts are preserved. A product with multiple variants cannot be converted to simple." %}</p>
+<p>{% translate "Converting simple to variable creates a new independent product code; converting variable to simple retires the independent product code and retains the code of the same sellable item." %}</p>
 <ul>{% for variant in variants %}<li>{{ variant.pk }} — {{ variant.sku }} — {% for value in variant.values.all %}{{ value }} {% endfor %}</li>{% endfor %}</ul>
-<form method="post">{% csrf_token %}{{ form.as_p }}<input type="submit" value="تأیید اصلاح ترکیب"><a href="{% url 'admin:catalog_product_change' product.pk %}">انصراف</a></form>
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="submit" value="{% translate "Confirm combination correction" %}"><a href="{% url 'admin:catalog_product_change' product.pk %}">{% translate "Cancel" %}</a></form>
 {% endblock %}

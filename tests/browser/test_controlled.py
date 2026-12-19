@@ -2220,12 +2220,31 @@ def test_awim_homepage_scene_controls_and_responsive_layout(browser, site, javas
         expect(page.locator('[data-department="home"]')).to_have_attribute("href", home)
         for width in (320, 375, 390, 430, 768, 1024, 1440, 1920):
             page.set_viewport_size({"width": width, "height": 900})
+            page.evaluate("async () => { await document.fonts.ready; }")
+            if javascript:
+                # The motion script measures the header on the next animation frame,
+                # including in reduced-motion mode. Its height changes the hero size.
+                page.wait_for_function(
+                    """() => {
+                        const header = document.querySelector('.glass-header');
+                        const measured = document.documentElement.style
+                            .getPropertyValue('--motion-header');
+                        return parseFloat(measured) === header.getBoundingClientRect().height;
+                    }"""
+                )
             assert page.evaluate("document.documentElement.scrollWidth") == width
             if width <= 680:
                 tiles = page.locator(".motion-departments [data-department]")
-                assert tiles.evaluate_all(
-                    "(tiles) => tiles.map(tile => tile.dataset.department)"
-                ) == [
+                # Read every rectangle in a single layout snapshot. Individual
+                # bounding_box calls can straddle a resize or font-driven reflow.
+                layout = tiles.evaluate_all(
+                    """tiles => tiles.map(tile => ({
+                        department: tile.dataset.department,
+                        box: tile.getBoundingClientRect().toJSON(),
+                        visible: getComputedStyle(tile).visibility === 'visible',
+                    }))"""
+                )
+                assert [tile["department"] for tile in layout] == [
                     "home",
                     "electronics",
                     "fashion",
@@ -2235,11 +2254,12 @@ def test_awim_homepage_scene_controls_and_responsive_layout(browser, site, javas
                     "bags",
                     "gifts",
                 ]
-                boxes = [tile.bounding_box() for tile in tiles.all()]
-                assert all(boxes)
+                boxes = [tile["box"] for tile in layout]
+                assert all(tile["visible"] for tile in layout)
+                assert all(box["width"] > 0 and box["height"] > 0 for box in boxes)
                 assert boxes[0]["width"] == boxes[7]["width"]
                 for first, second in ((1, 2), (3, 4), (5, 6)):
-                    assert boxes[first]["y"] == boxes[second]["y"]
+                    assert boxes[first]["y"] == boxes[second]["y"], (width, layout)
                     assert abs(boxes[first]["width"] - boxes[second]["width"]) < 1
                     assert boxes[first]["x"] > boxes[second]["x"]
             header = page.locator(".site-nav")

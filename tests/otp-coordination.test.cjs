@@ -3,13 +3,17 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
 const source = fs.readFileSync("static/accounts/otp-auto.js", "utf8");
+const catalog = fs.readFileSync("locale/fa/LC_MESSAGES/djangojs.po", "utf8");
+const messages = new Map([...catalog.matchAll(/^msgid (".+")\nmsgstr (".+")$/gm)].map(
+  ([, id, value]) => [JSON.parse(id), JSON.parse(value)]
+));
 function harness(value = "", defaultValue = "") {
   const handlers = {}, submissions = [], redirects = [];
   const input = {value, defaultValue, readOnly:false, getAttribute:()=>null, setAttribute(){}, focus(){}, select(){}, addEventListener(n,f){handlers[n]=f}};
   const status = {id:"otp-status", setAttribute(){}, textContent:""};
   const retry = {hidden:true, focus(){}}, fallback={hidden:false};
   const form = {dataset:{}, elements:{code:input}, action:"/account/verify/", querySelector(s){return {"[data-otp-fallback]":fallback,"[data-otp-status]":status,"[data-otp-retry]":retry}[s]}, querySelectorAll:()=>[], setAttribute(){}, removeAttribute(){}, addEventListener(n,f){handlers[n]=f}};
-  const context={window:{fetch:true},document:{querySelector:s=>s==="[data-otp-auto]"?form:null},FormData:class{set(k,v){this[k]=v}},fetch:(url,opts)=>new Promise((resolve,reject)=>submissions.push({resolve,reject,code:opts.body.code})),location:{assign:x=>redirects.push(x)},DOMParser:class{parseFromString(){return {querySelectorAll:()=>[{textContent:"رمز واردشده معتبر نیست."}]}}}};
+  const context={gettext:message=>messages.get(message) ?? message,window:{fetch:true},document:{querySelector:s=>s==="[data-otp-auto]"?form:null},FormData:class{set(k,v){this[k]=v}},fetch:(url,opts)=>new Promise((resolve,reject)=>submissions.push({resolve,reject,code:opts.body.code})),location:{assign:x=>redirects.push(x)},DOMParser:class{parseFromString(){return {querySelectorAll:()=>[{textContent:"رمز واردشده معتبر نیست."}]}}}};
   vm.runInNewContext(source,context);
   return {input,status,retry,fallback,submissions,redirects,handlers};
 }

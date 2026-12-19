@@ -1,11 +1,11 @@
-{% extends "accounts/account_layout.html" %}
-{% block title %}خروج از حساب کاربری{% endblock %}
+{% extends "accounts/account_layout.html" %}{% load i18n %}
+{% block title %}{% translate "Sign out of your account" %}{% endblock %}
 {% block account_content %}
-  <h1 id="account-title" class="mb-4 text-2xl font-bold">خروج از حساب کاربری</h1>
-  <p class="mb-6">آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟</p>
+  <h1 id="account-title" class="mb-4 text-2xl font-bold">{% translate "Sign out of your account" %}</h1>
+  <p class="mb-6">{% translate "Are you sure you want to sign out of your account?" %}</p>
   <form method="post" action="{% url 'accounts:sign_out' %}" class="flex flex-wrap gap-3" data-confirm-form>
     {% csrf_token %}
-    <a class="account-secondary" href="{% url 'accounts:dashboard' %}">انصراف</a>
-    <button class="account-danger" type="submit">بله، خروج</button>
+    <a class="account-secondary" href="{% url 'accounts:dashboard' %}">{% translate "Cancel" %}</a>
+    <button class="account-danger" type="submit">{% translate "Yes, sign out" %}</button>
   </form>
 {% endblock %}

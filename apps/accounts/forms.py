@@ -13,7 +13,7 @@ from .models import Address, User, postal_code_validator
 class MobileFormField(forms.CharField):
     def __init__(self, *, autocomplete="tel", **kwargs):
         super().__init__(
-            label=_("شماره موبایل"),
+            label=_("Mobile number"),
             help_text=MOBILE_HELP_TEXT,
             strip=False,
             widget=forms.TextInput(
@@ -47,8 +47,8 @@ class OtpRequestForm(forms.Form):
 
 class OtpCodeForm(forms.Form):
     code = forms.CharField(
-        label="رمز یک‌بارمصرف",
-        help_text="هر پنج رقم رمز را وارد یا جای‌گذاری کنید.",
+        label=_("One-time password"),
+        help_text=_("Enter or paste all five code digits."),
         max_length=5,
         widget=forms.TextInput(
             attrs={
@@ -63,7 +63,7 @@ class OtpCodeForm(forms.Form):
     def clean_code(self):
         code = ascii_digits(self.cleaned_data["code"])
         if not re.fullmatch(r"[0-9]{5}", code):
-            raise forms.ValidationError("رمز پنج‌رقمی وارد کنید.")
+            raise forms.ValidationError(_("Enter the five-digit code."))
         return code
 
 
@@ -84,13 +84,15 @@ class CityChoiceField(forms.ModelChoiceField):
 
 class AddressForm(forms.ModelForm):
     province = forms.ModelChoiceField(
-        label="استان", queryset=Province.objects.filter(is_active=True), empty_label="انتخاب استان"
+        label=_("Province"),
+        queryset=Province.objects.filter(is_active=True),
+        empty_label=_("Select province"),
     )
     city = CityChoiceField(
-        label="شهر",
+        label=_("City"),
         queryset=City.objects.none(),
-        empty_label="ابتدا استان را انتخاب کنید",
-        error_messages={"invalid_choice": "شهر معتبر برای استان انتخاب‌شده را انتخاب کنید."},
+        empty_label=_("Select a province first"),
+        error_messages={"invalid_choice": _("Select a valid city for the selected province.")},
     )
 
     def __init__(self, *args, **kwargs):
@@ -105,15 +107,17 @@ class AddressForm(forms.ModelForm):
         field = self.fields["city"]
         field.queryset = active_cities(province)
         field.empty_label = (
-            "انتخاب شهر" if field.queryset.exists() else "شهری برای این استان ثبت نشده است"
+            _("Select city")
+            if field.queryset.exists()
+            else _("No cities are registered for this province")
         )
 
     mobile = MobileFormField()
     postal_code = forms.CharField(
-        label="کد پستی",
+        label=_("Postal code"),
         strip=False,
-        help_text="ده رقم بدون فاصله وارد کنید.",
-        error_messages={"required": "کد پستی را وارد کنید."},
+        help_text=_("Enter ten digits without spaces."),
+        error_messages={"required": _("Enter your postal code.")},
         widget=forms.TextInput(
             attrs={"dir": "ltr", "inputmode": "numeric", "autocomplete": "postal-code"}
         ),

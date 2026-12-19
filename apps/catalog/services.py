@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, OperationalError, connection, transaction
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from .models import Discount, Product, RetiredSKU, Variant, VariantValue, normalized
 
@@ -28,7 +29,7 @@ def sku_code(raw="", *, allow_product=None):
             ):
                 return code
             if manual:
-                raise ValidationError("شناسهٔ کالا تکراری است.")
+                raise ValidationError(gettext("The item identifier is duplicated."))
 
 
 @transaction.atomic
@@ -56,17 +57,21 @@ def assign_parent_sku(product, manual=""):
 def save_variant(variant, values):
     product = Product.objects.select_for_update().get(pk=variant.product_id)
     if product.status == Product.Status.ARCHIVED:
-        raise ValidationError("محصول بایگانی‌شده قابل تغییر نیست.")
+        raise ValidationError(gettext("An archived product cannot be edited."))
     if product.development_preview and (variant.stock or product.selling_enabled):
-        raise ValidationError("پیش‌نمایش توسعه نباید فروش یا موجودی داشته باشد.")
+        raise ValidationError(
+            gettext("Development previews must have selling disabled and no stock.")
+        )
     values = list(values)
     attribute_ids = [value.attribute_id for value in values]
     configured = set(product.variation_attributes.values_list("pk", flat=True))
     expected = configured if product.kind == Product.Kind.VARIABLE else set()
     if len(set(attribute_ids)) != len(attribute_ids) or set(attribute_ids) != expected:
-        raise ValidationError("برای هر ویژگی تنوع محصول دقیقاً یک مقدار انتخاب کنید.")
+        raise ValidationError(
+            gettext("Select exactly one value for each product variant attribute.")
+        )
     if product.kind == Product.Kind.VARIABLE and not values:
-        raise ValidationError("ابتدا ویژگی‌های تنوع محصول را مشخص کنید.")
+        raise ValidationError(gettext("Define the product variant attributes first."))
     variant.signature = hashlib.sha256(
         ",".join(str(pk) for pk in sorted(value.pk for value in values)).encode()
     ).hexdigest()
@@ -74,14 +79,16 @@ def save_variant(variant, values):
     if editing:
         existing = Variant.objects.select_for_update().get(pk=variant.pk)
         if existing.product_id != product.pk or existing.signature != variant.signature:
-            raise ValidationError("محصول و ترکیب کالای موجود قابل تغییر نیست.")
+            raise ValidationError(
+                gettext("The existing item's product and combination cannot be changed.")
+            )
         variant.sku = existing.sku
         variant.stock = existing.stock
         if product.status == Product.Status.PUBLISHED and existing.active and not variant.active:
             if not product.variants.filter(active=True).exclude(pk=variant.pk).exists():
-                raise ValidationError("محصول منتشرشده باید کالای فعال داشته باشد.")
+                raise ValidationError(gettext("A published product must have an active item."))
     elif product.status != Product.Status.DRAFT:
-        raise ValidationError("افزودن کالا فقط در وضعیت پیش‌نویس ممکن است.")
+        raise ValidationError(gettext("Items can only be added in draft status."))
     if not editing:
         shared = product.reserved_sku if product.kind == Product.Kind.SIMPLE else None
         variant.sku = sku_code(shared or variant.sku, allow_product=product.pk if shared else None)
@@ -90,7 +97,9 @@ def save_variant(variant, values):
         with transaction.atomic():
             variant.save()
     except IntegrityError as error:
-        raise ValidationError("شناسه یا ترکیب کالا تکراری است.") from error
+        raise ValidationError(
+            gettext("The item identifier or combination is duplicated.")
+        ) from error
     if not editing:
         VariantValue.objects.bulk_create(
             VariantValue(variant=variant, value=value) for value in values
@@ -103,20 +112,20 @@ def save_variant(variant, values):
 @transaction.atomic
 def adjust_stock(variant_id, *, delta=None, quantity=None):
     if (delta is None) == (quantity is None):
-        raise ValidationError("فقط یک مقدار تغییر یا موجودی نهایی وارد کنید.")
+        raise ValidationError(gettext("Enter either a quantity adjustment or the final stock."))
     value = quantity if delta is None else delta
     if type(value) is not int:
-        raise ValidationError("موجودی باید عدد صحیح باشد.")
+        raise ValidationError(gettext("Stock must be an integer."))
     variant = Variant.objects.select_for_update().get(pk=variant_id)
     stock = quantity if delta is None else variant.stock + delta
     if variant.product.development_preview and stock:
-        raise ValidationError("پیش‌نمایش توسعه نباید موجودی داشته باشد.")
+        raise ValidationError(gettext("Development previews must have no stock."))
     if not 0 <= stock <= 2147483647:
-        raise ValidationError("موجودی خارج از محدودهٔ مجاز است.")
+        raise ValidationError(gettext("Stock is outside the permitted range."))
     from apps.orders.services import reserved
 
     if stock < reserved(variant.pk):
-        raise ValidationError("موجودی کمتر از رزرو فعال است.")
+        raise ValidationError(gettext("Stock is below the active reservation quantity."))
     variant.stock = stock
     variant.save(update_fields=["stock", "updated_at"])
     return variant
@@ -132,13 +141,15 @@ def stock_status(variant):
 def validate_publication(product):
     errors = {}
     if not product.title.strip():
-        errors["title"] = "نام محصول برای انتشار لازم است."
+        errors["title"] = gettext("A product name is required for publication.")
     if not product.slug:
-        errors["slug"] = "نامک برای انتشار لازم است."
+        errors["slug"] = gettext("A slug is required for publication.")
     if not product.primary_category.hierarchy_active():
-        errors["primary_category"] = "دسته و والدهای آن باید فعال باشند."
+        errors["primary_category"] = gettext("The category and its parents must be active.")
     if not product.images.filter(cover=True).exclude(file="").exists():
-        errors["images"] = "تصویر اصلی برای انتشار لازم است. فایل تصویر را دوباره انتخاب کنید."
+        errors["images"] = gettext(
+            "A primary image is required for publication. Select the image file again."
+        )
     if errors:
         raise ValidationError(errors)
     product.full_clean()
@@ -149,26 +160,30 @@ def validate_publication(product):
             or any(v.stock or not v.active for v in variants)
             or not product.catalog_sku
         ):
-            raise ValidationError("پیش‌نمایش باید شناسه داشته باشد و نباید موجودی داشته باشد.")
+            raise ValidationError(
+                gettext("A preview must have an identifier and must have no stock.")
+            )
         return
     variants = list(product.variants.prefetch_related("values__attribute"))
     active = [variant for variant in variants if variant.active]
     if not active or (product.kind == Product.Kind.SIMPLE and len(variants) != 1):
-        raise ValidationError("ترکیب کالاهای قابل فروش برای انتشار معتبر نیست.")
+        raise ValidationError(gettext("The sellable item combination is invalid for publication."))
     attributes = set(product.variation_attributes.values_list("pk", flat=True))
     if (product.kind == Product.Kind.VARIABLE) != bool(attributes):
-        raise ValidationError("ویژگی‌های تنوع با نوع محصول سازگار نیست.")
+        raise ValidationError(gettext("Variant attributes are incompatible with the product type."))
     for variant in variants:
         assigned = [value.attribute_id for value in variant.values.all()]
         if set(assigned) != attributes or len(assigned) != len(attributes):
-            raise ValidationError("ترکیب ویژگی‌های کالا با محصول سازگار نیست.")
+            raise ValidationError(
+                gettext("The item attribute combination is incompatible with the product.")
+            )
 
 
 @transaction.atomic
 def set_status(product_id, status):
     product = Product.objects.select_for_update().get(pk=product_id)
     if status not in Product.Status.values or product.status == Product.Status.ARCHIVED:
-        raise ValidationError("تغییر وضعیت این محصول مجاز نیست.")
+        raise ValidationError(gettext("Changing this product's status is not permitted."))
     if status == Product.Status.PUBLISHED:
         validate_publication(product)
         product.published_at = product.published_at or timezone.now()
@@ -262,26 +277,31 @@ def display_image(product, variant=None):
 def reconfigure_variant(product_id, variant_id, values, confirmed):
     """Explicit correction; never merge, delete or transfer a sellable identity."""
     if not confirmed:
-        raise ValidationError("تأیید تغییر ترکیب الزامی است.")
+        raise ValidationError(gettext("Confirmation of the combination change is required."))
     product = Product.objects.select_for_update().get(pk=product_id)
     if product.status != Product.Status.DRAFT:
-        raise ValidationError("ابتدا محصول را به پیش‌نویس تغییر دهید.")
+        raise ValidationError(gettext("First change the product to draft."))
     variants = list(product.variants.select_for_update())
     variant = next((item for item in variants if item.pk == variant_id), None)
     if variant is None:
-        raise ValidationError("تنوع انتخاب‌شده متعلق به محصول نیست.")
+        raise ValidationError(gettext("The selected variant does not belong to the product."))
     values = list(values)
     attributes = {value.attribute_id for value in values}
     if len(attributes) != len(values):
-        raise ValidationError("برای هر ویژگی فقط یک مقدار انتخاب کنید.")
+        raise ValidationError(gettext("Select only one value for each attribute."))
     configured = set(product.variation_attributes.values_list("pk", flat=True))
     if len(variants) != 1 and attributes != configured:
-        raise ValidationError("تبدیل محصول دارای چند تنوع مجاز نیست؛ موجودی یا شناسه ادغام نمی‌شود.")
+        raise ValidationError(
+            gettext(
+                "Converting a product with multiple variants is not permitted; "
+                "inventory or identifiers cannot be merged."
+            )
+        )
     signature = hashlib.sha256(
         ",".join(str(pk) for pk in sorted(value.pk for value in values)).encode()
     ).hexdigest()
     if product.variants.exclude(pk=variant.pk).filter(signature=signature).exists():
-        raise ValidationError("ترکیب کالا تکراری است.")
+        raise ValidationError(gettext("The item combination is duplicated."))
     if attributes and product.kind == Product.Kind.SIMPLE:
         product.reserved_sku = sku_code()
         product.kind = Product.Kind.VARIABLE
@@ -342,19 +362,19 @@ def catalog_product_deletion_blockers(
                         f"{relation.related_model._meta.label}.{relation.field.name}: "
                         f"{count} referencing {instance._meta.label} #{instance.pk}"
                         if detailed
-                        else "حذف به دلیل وجود روابط تجاری محافظت‌شده مجاز نیست."
+                        else gettext("Deletion is prevented by protected commercial relationships.")
                     )
     # Reject inconsistent cross-product relationships.
     if ProductImage.objects.filter(variant__in=variants).exclude(product=product).exists():
-        blockers.append("تصویر وابسته به محصول دیگری است.")
+        blockers.append(gettext("The image references another product."))
     if Discount.objects.filter(variants__in=variants).exclude(product=product).exists():
-        blockers.append("تخفیف وابسته به محصول دیگری است.")
+        blockers.append(gettext("The discount references another product."))
     if (
         Discount.variants.through.objects.filter(discount__product=product)
         .exclude(variant__product=product)
         .exists()
     ):
-        blockers.append("تخفیف به کالای محصول دیگری وابسته است.")
+        blockers.append(gettext("The discount references an item from another product."))
     return list(dict.fromkeys(blockers))
 
 
@@ -378,8 +398,10 @@ def commercial_deletion_blockers(variants, *, detailed=False):
     blockers = []
     if unresolved:
         blockers.append(
-            "سفارش، پرداخت یا رزرو فعال مانع حذف محصول است. "
-            "ابتدا وضعیت سفارش و پرداخت را از بخش سفارش‌ها تعیین تکلیف کنید."
+            gettext(
+                "An active order, payment or reservation prevents product deletion. "
+                "Resolve the order and payment status in Orders first."
+            )
             + (f" Order IDs: {', '.join(map(str, unresolved))}." if detailed else "")
         )
     for line in lines.filter(variant_id__in=ids):
@@ -391,7 +413,9 @@ def commercial_deletion_blockers(variants, *, detailed=False):
             and str(snapshot.get("variant")) == str(line.variant_id)
         ):
             blockers.append(
-                "اطلاعات تاریخی یکی از اقلام سفارش برای حذف محصول کامل نیست."
+                gettext(
+                    "Historical information for one order item is incomplete for product deletion."
+                )
                 + (f" Order item #{line.pk}." if detailed else "")
             )
     return list(dict.fromkeys(blockers))
@@ -436,18 +460,22 @@ def delete_catalog_product(product_id, *, detach_history=False):
         product.variants.all().delete()
         product.delete()
     except (ProtectedError, RestrictedError) as error:
-        raise ValidationError("حذف به دلیل وجود روابط محافظت‌شده مجاز نیست.") from error
+        raise ValidationError(
+            gettext("Deletion is prevented by protected relationships.")
+        ) from error
     except IntegrityError as error:
         if not detach_history:
             raise
         raise ValidationError(
-            "اطلاعات سفارش یا وابستگی‌های محصول تغییر کرده است. حذف انجام نشد."
+            gettext(
+                "Order information or product dependencies have changed. Deletion did not occur."
+            )
         ) from error
     except OperationalError as error:
         if getattr(error.__cause__, "sqlstate", None) not in {"55P03", "40P01"}:
             raise
         raise ValidationError(
-            "سفارش یا محصول در حال پردازش است. کمی بعد دوباره تلاش کنید."
+            gettext("The order or product is being processed. Try again shortly.")
         ) from error
 
 

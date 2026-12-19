@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load i18n %}
 {% block content %}
   <section class="account-card auth-card mx-auto max-w-lg" aria-labelledby="account-title">
-    <a class="account-link mb-6 inline-block" href="{% url 'home' %}">بازگشت به فروشگاه</a>
+    <a class="account-link mb-6 inline-block" href="{% url 'home' %}">{% translate "Return to the store" %}</a>
     {% block auth_content %}{% endblock %}
   </section>
 {% endblock %}

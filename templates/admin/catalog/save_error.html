@@ -1,5 +1,5 @@
-{% extends "admin/base_site.html" %}
+{% extends "admin/base_site.html" %}{% load i18n %}
 {% block content %}
   <ul class="errorlist" role="alert">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
-  <p>تغییرات ذخیره نشد. برای اصلاح اطلاعات به فرم محصول برگردید.</p>
+  <p>{% translate "Changes were not saved. Return to the product form to correct the information." %}</p>
 {% endblock %}

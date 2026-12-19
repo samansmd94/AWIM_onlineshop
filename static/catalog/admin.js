@@ -1,3 +1,5 @@
+globalThis.gettext ??= message => message;
+globalThis.interpolate ??= (message, values) => message.replace(/%\(([^)]+)\)s/g, (_, key) => values[key]);
 const pricingRows = new Map();
 const pricingFields = ["sku", "price", "quantity", "low_stock_threshold", "current_price"];
 
@@ -37,7 +39,7 @@ function syncPricing() {
             entry = {card, heading, fields};
             pricingRows.set(row, entry);
         }
-        entry.heading.textContent = [...select.selectedOptions].map(option => option.textContent).join("، ") || "تنوع جدید";
+        entry.heading.textContent = [...select.selectedOptions].map(option => option.textContent).join("، ") || gettext("New variant");
         pricing.append(entry.card);
     }
     const variable = rows.length > 0;
@@ -63,7 +65,7 @@ function configureProduct() {
         if (heading) heading.after(descriptive);
     }
     const add = group.querySelector(".add-row a");
-    if (add) add.textContent = "افزودن تنوع محصول";
+    if (add) add.textContent = gettext("Add product variant");
     publication.before(...[images, discounts].filter(Boolean));
     // Restore controls before Django removes and renumbers a row.
     document.addEventListener("click", event => {
@@ -86,18 +88,18 @@ function enhanceOptions(root) {
         const panel = document.createElement("div");
         panel.className = "catalog-option-picker";
         const attr = document.createElement("select");
-        attr.setAttribute("aria-label", "انتخاب ویژگی");
+        attr.setAttribute("aria-label", gettext("Select attribute"));
         const values = document.createElement("select");
-        values.setAttribute("aria-label", "انتخاب مقدار");
+        values.setAttribute("aria-label", gettext("Select value"));
         const button = document.createElement("button");
         button.type = "button";
         const descriptive = select.name === "descriptive_values";
-        button.textContent = descriptive ? "افزودن ویژگی محصول" : "افزودن / جایگزینی";
+        button.textContent = descriptive ? gettext("Add product attribute") : gettext("Add / replace");
         const groups = new Map();
         for (const option of select.options) {
             groups.set(option.dataset.attribute, option.textContent.split(" · ")[0]);
         }
-        attr.add(new Option("انتخاب ویژگی", ""));
+        attr.add(new Option(gettext("Select attribute"), ""));
         for (const [id, label] of groups) attr.add(new Option(label, id));
         function filter() {
             values.replaceChildren();
@@ -115,7 +117,7 @@ function enhanceOptions(root) {
             }
         });
         const current = document.createElement("ul");
-        current.setAttribute("aria-label", descriptive ? "مشخصات توصیفی ثبت‌شده" : "مقادیر انتخاب‌شده");
+        current.setAttribute("aria-label", descriptive ? gettext("Saved descriptive specifications") : gettext("Selected values"));
         if (descriptive) current.setAttribute("aria-live", "polite");
         function renderSelections() {
             current.replaceChildren();
@@ -123,7 +125,7 @@ function enhanceOptions(root) {
                 const item = document.createElement("li");
                 const remove = document.createElement("button");
                 remove.type = "button";
-                remove.textContent = "حذف " + option.textContent;
+                remove.textContent = interpolate(gettext("Remove %(value)s"), {value: option.textContent}, true);
                 remove.addEventListener("click", () => {
                     option.selected = false;
                     renderSelections();
@@ -158,7 +160,7 @@ document.addEventListener("change", event => {
     const image = document.createElement("img");
     image.dataset.localPreview = "";
     image.width = 72;
-    image.alt = "پیش‌نمایش تصویر انتخاب‌شده";
+    image.alt = gettext("Selected image preview");
     image.src = URL.createObjectURL(file);
     container.append(image);
 });
@@ -168,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
     enhanceOptions(document);
     queueMicrotask(() => {
         const add = document.querySelector("#variants-group .add-row a");
-        if (add) add.textContent = "افزودن تنوع محصول";
+        if (add) add.textContent = gettext("Add product variant");
     });
 });
 document.addEventListener("formset:added", event => {
@@ -178,5 +180,5 @@ document.addEventListener("formset:added", event => {
 document.addEventListener("formset:removed", () => queueMicrotask(syncPricing));
 window.addEventListener("load", () => {
     const add = document.querySelector("#variants-group .add-row a");
-    if (add) add.textContent = "افزودن تنوع محصول";
+    if (add) add.textContent = gettext("Add product variant");
 });

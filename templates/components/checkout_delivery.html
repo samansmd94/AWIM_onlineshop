@@ -1,11 +1,11 @@
-{% load storefront %}
+{% load i18n %}{% load storefront %}
 <section class="checkout-inset">
-  <h3>نشانی تحویل</h3>
+  <h3>{% translate "Delivery address" %}</h3>
   <p class="checkout-location">{{ delivery.province }} — {{ delivery.city }}</p>
   <p>{{ delivery.street }}</p>
   <dl class="checkout-facts">
-    <div><dt>گیرنده</dt><dd>{{ delivery.recipient }}</dd></div>
-    <div><dt>موبایل</dt><dd><bdi>{{ delivery.mobile|fa_number }}</bdi></dd></div>
-    <div><dt>کد پستی</dt><dd><bdi>{{ delivery.postal_code|fa_number }}</bdi></dd></div>
+    <div><dt>{% translate "Recipient" %}</dt><dd>{{ delivery.recipient }}</dd></div>
+    <div><dt>{% translate "Mobile" %}</dt><dd><bdi>{{ delivery.mobile|fa_number }}</bdi></dd></div>
+    <div><dt>{% translate "Postal code" %}</dt><dd><bdi>{{ delivery.postal_code|fa_number }}</bdi></dd></div>
   </dl>
 </section>

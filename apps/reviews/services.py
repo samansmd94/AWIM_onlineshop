@@ -4,6 +4,7 @@ from django.db.models import Avg, BigIntegerField, Count, Exists, F, OuterRef, Q
 from django.db.models.fields.json import KeyTextTransform
 from django.db.models.functions import Cast
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.catalog.models import Product
 from apps.orders.models import OrderItem, OrderStatusHistory
@@ -124,10 +125,10 @@ def submit(customer, product, rating, title="", body="", *, edit=False):
     if not evidence or product.status != Product.Status.PUBLISHED:
         raise PermissionDenied
     if type(rating) is not int or not 1 <= rating <= 5:
-        raise ValidationError("امتیاز باید بین یک تا پنج باشد.")
+        raise ValidationError(_("Rating must be between one and five."))
     title, body = title.strip(), body.strip()
     if len(title) > 120 or len(body) > 2000:
-        raise ValidationError("متن نظر بیش از حد مجاز است.")
+        raise ValidationError(_("Review text exceeds the allowed length."))
     review = (
         Review.objects.select_for_update().filter(customer_id=customer.pk, product=product).first()
     )
@@ -136,7 +137,7 @@ def submit(customer, product, rating, title="", body="", *, edit=False):
             raise PermissionDenied
         review = Review.objects.create(customer_id=customer.pk, product=product, evidence=evidence)
     elif not edit and not review.withdrawn_at:
-        raise ValidationError("برای این محصول قبلاً نظر ثبت کرده‌اید.")
+        raise ValidationError(_("You have already reviewed this product."))
     elif edit and review.withdrawn_at:
         raise PermissionDenied
     review.revisions.filter(state="pending").update(state="superseded")
@@ -157,31 +158,31 @@ def moderate(actor, review_id, action, revision_id=None, reason="", reply=""):
     moderator_required(actor)
     review = Review.objects.select_for_update().get(pk=review_id)
     if review.product_id is None and action in {"approve", "restore", "reply"}:
-        raise ValidationError("این محصول از کاتالوگ حذف شده است.")
+        raise ValidationError(_("This product has been removed from the catalog."))
     if review.withdrawn_at:
-        raise ValidationError("نظر پس گرفته شده است.")
+        raise ValidationError(_("The review has been withdrawn."))
     revision = review.revisions.filter(pk=revision_id, state="pending").first()
     evidence = None
     if action == "restore":
         if review.published_id or not reason.strip():
-            raise ValidationError("دلیل بازگردانی لازم است.")
+            raise ValidationError(_("A reason for restoration is required."))
         revision = review.revisions.filter(
             pk=revision_id, state="superseded", approved_at__isnull=False
         ).first()
         evidence = evidence_for(review.customer, review.product)
         if not revision or not evidence:
-            raise ValidationError("نسخه قابل بازگردانی نیست.")
+            raise ValidationError(_("This revision cannot be restored."))
         revision.state = "approved"
         revision.approved_at = timezone.now()
         revision.save(update_fields=["state", "approved_at"])
         review.published = revision
     elif action in ("approve", "reject"):
         if not revision:
-            raise ValidationError("نسخه در انتظار بررسی نیست.")
+            raise ValidationError(_("The revision is not pending moderation."))
         if action == "approve":
             evidence = evidence_for(review.customer, review.product)
             if not evidence:
-                raise ValidationError("خرید معتبر نیست.")
+                raise ValidationError(_("The purchase is invalid."))
             if review.published_id:
                 review.revisions.filter(pk=review.published_id).update(state="superseded")
             revision.state = "approved"
@@ -189,28 +190,28 @@ def moderate(actor, review_id, action, revision_id=None, reason="", reply=""):
             review.published = revision
         else:
             if not reason.strip():
-                raise ValidationError("دلیل رد را وارد کنید.")
+                raise ValidationError(_("Enter a rejection reason."))
             revision.state = "rejected"
         revision.save(update_fields=["state", "approved_at"])
     elif action == "hide":
         if not review.published_id or not reason.strip():
-            raise ValidationError("نظر منتشر شده و دلیل لازم است.")
+            raise ValidationError(_("The review must be published and a reason is required."))
         revision = review.published
         revision.state = "superseded"
         revision.save(update_fields=["state"])
         review.published = None
     elif action in ("reply", "remove_reply"):
         if not review.published_id:
-            raise ValidationError("نظر منتشر نشده است.")
+            raise ValidationError(_("The review is not published."))
         revision = review.published
         reply = reply.strip()
         if action == "reply" and (not reply or len(reply) > 2000):
-            raise ValidationError("متن پاسخ معتبر نیست.")
+            raise ValidationError(_("The reply text is invalid."))
         ReviewReply.objects.create(
             revision=revision, actor=actor, body=reply if action == "reply" else ""
         )
     else:
-        raise ValidationError("عملیات نامعتبر است.")
+        raise ValidationError(_("Invalid action."))
     review.save(update_fields=["published", "updated_at"])
     log(review, actor, action, revision, reason, evidence=evidence)
     return review

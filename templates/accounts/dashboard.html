@@ -1,11 +1,11 @@
-{% extends "accounts/account_layout.html" %}
-{% block title %}حساب کاربری{% endblock %}
+{% extends "accounts/account_layout.html" %}{% load i18n %}
+{% block title %}{% translate "Account" %}{% endblock %}
 {% block account_content %}
-  <h1 id="account-title" class="mb-4 text-2xl font-bold">حساب کاربری</h1>
-  <p class="mb-6 text-stone-600">از اینجا می‌توانید اطلاعات شخصی و نشانی‌های خود را مدیریت کنید.</p>
+  <h1 id="account-title" class="mb-4 text-2xl font-bold">{% translate "Account" %}</h1>
+  <p class="mb-6 text-stone-600">{% translate "Manage your personal information and addresses here." %}</p>
   <div class="flex flex-wrap gap-3">
-    <a class="account-primary" href="{% url 'home' %}">ادامه خرید</a>
-    <a class="account-secondary" href="{% url 'accounts:profile' %}">ویرایش اطلاعات شخصی</a>
-    <a class="button-danger logout-button" href="{% url 'accounts:confirm_sign_out' %}" data-confirm-open="customer-logout">{% include "components/icon.html" with icon="logout" %}خروج از حساب کاربری</a>
+    <a class="account-primary" href="{% url 'home' %}">{% translate "Continue shopping" %}</a>
+    <a class="account-secondary" href="{% url 'accounts:profile' %}">{% translate "Edit personal information" %}</a>
+    <a class="button-danger logout-button" href="{% url 'accounts:confirm_sign_out' %}" data-confirm-open="customer-logout">{% include "components/icon.html" with icon="logout" %}{% translate "Sign out of your account" %}</a>
   </div>
 {% endblock %}

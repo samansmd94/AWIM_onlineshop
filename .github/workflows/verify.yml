@@ -33,6 +33,15 @@ jobs:
       - run: uv sync --locked
       - run: npm ci
       - run: npm run build
+      - name: Validate compiled translation catalogs
+        run: |
+          for domain in django djangojs; do
+            catalog="locale/fa/LC_MESSAGES/${domain}.po"
+            test -z "$(msgattrib --only-fuzzy --no-obsolete "$catalog")"
+            test -z "$(msgattrib --untranslated --no-obsolete "$catalog")"
+            msgfmt --check --check-format -o "/tmp/${domain}.mo" "$catalog"
+            cmp "/tmp/${domain}.mo" "locale/fa/LC_MESSAGES/${domain}.mo"
+          done
       - name: Verify OTP static asset discovery
         run: |
           git ls-files --error-unmatch static/accounts/otp-auto.js

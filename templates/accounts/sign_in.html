@@ -1,12 +1,12 @@
-{% extends "accounts/auth_layout.html" %}
-{% block title %}ورود به حساب کاربری{% endblock %}
+{% extends "accounts/auth_layout.html" %}{% load i18n %}
+{% block title %}{% translate "Sign in to your account" %}{% endblock %}
 {% block auth_content %}
-  <h1 id="account-title" class="text-2xl font-bold">ورود به حساب کاربری</h1>
-  <p class="mt-2 mb-6 text-stone-600">رمز ورود به شماره موبایل شما ارسال می‌شود.</p>
+  <h1 id="account-title" class="text-2xl font-bold">{% translate "Sign in to your account" %}</h1>
+  <p class="mt-2 mb-6 text-stone-600">{% translate "Your sign-in code will be sent to your mobile number." %}</p>
   <form method="post" class="account-form">
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
     {% include "components/form_fields.html" %}
-    <button class="account-primary w-full" type="submit">ارسال رمز یک‌بارمصرف</button>
+    <button class="account-primary w-full" type="submit">{% translate "Send one-time password" %}</button>
   </form>
 {% endblock %}

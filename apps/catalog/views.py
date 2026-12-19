@@ -4,6 +4,7 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext, gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from django.views.decorators.vary import vary_on_headers
@@ -186,11 +187,11 @@ def listing(request, slug=None, offers=False, department=None):
         remaining.setlist("value", [str(pk) for pk in sorted(selected_ids - {value.pk})])
         active_filters.append((str(value), request.path + "?" + remaining.urlencode()))
     for name, label in (
-        ("min", "کمترین قیمت"),
-        ("max", "بیشترین قیمت"),
-        ("available", "موجود برای خرید"),
-        ("discount", "پیشنهاد ویژه"),
-        ("rating", "حداقل امتیاز"),
+        ("min", gettext("Lowest price")),
+        ("max", gettext("Highest price")),
+        ("available", gettext("Available for purchase")),
+        ("discount", gettext("Special offer")),
+        ("rating", gettext("Minimum rating")),
     ):
         if params.get(name):
             remaining = params.copy()
@@ -226,7 +227,13 @@ def listing(request, slug=None, offers=False, department=None):
             if department
             else category.name
             if category
-            else ("پیشنهادهای ویژه" if offers else "جستجوی محصولات" if query else "همه محصولات"),
+            else (
+                gettext("Special offers")
+                if offers
+                else gettext("Search products")
+                if query
+                else gettext("All products")
+            ),
         },
     )
 
@@ -305,15 +312,15 @@ def compare(request):
     error = ""
     items, specifications = [], []
     if len(selected) > 4:
-        error = "حداکثر چهار محصول را می‌توان مقایسه کرد."
+        error = gettext("You can compare up to four products.")
     elif selected:
         at = timezone.now()
         products = prepared(public_products().filter(slug__in=selected), at=at)
         by_slug = {product.slug: product for product in products}
         if len(by_slug) != len(selected):
-            error = "یکی از محصولات انتخاب‌شده در دسترس نیست."
+            error = gettext("One of the selected products is unavailable.")
         elif len({product.primary_category_id for product in by_slug.values()}) != 1:
-            error = "محصولات مقایسه باید از یک دسته باشند."
+            error = gettext("Compared products must belong to the same category.")
         else:
             positions = {by_slug[slug].pk: index for index, slug in enumerate(selected)}
             fields = {}
@@ -331,7 +338,7 @@ def compare(request):
                 all(cells) and label not in identity_labels for label, cells in fields.values()
             )
             if len(selected) > 1 and not shared:
-                error = "برای مقایسه، محصولات باید ویژگی مشترک ثبت‌شده داشته باشند."
+                error = gettext("Products must have a shared recorded attribute to be compared.")
             else:
                 items = [card(by_slug[slug], at) for slug in selected]
                 for item in items:
@@ -360,7 +367,8 @@ def variant_options(product, at):
             {
                 "id": variant.pk,
                 "sku": variant.sku,
-                "label": "، ".join(str(v) for v in variant.values.all()) or "مدل اصلی",
+                "label": "، ".join(str(v) for v in variant.values.all())
+                or gettext("Default variant"),
                 "price": price.effective,
                 "original": price.original,
                 "price_text": toman(price.effective),
@@ -390,7 +398,7 @@ def variant_selection(request, slug):
         None,
     )
     if selected is None:
-        return JsonResponse({"error": "مدل انتخاب‌شده در دسترس نیست."}, status=400)
+        return JsonResponse({"error": gettext("The selected variant is unavailable.")}, status=400)
     return JsonResponse(selected)
 
 
@@ -466,15 +474,36 @@ def detail(request, slug):
 
 PAGES = {
     "about": (
-        "درباره ما",
-        "آویم، دنیایی در حرکت. مجموعه فعلی فروشگاه شامل زیورآلات و اکسسوری است.",
+        gettext_lazy("About us"),
+        gettext_lazy(
+            "AWIM, a world in motion. The current store collection includes "
+            "jewelry and accessories."
+        ),
     ),
-    "contact": ("تماس با ما", "اطلاعات تماس رسمی پس از تأیید مالک فروشگاه منتشر می‌شود."),
-    "faq": ("پرسش‌های متداول", "برای مشاهده قیمت و موجودی، صفحه هر محصول را بررسی کنید."),
-    "shipping": ("ارسال سفارش", "جزئیات ارسال پس از تأیید ضوابط فروشگاه اعلام خواهد شد."),
-    "returns": ("بازگشت کالا", "شرایط بازگشت کالا در دست بررسی و تأیید است."),
-    "privacy": ("حریم خصوصی", "متن نهایی سیاست حریم خصوصی پیش از آغاز فروش تأیید خواهد شد."),
-    "terms": ("شرایط استفاده", "شرایط نهایی خرید و استفاده پیش از آغاز فروش تأیید خواهد شد."),
+    "contact": (
+        gettext_lazy("Contact us"),
+        gettext_lazy("Official contact information will be published after store owner approval."),
+    ),
+    "faq": (
+        gettext_lazy("Frequently asked questions"),
+        gettext_lazy("Check each product page for price and availability."),
+    ),
+    "shipping": (
+        gettext_lazy("Order shipping"),
+        gettext_lazy("Shipping details will be announced after store policies are approved."),
+    ),
+    "returns": (
+        gettext_lazy("Product returns"),
+        gettext_lazy("Product return terms are under review and approval."),
+    ),
+    "privacy": (
+        gettext_lazy("Privacy"),
+        gettext_lazy("The final privacy policy will be approved before sales begin."),
+    ),
+    "terms": (
+        gettext_lazy("Terms of use"),
+        gettext_lazy("Final purchase and usage terms will be approved before sales begin."),
+    ),
 }
 
 

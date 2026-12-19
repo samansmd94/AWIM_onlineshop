@@ -1,4 +1,6 @@
 "use strict";
+globalThis.gettext ??= message => message;
+globalThis.interpolate ??= (message, values) => message.replace(/%\(([^)]+)\)s/g, (_, key) => values[key]);
 for (const form of document.querySelectorAll("[data-search]")) {
     const input = form.querySelector("input");
     const results = form.querySelector("[data-results]");
@@ -30,7 +32,7 @@ for (const form of document.querySelectorAll("[data-search]")) {
         if (input.value.trim()) return;
         const items = searches();
         if (!items.length) { close(); return; }
-        status("جستجوهای اخیر");
+        status(gettext("Recent searches"));
         for (const [index, item] of items.entries()) {
             const row = document.createElement("div");
             const link = document.createElement("a");
@@ -40,8 +42,8 @@ for (const form of document.querySelectorAll("[data-search]")) {
             link.textContent = item.query;
             const remove = document.createElement("button");
             remove.type = "button";
-            remove.textContent = "حذف";
-            remove.setAttribute("aria-label", "حذف جستجوی " + item.query);
+            remove.textContent = gettext("Remove");
+            remove.setAttribute("aria-label", interpolate(gettext("Remove search %(query)s"), {query: item.query}, true));
             remove.addEventListener("click", () => {
                 saveSearches(items.filter((_, position) => position !== index));
                 input.focus();
@@ -52,7 +54,7 @@ for (const form of document.querySelectorAll("[data-search]")) {
         }
         const clear = document.createElement("button");
         clear.type = "button";
-        clear.textContent = "پاک کردن تاریخچه";
+        clear.textContent = gettext("Clear history");
         clear.addEventListener("click", () => {
             saveSearches([]);
             input.focus();
@@ -74,14 +76,14 @@ for (const form of document.querySelectorAll("[data-search]")) {
         timer = setTimeout(async () => {
             const request = new AbortController();
             controller = request;
-            status("در حال جستجو…");
+            status(gettext("Searching…"));
             try {
                 const response = await fetch(form.dataset.url + "?" + new URLSearchParams({q}), {signal: request.signal});
                 if (!response.ok) throw new Error();
                 const data = await response.json();
                 if (request.signal.aborted || input.value.trim() !== q) return;
                 results.replaceChildren();
-                if (!data.results.length) status("محصولی پیدا نشد.");
+                if (!data.results.length) status(gettext("No products found."));
                 for (const item of data.results) {
                     const link = document.createElement("a");
                     link.href = item.url;
@@ -92,7 +94,7 @@ for (const form of document.querySelectorAll("[data-search]")) {
                         image.width = image.height = 36;
                         link.append(image);
                     }
-                    const detail = item.price ? item.price + " تومان" : item.available ? "موجود" : "غیرقابل خرید";
+                    const detail = item.price ? interpolate(gettext("%(price)s Toman"), {price: item.price}, true) : item.available ? gettext("In stock") : gettext("Unavailable for purchase");
                     link.append(item.title + " · " + item.department + " · " + detail);
                     results.append(link);
                 }
@@ -100,11 +102,11 @@ for (const form of document.querySelectorAll("[data-search]")) {
                 const url = new URL(form.action);
                 url.searchParams.set("q", q);
                 seeAll.href = url.href;
-                seeAll.textContent = "مشاهدهٔ همهٔ نتایج";
+                seeAll.textContent = gettext("See all results");
                 results.append(seeAll);
                 results.hidden = false;
             } catch {
-                if (!request.signal.aborted) status("پیشنهادها در دسترس نیستند. جستجو را ارسال کنید.");
+                if (!request.signal.aborted) status(gettext("Suggestions are unavailable. Submit your search."));
             }
         }, 250);
     });
@@ -178,7 +180,7 @@ function initializeGallery(root) {
         zoom.querySelector("img").alt = main.alt;
         controls.forEach(control => {
             control.hidden = links.length < 2;
-            control.querySelector("[data-gallery-counter]").textContent = digits(index + 1) + " از " + digits(links.length);
+            control.querySelector("[data-gallery-counter]").textContent = interpolate(gettext("%(current)s of %(total)s"), {current: digits(index + 1), total: digits(links.length)}, true);
         });
     }
     if (main && links.length) {
@@ -268,8 +270,8 @@ function initializeGallery(root) {
         controller = new AbortController();
         resolved = "";
         quantity.disabled = true;
-        price.textContent = "در حال بررسی…";
-        stock.textContent = "در حال بررسی مدل";
+        price.textContent = gettext("Checking…");
+        stock.textContent = gettext("Checking variant");
         sku.textContent = "";
         sync();
         try {
@@ -283,8 +285,8 @@ function initializeGallery(root) {
                 old.textContent = item.original_text;
                 price.append(old, " ");
             }
-            price.append(item.price_text + " تومان");
-            stock.textContent = item.stock ? "موجود" : "ناموجود برای خرید";
+            price.append(interpolate(gettext("%(price)s Toman"), {price: item.price_text}, true));
+            stock.textContent = item.stock ? gettext("In stock") : gettext("Unavailable for purchase now");
             sku.textContent = item.sku;
             resolved = String(item.id);
             quantity.disabled = !item.stock;
@@ -295,8 +297,8 @@ function initializeGallery(root) {
             if (target >= 0) select(target);
         } catch (error) {
             if (current !== revision) return;
-            price.textContent = "مدل در دسترس نیست";
-            stock.textContent = "انتخاب مدل را دوباره بررسی کنید.";
+            price.textContent = gettext("Variant unavailable");
+            stock.textContent = gettext("Check your variant selection again.");
         }
         sync();
     });
@@ -367,7 +369,7 @@ function enqueue(form, delay = 0) {
     const status = form.querySelector("[data-quantity-status]");
     if (!/^\d+$/.test(number) || Number(number) < 1 || Number(number) > Number(input.dataset.max)) {
         quantityQueue.delete(form.elements.variant.value);
-        status.textContent = "تعداد واردشده معتبر نیست.";
+        status.textContent = gettext("The entered quantity is invalid.");
         return;
     }
     status.textContent = "";
@@ -419,7 +421,7 @@ async function drainQuantities() {
         for (const form of document.querySelectorAll("[data-auto-quantity]")) {
             form.removeAttribute("aria-busy");
             form.elements.quantity.value = faDigits(form.elements.quantity.dataset.current);
-            form.querySelector("[data-quantity-status]").textContent = "ارتباط برقرار نشد؛ صفحه را تازه کنید و دوباره تلاش کنید.";
+            form.querySelector("[data-quantity-status]").textContent = gettext("Connection failed. Refresh the page and try again.");
         }
     } finally { quantityBusy = false; }
 }
@@ -443,7 +445,7 @@ document.addEventListener("submit", event => {
     else if (quantityBusy || quantityQueue.size) {
         event.preventDefault();
         const status = document.querySelector("[data-quantity-status]");
-        if (status) status.textContent = "لطفاً تا پایان به‌روزرسانی تعداد صبر کنید.";
+        if (status) status.textContent = gettext("Please wait until the quantity update finishes.");
     }
 });
 document.addEventListener("htmx:afterSwap", enhanceCart);
@@ -456,7 +458,7 @@ document.addEventListener("htmx:beforeRequest", event => {
     if (quantityBusy || quantityQueue.size) {
         event.preventDefault();
         const status = document.querySelector("[data-quantity-status]");
-        if (status) status.textContent = "لطفاً تا پایان به‌روزرسانی تعداد صبر کنید.";
+        if (status) status.textContent = gettext("Please wait until the quantity update finishes.");
     }
 });
 for (const name of ["htmx:sendError", "htmx:responseError", "htmx:timeout"]) {
@@ -471,7 +473,7 @@ for (const name of ["htmx:sendError", "htmx:responseError", "htmx:timeout"]) {
             status.setAttribute("role", "alert");
             page.prepend(status);
         }
-        status.textContent = "ارتباط برقرار نشد؛ صفحه را تازه کنید و دوباره تلاش کنید.";
+        status.textContent = gettext("Connection failed. Refresh the page and try again.");
     });
 }
 
@@ -506,10 +508,10 @@ window.addEventListener("pageshow", () => {
 if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal) {
     const panel = document.createElement("dialog");
     panel.className = "store-panel";
-    panel.setAttribute("aria-label", "نمای سریع فروشگاه");
+    panel.setAttribute("aria-label", gettext("Store quick view"));
     const dismiss = document.createElement("button");
     dismiss.type = "button";
-    dismiss.textContent = "بستن";
+    dismiss.textContent = gettext("Close");
     const content = document.createElement("div");
     content.setAttribute("aria-live", "polite");
     panel.append(dismiss, content);
@@ -593,7 +595,7 @@ if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.show
             if (signal?.aborted) return;
             const error = document.createElement("p");
             error.setAttribute("role", "alert");
-            error.textContent = changingVariant ? "بارگیری مدل انجام نشد." : "نتیجهٔ به‌روزرسانی مشخص نیست. سبد خرید را دوباره باز کنید.";
+            error.textContent = changingVariant ? gettext("Could not load the variant.") : gettext("The update result is uncertain. Reopen your cart.");
             content.querySelector("[data-panel-error]")?.remove();
             error.dataset.panelError = "";
             content.prepend(error);
@@ -626,7 +628,7 @@ if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.show
         const signal = request.signal;
         opener = link;
         content.removeAttribute("aria-busy");
-        content.textContent = "در حال بارگیری…";
+        content.textContent = gettext("Loading…");
         if (!panel.open) panel.showModal();
         dismiss.focus();
         try {
@@ -640,8 +642,8 @@ if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.show
             if (signal.aborted) return;
             const fallback = document.createElement("a");
             fallback.href = link.href;
-            fallback.textContent = "باز کردن صفحه";
-            content.replaceChildren("بارگیری انجام نشد. ", fallback);
+            fallback.textContent = gettext("Open page");
+            content.replaceChildren(gettext("Loading failed. "), fallback);
         }
     });
 }
@@ -701,7 +703,7 @@ if (comparisonForm) {
     let selected = comparedSlugs();
     function syncComparison() {
         document.querySelectorAll(field).forEach(input => { input.checked = selected.includes(input.value); });
-        status.textContent = selected.length ? faDigits(selected.length) + " محصول انتخاب شده" : "";
+        status.textContent = selected.length ? interpolate(gettext("%(count)s products selected"), {count: faDigits(selected.length)}, true) : "";
     }
     syncComparison();
     document.addEventListener("htmx:afterSwap", syncComparison);
@@ -710,7 +712,7 @@ if (comparisonForm) {
         const input = event.target;
         if (input.checked && selected.length >= 4) {
             input.checked = false;
-            status.textContent = "حداکثر چهار محصول را می‌توان انتخاب کرد.";
+            status.textContent = gettext("You can select up to four products.");
             return;
         }
         selected = input.checked ? [...new Set([...selected, input.value])]
@@ -752,10 +754,10 @@ if (share && (navigator.share || navigator.clipboard?.writeText)) {
             if (navigator.share) await navigator.share({title: document.title, url});
             else {
                 await navigator.clipboard.writeText(url);
-                status.textContent = "پیوند محصول کپی شد.";
+                status.textContent = gettext("Product link copied.");
             }
         } catch (error) {
-            if (error.name !== "AbortError") status.textContent = "اشتراک‌گذاری انجام نشد.";
+            if (error.name !== "AbortError") status.textContent = gettext("Sharing failed.");
         }
     });
 }

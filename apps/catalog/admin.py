@@ -10,6 +10,7 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
+from django.utils.translation import gettext, gettext_lazy
 
 from apps.orders.services import available, with_reserved
 
@@ -40,7 +41,11 @@ from .services import (
     stock_status,
 )
 
-LABELS = {"out": "ناموجود", "low": "کم‌موجود", "in": "موجود"}
+LABELS = {
+    "out": gettext_lazy("Out of stock"),
+    "low": gettext_lazy("Low stock"),
+    "in": gettext_lazy("In stock"),
+}
 
 
 def admin_obsolete_jewelry_ids(queryset):
@@ -71,8 +76,8 @@ class CategoryForm(forms.ModelForm):
                     break
                 blocked.update(descendants)
             self.fields["parent"].queryset = Category.objects.exclude(pk__in=blocked)
-        self.fields["parent"].error_messages["invalid_choice"] = (
-            "دسته نمی‌تواند والد خودش یا یکی از زیرمجموعه‌هایش باشد؛ چرخه مجاز نیست."
+        self.fields["parent"].error_messages["invalid_choice"] = gettext_lazy(
+            "A category cannot be its own parent or a descendant; cycles are not permitted."
         )
 
 
@@ -104,7 +109,7 @@ class AttributeValueFormSet(forms.BaseInlineFormSet):
             if getattr(form, "cleaned_data", {}).get("name")
         ]
         if len(set(names)) != len(names):
-            raise ValidationError("مقدارهای ویژگی نباید تکراری باشند.")
+            raise ValidationError(gettext_lazy("Attribute values must not be duplicated."))
 
 
 class AttributeValueInline(admin.TabularInline):
@@ -133,25 +138,30 @@ class AttributeValueAdmin(admin.ModelAdmin):
 
 class ProductForm(forms.ModelForm):
     descriptive_values = forms.ModelMultipleChoiceField(
-        label="مشخصات توصیفی ثبت‌شده",
+        label=gettext_lazy("Saved descriptive specifications"),
         queryset=AttributeValue.objects.select_related("attribute"),
         required=False,
     )
     descriptive_present = forms.BooleanField(required=False, initial=True, widget=forms.HiddenInput)
 
-    parent_code = forms.CharField(label="کد محصول", required=False, max_length=64)
+    parent_code = forms.CharField(label=gettext_lazy("Product code"), required=False, max_length=64)
     publication = forms.ChoiceField(
-        label="وضعیت انتشار", choices=Product.Status.choices, required=False
+        label=gettext_lazy("Publication status"), choices=Product.Status.choices, required=False
     )
-    confirm_archive = forms.BooleanField(label="بایگانی محصول را تأیید می‌کنم", required=False)
+    confirm_archive = forms.BooleanField(
+        label=gettext_lazy("I confirm product archival"), required=False
+    )
     simple_price = forms.IntegerField(
-        label="قیمت پایه (تومان)", min_value=1, max_value=9223372036854775807, required=False
+        label=gettext_lazy("Base price (Toman)"),
+        min_value=1,
+        max_value=9223372036854775807,
+        required=False,
     )
     simple_stock = forms.IntegerField(
-        label="موجودی", min_value=0, max_value=2147483647, required=False
+        label=gettext_lazy("Stock"), min_value=0, max_value=2147483647, required=False
     )
     simple_threshold = forms.IntegerField(
-        label="آستانهٔ کم‌موجودی", min_value=0, max_value=2147483647, required=False
+        label=gettext_lazy("Low stock threshold"), min_value=0, max_value=2147483647, required=False
     )
 
     class Meta:
@@ -165,7 +175,7 @@ class ProductForm(forms.ModelForm):
             "kind",
             "featured",
         )
-        labels = {"primary_category": "دسته‌بندی"}
+        labels = {"primary_category": gettext_lazy("Category")}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -193,7 +203,9 @@ class ProductForm(forms.ModelForm):
                     self.initial.update(
                         simple_price=variant.price, simple_threshold=variant.low_stock_threshold
                     )
-                    self.fields["simple_stock"].help_text = f"موجودی فعلی: {variant.stock}"
+                    self.fields["simple_stock"].help_text = gettext("Current stock: %(stock)s") % {
+                        "stock": variant.stock
+                    }
 
         self.fields["parent_code"].widget.attrs["dir"] = "ltr"
 
@@ -204,15 +216,18 @@ class ProductForm(forms.ModelForm):
             attributes = [value.attribute_id for value in values]
             if len(attributes) != len(set(attributes)):
                 self.add_error(
-                    "descriptive_values", "برای هر ویژگی توصیفی فقط یک مقدار انتخاب کنید."
+                    "descriptive_values",
+                    gettext_lazy("Select only one value for each descriptive attribute."),
                 )
         status = data.get("publication") or self.instance.status
         if status == Product.Status.ARCHIVED and not data.get("confirm_archive"):
-            self.add_error("confirm_archive", "برای بایگانی، تأیید را انتخاب کنید.")
+            self.add_error("confirm_archive", gettext_lazy("Select confirmation to archive."))
         primary = data.get("primary_category")
         if primary and status == Product.Status.PUBLISHED:
             if not primary.hierarchy_active():
-                self.add_error("primary_category", "دسته و والدهای آن باید فعال باشند.")
+                self.add_error(
+                    "primary_category", gettext_lazy("The category and its parents must be active.")
+                )
         return data
 
 
@@ -224,16 +239,15 @@ def show_price(price):
     if price.discount_amount:
         original = f"{price.original:,}".translate(PERSIAN_DIGITS)
         return format_html(
-            '<del class="catalog-original">{}</del> <strong class="catalog-effective">'
-            "{}</strong> تومان",
-            original,
-            effective,
+            gettext("{original} {effective} Toman"),
+            original=format_html('<del class="catalog-original">{}</del>', original),
+            effective=format_html('<strong class="catalog-effective">{}</strong>', effective),
         )
-    return format_html("{} تومان", effective)
+    return format_html(gettext("{price} Toman"), price=effective)
 
 
 class ProductStockFilter(admin.SimpleListFilter):
-    title = "وضعیت موجودی محصول"
+    title = gettext_lazy("Product stock status")
     parameter_name = "product_stock"
 
     def lookups(self, request, model_admin):
@@ -297,17 +311,19 @@ class ProductAdmin(ProtectedAdmin):
             detach_history=True,
         )
 
-    @admin.display(description="عملیات")
+    @admin.display(description=gettext_lazy("Action"))
     def delete_link(self, product):
         return format_html(
-            '<a href="{}">حذف محصول</a>', reverse("admin:catalog_product_delete", args=[product.pk])
+            '<a href="{}">{}</a>',
+            reverse("admin:catalog_product_delete", args=[product.pk]),
+            gettext("Delete product"),
         )
 
     def get_list_display(self, request):
         fields = super().get_list_display(request)
         return (*fields, "delete_link") if self.has_delete_permission(request) else fields
 
-    @admin.action(description="حذف محصولات انتخاب‌شده", permissions=["delete"])
+    @admin.action(description=gettext_lazy("Delete selected products"), permissions=["delete"])
     @transaction.atomic
     def delete_selected_products(self, request, queryset):
         confirmed = request.POST.get("confirm_delete") == "yes"
@@ -337,7 +353,9 @@ class ProductAdmin(ProtectedAdmin):
                 approved = None
             if approved != [request.user.pk, selection]:
                 self.message_user(
-                    request, "فهرست تغییر کرده است. حذف را دوباره بررسی کنید.", messages.ERROR
+                    request,
+                    gettext_lazy("The list has changed. Review deletion again."),
+                    messages.ERROR,
                 )
             elif eligible:
                 try:
@@ -348,11 +366,15 @@ class ProductAdmin(ProtectedAdmin):
                 except ValidationError:
                     self.message_user(
                         request,
-                        "وابستگی محصولات تغییر کرده است. هیچ محصولی حذف نشد.",
+                        gettext_lazy("Product dependencies changed. No products were deleted."),
                         messages.ERROR,
                     )
                 else:
-                    self.message_user(request, f"{len(eligible)} محصول حذف شد.", messages.SUCCESS)
+                    self.message_user(
+                        request,
+                        gettext("%(count)s products deleted.") % {"count": len(eligible)},
+                        messages.SUCCESS,
+                    )
                 return None
         return TemplateResponse(
             request,
@@ -360,7 +382,7 @@ class ProductAdmin(ProtectedAdmin):
             {
                 **self.admin_site.each_context(request),
                 "opts": self.opts,
-                "title": "حذف محصولات انتخاب‌شده",
+                "title": gettext_lazy("Delete selected products"),
                 "eligible": eligible,
                 "protected_products": protected,
                 "forbidden": forbidden,
@@ -392,7 +414,7 @@ class ProductAdmin(ProtectedAdmin):
                 raise PermissionDenied
             set_status(product.pk, Product.Status.ARCHIVED)
             self.log_change(request, product, "محصول بایگانی شد.")
-            self.message_user(request, "محصول بایگانی شد.", messages.SUCCESS)
+            self.message_user(request, gettext_lazy("Product archived."), messages.SUCCESS)
             return redirect("admin:catalog_product_changelist")
         if request.method == "POST" and request.POST.get("post") == "yes":
             if permissions:
@@ -404,17 +426,17 @@ class ProductAdmin(ProtectedAdmin):
             except ValidationError as exc:
                 error = " ".join(exc.messages)
             else:
-                self.message_user(request, "محصول با موفقیت حذف شد.")
+                self.message_user(request, gettext_lazy("Product successfully deleted."))
                 return redirect("admin:catalog_product_changelist")
         return TemplateResponse(
             request,
             self.delete_confirmation_template,
             {
                 **self.admin_site.each_context(request),
-                "title": "حذف محصول",
+                "title": gettext_lazy("Delete product"),
                 "object": product,
                 "opts": self.opts,
-                "object_name": "محصول",
+                "object_name": gettext_lazy("Product"),
                 "perms_lacking": permissions,
                 "protected": [error] if error else blockers,
                 "can_archive": can_archive,
@@ -450,14 +472,19 @@ class ProductAdmin(ProtectedAdmin):
             except ValidationError as error:
                 form.add_error(None, error)
             else:
-                self.message_user(request, "ترکیب محصول با حفظ شناسه و موجودی تغییر کرد.")
+                self.message_user(
+                    request,
+                    gettext_lazy(
+                        "Product combination changed while preserving its identifier and stock."
+                    ),
+                )
                 return redirect("admin:catalog_product_change", product.pk)
         return TemplateResponse(
             request,
             "admin/catalog/product/reconfigure.html",
             {
                 **self.admin_site.each_context(request),
-                "title": "اصلاح ترکیب یا تبدیل محصول",
+                "title": gettext_lazy("Correct product combination or type"),
                 "product": product,
                 "form": form,
                 "variants": product.variants.all(),
@@ -482,7 +509,7 @@ class ProductAdmin(ProtectedAdmin):
     actions = ("publish", "draft", "archive", "delete_selected_products")
     fieldsets = (
         (
-            "اطلاعات محصول",
+            gettext_lazy("Product information"),
             {
                 "fields": (
                     "title",
@@ -497,14 +524,14 @@ class ProductAdmin(ProtectedAdmin):
             },
         ),
         (
-            "ویژگی‌های توصیفی",
+            gettext_lazy("Descriptive attributes"),
             {
                 "fields": ("descriptive_values", "descriptive_present"),
                 "classes": ("catalog-descriptive",),
             },
         ),
         (
-            "قیمت‌گذاری و موجودی",
+            gettext_lazy("Pricing and inventory"),
             {
                 "fields": (
                     "simple_price",
@@ -517,7 +544,7 @@ class ProductAdmin(ProtectedAdmin):
             },
         ),
         (
-            "وضعیت انتشار و فروش",
+            gettext_lazy("Publication and selling status"),
             {
                 "fields": (
                     "publication",
@@ -578,23 +605,23 @@ class ProductAdmin(ProtectedAdmin):
             )
         )
 
-    @admin.display(description="کد محصول")
+    @admin.display(description=gettext_lazy("Product code"))
     def parent_sku(self, product):
         return product.catalog_sku
 
-    @admin.display(description="وضعیت فروش")
+    @admin.display(description=gettext_lazy("Selling status"))
     def availability(self, product):
         if not product or product.status != Product.Status.PUBLISHED:
             return product.get_status_display() if product else "—"
         if not product.selling_enabled:
-            return "فروش غیرفعال"
+            return gettext_lazy("Selling disabled")
         return (
-            "موجود"
+            gettext_lazy("In stock")
             if any(v.active and available(v) > 0 for v in product.variants.all())
-            else "ناموجود"
+            else gettext_lazy("Out of stock")
         )
 
-    @admin.display(description="تصویر")
+    @admin.display(description=gettext_lazy("Image"))
     def cover_preview(self, product):
         image = display_image(product)
         if not image and product.status == Product.Status.DRAFT:
@@ -607,9 +634,9 @@ class ProductAdmin(ProtectedAdmin):
                 image.file.url,
                 image.alt,
             )
-        return "بدون تصویر"
+        return gettext_lazy("No image")
 
-    @admin.display(description="قیمت (تومان)")
+    @admin.display(description=gettext_lazy("Price (Toman)"))
     def prices(self, product):
         bounds = price_range(product) if product and product.pk else None
         if not bounds:
@@ -618,17 +645,20 @@ class ProductAdmin(ProtectedAdmin):
         return (
             show_price(low)
             if low == high
-            else format_html("{} تا {}", show_price(low), show_price(high))
+            else format_html(gettext("{low} to {high}"), low=show_price(low), high=show_price(high))
         )
 
-    @admin.display(description="موجودی")
+    @admin.display(description=gettext_lazy("Stock"))
     def inventory(self, product):
         variants = list(product.variants.all()) if product and product.pk else []
-        return (
-            f"موجودی فیزیکی: {sum(v.stock for v in variants)} | "
-            f"رزرو فعال: {sum(v.reserved_count for v in variants)} | "
-            f"موجودی قابل خرید: {sum(available(v) for v in variants if v.active)}"
-        )
+        return gettext(
+            "Physical stock: %(stock)s | Active reservations: %(reserved)s | "
+            "Purchasable stock: %(available)s"
+        ) % {
+            "stock": sum(v.stock for v in variants),
+            "reserved": sum(v.reserved_count for v in variants),
+            "available": sum(available(v) for v in variants if v.active),
+        }
 
     def save_related(self, request, form, formsets, change):
         form.save_m2m()
@@ -661,15 +691,19 @@ class ProductAdmin(ProtectedAdmin):
                         values = list(row.cleaned_data.get("selected_values", ()))
                         ids = {value.attribute_id for value in values}
                         if not ids or len(ids) != len(values):
-                            raise ValidationError("برای هر ویژگی دقیقاً یک مقدار انتخاب کنید.")
+                            raise ValidationError(
+                                gettext_lazy("Select exactly one value for each attribute.")
+                            )
                         proposed.append(ids)
         if proposed:
             if any(ids != proposed[0] for ids in proposed):
-                raise ValidationError("همهٔ تنوع‌ها باید ویژگی‌های یکسان داشته باشند.")
+                raise ValidationError(gettext_lazy("All variants must have the same attributes."))
             if existing and (product.kind != Product.Kind.VARIABLE or dimensions != proposed[0]):
                 raise ValidationError(
-                    "برای تغییر نوع یا ابعاد کالای موجود، ابتدا از گزینهٔ "
-                    "اصلاح ترکیب یا تبدیل محصول استفاده کنید."
+                    gettext_lazy(
+                        "To change an existing item type or dimensions, "
+                        "use the product combination or type correction first."
+                    )
                 )
             if not existing:
                 product.kind = Product.Kind.VARIABLE
@@ -685,7 +719,9 @@ class ProductAdmin(ProtectedAdmin):
             and normalized(data["parent_code"]).upper() != product.catalog_sku
             and not request.user.has_perm("catalog.change_variant")
         ):
-            raise ValidationError({"parent_code": "مجوز تغییر کد کالا را ندارید."})
+            raise ValidationError(
+                {"parent_code": gettext_lazy("You do not have permission to change the item code.")}
+            )
         try:
             assign_parent_sku(product, data["parent_code"])
         except ValidationError as error:
@@ -695,11 +731,11 @@ class ProductAdmin(ProtectedAdmin):
                 data.get(field) is not None
                 for field in ("simple_price", "simple_stock", "simple_threshold")
             ):
-                raise ValidationError("قیمت و موجودی را در ردیف تنوع وارد کنید.")
+                raise ValidationError(gettext_lazy("Enter price and stock in the variant row."))
         elif data.get("simple_price") is None and any(
             data.get(field) is not None for field in ("simple_stock", "simple_threshold")
         ):
-            raise ValidationError({"simple_price": "قیمت پایه را وارد کنید."})
+            raise ValidationError({"simple_price": gettext_lazy("Enter the base price.")})
 
         if (
             product.kind == Product.Kind.SIMPLE
@@ -709,7 +745,9 @@ class ProductAdmin(ProtectedAdmin):
             variant = product.variants.first()
             permission = "change" if variant else "add"
             if not request.user.has_perm(f"catalog.{permission}_variant"):
-                raise ValidationError("مجوز تغییر کالای قابل فروش را ندارید.")
+                raise ValidationError(
+                    gettext_lazy("You do not have permission to change the sellable item.")
+                )
             variant = variant or Variant(product=product)
             variant.price = data["simple_price"]
             if data["simple_threshold"] is not None:
@@ -736,17 +774,19 @@ class ProductAdmin(ProtectedAdmin):
             except ValidationError as error:
                 self.message_user(request, f"{product}: {' '.join(error.messages)}", messages.ERROR)
             else:
-                self.message_user(request, f"{product}: وضعیت تغییر کرد.")
+                self.message_user(
+                    request, gettext("%(product)s: status changed.") % {"product": product}
+                )
 
-    @admin.action(description="انتشار محصولات", permissions=["change"])
+    @admin.action(description=gettext_lazy("Publish products"), permissions=["change"])
     def publish(self, request, queryset):
         self.update_status(request, queryset, Product.Status.PUBLISHED)
 
-    @admin.action(description="بازگشت به پیش‌نویس", permissions=["change"])
+    @admin.action(description=gettext_lazy("Return to draft"), permissions=["change"])
     def draft(self, request, queryset):
         self.update_status(request, queryset, Product.Status.DRAFT)
 
-    @admin.action(description="بایگانی محصولات", permissions=["change"])
+    @admin.action(description=gettext_lazy("Archive products"), permissions=["change"])
     def archive(self, request, queryset):
         if request.POST.get("confirm_archive") == "yes":
             self.update_status(request, queryset, Product.Status.ARCHIVED)
@@ -756,7 +796,7 @@ class ProductAdmin(ProtectedAdmin):
             "admin/catalog/archive.html",
             {
                 **self.admin_site.each_context(request),
-                "title": "تأیید بایگانی",
+                "title": gettext_lazy("Confirm archival"),
                 "products": queryset,
             },
         )
@@ -783,16 +823,16 @@ class RelatedAdmin(admin.ModelAdmin):
 
 class VariantForm(forms.ModelForm):
     selected_values = forms.ModelMultipleChoiceField(
-        label="مقادیر تنوع",
+        label=gettext_lazy("Variant values"),
         queryset=AttributeValue.objects.select_related("attribute"),
         required=False,
     )
     quantity = forms.IntegerField(
-        label="موجودی نهایی",
+        label=gettext_lazy("Final stock"),
         min_value=0,
         max_value=2147483647,
         required=False,
-        help_text="برای حفظ موجودی فعلی این قسمت را خالی بگذارید.",
+        help_text=gettext_lazy("Leave blank to preserve the current stock."),
     )
 
     class Meta:
@@ -821,7 +861,10 @@ class VariantForm(forms.ModelForm):
             or set(attributes) != configured
             or (product.kind == Product.Kind.VARIABLE) != bool(attributes)
         ):
-            self.add_error("selected_values", "برای هر ویژگی تنوع محصول یک مقدار انتخاب کنید.")
+            self.add_error(
+                "selected_values",
+                gettext_lazy("Select one value for each product variant attribute."),
+            )
         if not self.instance.pk:
             if (
                 product.kind == Product.Kind.SIMPLE
@@ -829,21 +872,27 @@ class VariantForm(forms.ModelForm):
                 and data.get("sku")
                 and data["sku"] != product.reserved_sku
             ):
-                self.add_error("sku", "کد کالای ساده باید با کد محصول یکسان باشد.")
+                self.add_error(
+                    "sku", gettext_lazy("The simple item code must match the product code.")
+                )
             if product.status != Product.Status.DRAFT:
-                self.add_error("product", "افزودن کالا فقط در وضعیت پیش‌نویس ممکن است.")
+                self.add_error("product", gettext_lazy("Items can only be added in draft status."))
             candidates = product.variants.prefetch_related("values")
             selected = {value.pk for value in values}
             if any({value.pk for value in item.values.all()} == selected for item in candidates):
-                self.add_error("selected_values", "ترکیب کالا تکراری است.")
+                self.add_error(
+                    "selected_values", gettext_lazy("The item combination is duplicated.")
+                )
         elif product.status == Product.Status.PUBLISHED and not data.get("active"):
             if not product.variants.filter(active=True).exclude(pk=self.instance.pk).exists():
-                self.add_error("active", "محصول منتشرشده باید کالای فعال داشته باشد.")
+                self.add_error(
+                    "active", gettext_lazy("A published product must have an active item.")
+                )
         return data
 
 
 class StockFilter(admin.SimpleListFilter):
-    title = "وضعیت موجودی"
+    title = gettext_lazy("Stock status")
     parameter_name = "stock_status"
 
     def lookups(self, request, model_admin):
@@ -885,19 +934,19 @@ class VariantAdmin(RelatedAdmin, ProtectedAdmin):
     def get_queryset(self, request):
         return with_reserved(super().get_queryset(request))
 
-    @admin.display(description="موجودی فیزیکی", ordering="stock")
+    @admin.display(description=gettext_lazy("Physical stock"), ordering="stock")
     def physical_units(self, variant):
         return variant.stock if variant and variant.pk else 0
 
-    @admin.display(description="رزرو فعال")
+    @admin.display(description=gettext_lazy("Active reservation"))
     def reserved_units(self, variant):
         return variant.reserved_count if variant and variant.pk else 0
 
-    @admin.display(description="موجودی قابل خرید")
+    @admin.display(description=gettext_lazy("Purchasable stock"))
     def available_units(self, variant):
         return available(variant) if variant and variant.pk else 0
 
-    @admin.display(description="وضعیت موجودی")
+    @admin.display(description=gettext_lazy("Stock status"))
     def status(self, variant):
         return LABELS[stock_status(variant)]
 
@@ -908,7 +957,7 @@ class VariantAdmin(RelatedAdmin, ProtectedAdmin):
 
 
 class ImageForm(forms.ModelForm):
-    file = forms.FileField(label="تصویر")
+    file = forms.FileField(label=gettext_lazy("Image"))
 
     class Meta:
         model = ProductImage
@@ -933,7 +982,7 @@ class ImageForm(forms.ModelForm):
     def clean(self):
         data = super().clean()
         if data.get("product") and data["product"].status == Product.Status.ARCHIVED:
-            self.add_error("product", "محصول بایگانی‌شده قابل تغییر نیست.")
+            self.add_error("product", gettext_lazy("An archived product cannot be edited."))
         return data
 
 
@@ -980,14 +1029,14 @@ class DiscountForm(forms.ModelForm):
         if not product or variants is None:
             return data
         if product.status == Product.Status.ARCHIVED:
-            self.add_error("product", "محصول بایگانی‌شده قابل تغییر نیست.")
+            self.add_error("product", gettext_lazy("An archived product cannot be edited."))
         if variants.exclude(product=product).exists():
-            self.add_error("variants", "همهٔ کالاها باید متعلق به همین محصول باشند.")
+            self.add_error("variants", gettext_lazy("All items must belong to this product."))
         targets = variants if variants.exists() else product.variants.all()
         value = data.get("value")
         if value and data.get("kind") == Discount.Kind.FIXED:
             if targets.filter(price__lte=value).exists():
-                self.add_error("value", "تخفیف باید از قیمت کالا کمتر باشد.")
+                self.add_error("value", gettext_lazy("The discount must be below the item price."))
         return data
 
 
@@ -1000,7 +1049,7 @@ class DiscountAdmin(RelatedAdmin, ProtectedAdmin):
     search_fields = ("product__title",)
     autocomplete_fields = ("product", "variants")
 
-    @admin.display(description="در بازهٔ فعال", boolean=True)
+    @admin.display(description=gettext_lazy("Within active period"), boolean=True)
     def current(self, discount):
         now = timezone.now()
         return (
@@ -1012,16 +1061,16 @@ class DiscountAdmin(RelatedAdmin, ProtectedAdmin):
 
 class InlineVariantForm(forms.ModelForm):
     selected_values = forms.ModelMultipleChoiceField(
-        label="مقادیر ویژگی‌ها",
+        label=gettext_lazy("Attribute values"),
         queryset=AttributeValue.objects.select_related("attribute"),
         required=False,
     )
     quantity = forms.IntegerField(
-        label="موجودی نهایی",
+        label=gettext_lazy("Final stock"),
         min_value=0,
         max_value=2147483647,
         required=False,
-        help_text="خالی بگذارید تا موجودی تغییر نکند.",
+        help_text=gettext_lazy("Leave blank to keep stock unchanged."),
     )
 
     class Meta:
@@ -1036,7 +1085,9 @@ class InlineVariantForm(forms.ModelForm):
         if self.instance.pk:
             self.initial["selected_values"] = self.instance.values.all()
             self.fields["sku"].disabled = self.fields["selected_values"].disabled = True
-            self.fields["quantity"].help_text = f"موجودی فعلی: {self.instance.stock}"
+            self.fields["quantity"].help_text = gettext("Current stock: %(stock)s") % {
+                "stock": self.instance.stock
+            }
 
     def clean(self):
         data = super().clean()
@@ -1044,7 +1095,10 @@ class InlineVariantForm(forms.ModelForm):
             submitted = set(self.data.getlist(self.add_prefix("selected_values")))
             expected = {str(value.pk) for value in self.instance.values.all()}
             if submitted != expected:
-                self.add_error("selected_values", "ترکیب کالای موجود قابل تغییر نیست.")
+                self.add_error(
+                    "selected_values",
+                    gettext_lazy("The existing item combination cannot be changed."),
+                )
         return data
 
     def _get_validation_exclusions(self):
@@ -1075,8 +1129,8 @@ class PriceInline(admin.StackedInline):
         "current_price",
     )
     readonly_fields = ("current_price",)
-    verbose_name = "تنوع محصول"
-    verbose_name_plural = "ویژگی‌ها و تنوع‌ها"
+    verbose_name = gettext_lazy("Product variant")
+    verbose_name_plural = gettext_lazy("Attributes and variants")
     can_delete = False
     extra = 0
 
@@ -1086,7 +1140,7 @@ class PriceInline(admin.StackedInline):
     def get_queryset(self, request):
         return super().get_queryset(request).filter(product__kind=Product.Kind.VARIABLE)
 
-    @admin.display(description="قیمت فعلی")
+    @admin.display(description=gettext_lazy("Current price"))
     def current_price(self, variant):
         return show_price(effective_price(variant)) if variant.pk else "—"
 
@@ -1094,11 +1148,17 @@ class PriceInline(admin.StackedInline):
 class InlineImageForm(ImageForm):
     def __init__(self, *args, **kwargs):
         forms.ModelForm.__init__(self, *args, **kwargs)
-        self.fields["cover"].label = "تصویر اصلی"
-        self.fields["cover"].help_text = "در نبود تصویر اصلی، نخستین تصویر مشترک تازه انتخاب می‌شود."
-        self.fields["file"].help_text = "پس از خطای فرم، فایل تازه را دوباره انتخاب کنید."
+        self.fields["cover"].label = gettext_lazy("Primary image")
+        self.fields["cover"].help_text = gettext_lazy(
+            "If there is no primary image, the first new shared image will be selected."
+        )
+        self.fields["file"].help_text = gettext_lazy(
+            "Select the new file again after a form error."
+        )
 
-    confirm_remove = forms.BooleanField(label="حذف تصویر را تأیید می‌کنم", required=False)
+    confirm_remove = forms.BooleanField(
+        label=gettext_lazy("I confirm image deletion"), required=False
+    )
 
     def _get_validation_exclusions(self):
         # The final formset validates the shared cover after removals and replacements.
@@ -1121,7 +1181,7 @@ class ProductScopedFormSet(forms.BaseInlineFormSet):
                 and "confirm_remove" in form.fields
                 and not form.cleaned_data.get("confirm_remove")
             ):
-                raise ValidationError("حذف تصویر را تأیید کنید.")
+                raise ValidationError(gettext_lazy("Confirm image deletion."))
         super().clean()
 
 
@@ -1130,8 +1190,8 @@ class ImageInline(admin.StackedInline):
     form = InlineImageForm
     formset = ProductScopedFormSet
     extra = 0
-    verbose_name = "تصویر"
-    verbose_name_plural = "تصاویر محصول"
+    verbose_name = gettext_lazy("Image")
+    verbose_name_plural = gettext_lazy("Product gallery images")
 
     def get_extra(self, request, obj=None, **kwargs):
         return 1 if request.GET.get("add_image") == "1" else 0
@@ -1139,14 +1199,14 @@ class ImageInline(admin.StackedInline):
     fields = ("preview", "file", "alt", "cover", "position", "variant", "confirm_remove")
     readonly_fields = ("preview",)
 
-    @admin.display(description="پیش‌نمایش و نقش تصویر")
+    @admin.display(description=gettext_lazy("Image preview and role"))
     def preview(self, image):
         if image and image.file:
             return format_html(
                 '<img class="catalog-thumb" src="{}" alt="{}" width="72"> <span>{}</span>',
                 image.file.url,
                 image.alt,
-                "تصویر اصلی" if image.cover else "تصویر گالری",
+                gettext_lazy("Primary image") if image.cover else gettext_lazy("Gallery image"),
             )
         return "—"
 
@@ -1156,8 +1216,8 @@ class DiscountInline(admin.StackedInline):
     formset = ProductScopedFormSet
     extra = 0
     can_delete = False
-    verbose_name = "تخفیف"
-    verbose_name_plural = "تخفیف‌ها"
+    verbose_name = gettext_lazy("Discount")
+    verbose_name_plural = gettext_lazy("Discounts")
 
     def get_extra(self, request, obj=None, **kwargs):
         return 1 if request.GET.get("add_discount") == "1" else 0
@@ -1165,18 +1225,20 @@ class DiscountInline(admin.StackedInline):
     fields = ("kind", "value", "active", "starts_at", "ends_at", "scope")
     readonly_fields = ("scope",)
 
-    @admin.display(description="دامنهٔ تخفیف")
+    @admin.display(description=gettext_lazy("Discount scope"))
     def scope(self, discount):
         if discount and discount.pk and discount.variants.exists():
-            return "تخفیف محدود به کالاهای قبلی"
-        return "تمام کالاهای محصول"
+            return gettext_lazy("Discount limited to previous items")
+        return gettext_lazy("All product items")
 
 
 def save_product_formset(formset, product):
     instances = formset.save(commit=False)
     if formset.model is Variant:
         if product.kind != Product.Kind.VARIABLE and instances:
-            raise ValidationError("کالای محصول ساده را در بخش قیمت‌گذاری وارد کنید.")
+            raise ValidationError(
+                gettext_lazy("Enter the simple product item in the pricing section.")
+            )
         edits = {row.instance.pk: row for row in formset.forms if row.instance.pk}
         new_rows = iter(row for row in formset.extra_forms if row.has_changed())
         for variant in instances:
@@ -1214,7 +1276,7 @@ def save_product_formset(formset, product):
                 shared.cover = True
         covers = ProductImage.objects.filter(product=product, cover=True)
         if covers.exclude(pk__in=changing).count() + sum(image.cover for image in instances) > 1:
-            raise ValidationError("فقط یک تصویر اصلی انتخاب کنید.")
+            raise ValidationError(gettext_lazy("Select only one primary image."))
         covers.filter(pk__in=changing).update(cover=False)
         for image in instances:
             image.clean()
@@ -1230,17 +1292,25 @@ def save_product_formset(formset, product):
                 discount.kind == Discount.Kind.FIXED
                 and targets.filter(price__lte=discount.value).exists()
             ):
-                raise ValidationError("تخفیف ثابت باید کمتر از قیمت همهٔ کالاهای مشمول باشد.")
+                raise ValidationError(
+                    gettext_lazy(
+                        "The fixed discount must be below the price of every eligible item."
+                    )
+                )
 
 
 class ReconfigureForm(forms.Form):
-    variant = forms.ModelChoiceField(label="کالای قابل فروش", queryset=Variant.objects.none())
+    variant = forms.ModelChoiceField(
+        label=gettext_lazy("Sellable item"), queryset=Variant.objects.none()
+    )
     values = forms.ModelMultipleChoiceField(
-        label="ترکیب جدید (برای محصول ساده خالی بگذارید)",
+        label=gettext_lazy("New combination (leave blank for a simple product)"),
         queryset=AttributeValue.objects.select_related("attribute"),
         required=False,
     )
-    confirm = forms.BooleanField(label="تغییر ترکیب یا نوع و پیامدهای آن را تأیید می‌کنم")
+    confirm = forms.BooleanField(
+        label=gettext_lazy("I confirm the combination or type change and its consequences")
+    )
 
     def __init__(self, *args, product, **kwargs):
         super().__init__(*args, **kwargs)

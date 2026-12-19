@@ -375,3 +375,7 @@ The owner accepted Stage D and passed all ten manual storefront and admin checks
 ## AWIM Phase 3 shopping experience
 
 The [Phase 3 audit and closure record](docs/awim/phase-3.md) documents the approved shopping features, bounded typo-tolerant search, variable quick view, mobile purchase bar, interactive mini cart, related-product checks and local performance investigation. Final results: 406 isolated PostgreSQL tests, 66 owner-local Chrome tests and four JavaScript tests passed. All fifteen owner acceptance checks passed. Phase 3 is accepted and ready for commit approval. The development assortment remains noncommercial.
+
+### AWIM Phase 3.3 internationalization
+
+AWIM uses Persian by default with English gettext source messages across the application UI. Central catalogs are in `locale/fa/LC_MESSAGES/`. Commit the reviewed PO and compiled MO files together. See [Phase 3.3](docs/awim/phase-3.3.md) for catalog maintenance, catalog statistics, metadata migration review, and owner-local verification. The original development database has not been migrated for this stage.

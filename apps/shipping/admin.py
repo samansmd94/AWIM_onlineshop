@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy
 
 from .models import City, CityRate, Province, ProvinceRate
 
@@ -34,6 +35,6 @@ class CityRateAdmin(RateAdmin):
     list_select_related = ("city__province",)
     search_fields = ("city__name", "city__province__name")
 
-    @admin.display(description="شهر", ordering="city__name")
+    @admin.display(description=gettext_lazy("City"), ordering="city__name")
     def city_name(self, obj):
         return str(obj)

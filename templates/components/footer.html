@@ -1,10 +1,10 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="footer-brand"><a href="{% url 'home' %}"><img src="{% static 'awim/brand/logos/horizontal-fa-dark.svg' %}" width="373" height="150" alt="آویم، دنیایی در حرکت"></a></div>
-    <nav aria-label="فروشگاه"><h2>فروشگاه</h2><a href="{% url 'catalog:products' %}">همه محصولات</a><a href="{% url 'catalog:offers' %}">پیشنهادهای ویژه</a></nav>
-    <nav aria-label="راهنمای مشتری"><h2>راهنمای مشتری</h2><a href="{% url 'catalog:info' 'faq' %}">پرسش‌های متداول</a><a href="{% url 'catalog:info' 'shipping' %}">ارسال سفارش</a><a href="{% url 'catalog:info' 'returns' %}">بازگشت کالا</a><a href="{% url 'accounts:dashboard' %}">حساب کاربری</a></nav>
-    <nav aria-label="اطلاعات فروشگاه"><h2>آشنایی با ما</h2><a href="{% url 'catalog:info' 'about' %}">درباره ما</a><a href="{% url 'catalog:info' 'contact' %}">تماس با ما</a><a href="{% url 'catalog:info' 'privacy' %}">حریم خصوصی</a><a href="{% url 'catalog:info' 'terms' %}">شرایط استفاده</a></nav>
-    <p class="footer-bottom">آویم — تمامی حقوق محفوظ است.</p>
+    <div class="footer-brand"><a href="{% url 'home' %}"><img src="{% static 'awim/brand/logos/horizontal-fa-dark.svg' %}" width="373" height="150" alt="{% translate "AWIM, a world in motion" %}"></a></div>
+    <nav aria-label="{% translate "Store" %}"><h2>{% translate "Store" %}</h2><a href="{% url 'catalog:products' %}">{% translate "All products" %}</a><a href="{% url 'catalog:offers' %}">{% translate "Special offers" %}</a></nav>
+    <nav aria-label="{% translate "Customer help" %}"><h2>{% translate "Customer help" %}</h2><a href="{% url 'catalog:info' 'faq' %}">{% translate "Frequently asked questions" %}</a><a href="{% url 'catalog:info' 'shipping' %}">{% translate "Order shipping" %}</a><a href="{% url 'catalog:info' 'returns' %}">{% translate "Product returns" %}</a><a href="{% url 'accounts:dashboard' %}">{% translate "Account" %}</a></nav>
+    <nav aria-label="{% translate "Store information" %}"><h2>{% translate "Get to know us" %}</h2><a href="{% url 'catalog:info' 'about' %}">{% translate "About us" %}</a><a href="{% url 'catalog:info' 'contact' %}">{% translate "Contact us" %}</a><a href="{% url 'catalog:info' 'privacy' %}">{% translate "Privacy" %}</a><a href="{% url 'catalog:info' 'terms' %}">{% translate "Terms of use" %}</a></nav>
+    <p class="footer-bottom">{% translate "AWIM — All rights reserved." %}</p>
   </div>
 </footer>

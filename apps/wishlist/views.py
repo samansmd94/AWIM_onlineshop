@@ -5,6 +5,7 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
@@ -24,7 +25,7 @@ def change(user, pk, remove=False):
     elif public_products().filter(pk=pk).exists():
         WishlistItem.objects.get_or_create(customer_id=user.pk, product_id=pk)
     else:
-        raise ShoppingError("محصول در دسترس نیست.")
+        raise ShoppingError(_("The product is unavailable."))
 
 
 @never_cache
@@ -55,14 +56,14 @@ def action(request):
         pk = number(request.POST.get("product"))
         operation = request.POST.get("action")
         if operation not in {"add", "remove"}:
-            raise ShoppingError("عملیات معتبر نیست.")
+            raise ShoppingError(_("The operation is invalid."))
         remove = operation == "remove"
         if not request.user.is_authenticated:
             if not remove and public_products().filter(pk=pk).exists():
                 request.session["shopping_pending"] = {"action": "favorite", "pk": pk}
             return redirect(reverse("accounts:sign_in") + "?" + urlencode({"next": target}))
         change(request.user, pk, remove)
-        messages.success(request, "علاقه‌مندی‌ها به‌روزرسانی شد.")
+        messages.success(request, _("Favorites updated."))
     except ShoppingError as exc:
         messages.error(request, str(exc))
     return redirect(target)

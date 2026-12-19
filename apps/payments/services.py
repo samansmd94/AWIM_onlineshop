@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.cart.services import ShoppingError
 from apps.catalog.models import Product, Variant
@@ -22,7 +23,7 @@ def initiate(order_id, customer):
             or order.fulfillment != "pending"
             or order.expires_at <= timezone.now()
         ):
-            raise ShoppingError("سفارش قابل پرداخت نیست.")
+            raise ShoppingError(_("The order is not payable."))
         existing = order.payments.filter(state__in=BLOCKING).first()
         if existing:
             return existing
@@ -32,10 +33,10 @@ def initiate(order_id, customer):
                 reservation__state="active", reservation__expires_at__gt=timezone.now()
             ).exists()
         ):
-            raise ShoppingError("رزرو معتبر نیست.")
+            raise ShoppingError(_("The reservation is invalid."))
         sandbox = settings.PAYMENT_MODE == "sandbox"
         if sandbox and order.total < 1000:
-            raise ShoppingError("مبلغ کمتر از حد آزمایشی است.")
+            raise ShoppingError(_("The amount is below the test minimum."))
         attempt = PaymentAttempt.objects.create(
             order=order,
             amount=order.total,
@@ -67,7 +68,7 @@ def verify(attempt):
     provider = gateway()
     expected = ("zarinpal", "sandbox") if settings.PAYMENT_MODE == "sandbox" else ("mock", "test")
     if (attempt.provider, attempt.environment) != expected or not attempt.authority:
-        raise ShoppingError("شناسه پرداخت معتبر نیست.")
+        raise ShoppingError(_("The payment identifier is invalid."))
     try:
         result = provider.verify(attempt)
     except TimeoutError:

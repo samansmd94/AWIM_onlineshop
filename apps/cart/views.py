@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
@@ -27,7 +28,7 @@ def lines(data, observations=None):
     result = []
     for pk, qty in data.items():
         v = variants.get(pk)
-        row = {"pk": pk, "quantity": qty, "title": "کالای ناموجود", "valid": False}
+        row = {"pk": pk, "quantity": qty, "title": _("Unavailable item"), "valid": False}
         if v and v.product_id in visible:
             price = effective_price(v, discounts=v.product.discounts.all())
             maximum = (
@@ -152,7 +153,7 @@ def action(request, action):
         if mini_cart:
             return render_summary(request)
         if request.POST.get("automatic") != "1" or action != "update":
-            messages.success(request, "سبد خرید شما به‌روزرسانی شد.")
+            messages.success(request, _("Your cart was updated."))
     except services.ShoppingError as exc:
         if mini_cart:
             return render_summary(request, str(exc))

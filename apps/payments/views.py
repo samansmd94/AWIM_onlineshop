@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts.views import customer_required
@@ -20,7 +21,7 @@ def start(request, pk):
     try:
         attempt = initiate(order.pk, request.customer_identity)
     except (ShoppingError, ValueError):
-        messages.error(request, "پرداخت در حال حاضر امکان‌پذیر نیست.")
+        messages.error(request, _("Payment is currently unavailable."))
         return redirect("orders:detail", pk=pk)
     if attempt.provider == "zarinpal":
         if attempt.state == "ready" and attempt.authority:

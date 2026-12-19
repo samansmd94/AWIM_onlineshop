@@ -6,6 +6,7 @@ from django.core.paginator import Paginator
 from django.db.models import Exists, OuterRef, Prefetch, Subquery, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts import address_service
@@ -127,7 +128,7 @@ def checkout(request, step="profile"):
             try:
                 address = get_object_or_404(addresses, pk=int(request.POST.get("address", "")))
             except ValueError:
-                messages.error(request, "نشانی معتبر انتخاب کنید.")
+                messages.error(request, _("Select a valid address."))
                 return redirect("orders:checkout", step="address")
             request.session["checkout_address"] = address.pk
             request.session.pop("checkout_quote", None)
@@ -163,13 +164,13 @@ def checkout(request, step="profile"):
                 or stored.get("address") != address_id
                 or not stored.get("digest")
             ):
-                raise ShoppingError("درخواست معتبر نیست؛ دوباره بررسی کنید.")
+                raise ShoppingError(_("The request is invalid. Check it again."))
             order = create_order(user, address_id, token, stored["digest"])
             return redirect("orders:detail", pk=order.pk)
         except (ShoppingError, ShippingError) as exc:
             confirmation_error = str(exc)
         except ValueError:
-            confirmation_error = "درخواست معتبر نیست؛ دوباره بررسی کنید."
+            confirmation_error = _("The request is invalid. Check it again.")
     if not address_id:
         return redirect("orders:checkout", step="address")
     try:
@@ -332,7 +333,7 @@ def cancel(request, pk):
     try:
         result = release(order.pk, request.customer_identity)
         if result.fulfillment == "cancelled":
-            messages.success(request, "سفارش لغو شد.")
+            messages.success(request, _("The order was cancelled."))
     except ShoppingError as exc:
         messages.error(request, str(exc))
     return redirect("orders:detail", pk=pk)

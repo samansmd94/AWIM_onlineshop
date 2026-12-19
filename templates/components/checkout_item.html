@@ -1,5 +1,5 @@
-{% load storefront %}
+{% load i18n %}{% load storefront %}
 <article class="checkout-item">
   {% if row.image %}{% product_preview row.catalog_product row.image as preview %}<img src="{% if preview %}{{ preview }}{% else %}{{ row.image.file.url }}{% endif %}" alt="" width="88" height="88">{% else %}<div class="checkout-item-placeholder">{% include "components/icon.html" with icon="bag" %}</div>{% endif %}
-  <div><h3>{{ row.title }}</h3><p class="checkout-muted">{{ row.sku }} — تعداد: {{ row.quantity|fa_number }}{% for attribute,value in row.values %} — {{ attribute }}: {{ value }}{% endfor %}</p><p class="checkout-price">{% if row.original != row.effective %}<del>{{ row.original|toman }}</del> {% endif %}{{ row.effective|toman }} تومان <span class="checkout-muted">/ واحد</span></p></div>
+  <div><h3>{{ row.title }}</h3><p class="checkout-muted">{{ row.sku }} {% translate "— Quantity:" %} {{ row.quantity|fa_number }}{% for attribute,value in row.values %} — {{ attribute }}: {{ value }}{% endfor %}</p><p class="checkout-price">{% if row.original != row.effective %}<del>{{ row.original|toman }}</del> {% endif %}{% blocktranslate with price=row.effective|toman %}{{ price }} Toman{% endblocktranslate %} <span class="checkout-muted">{% translate "/ unit" %}</span></p></div>
 </article>

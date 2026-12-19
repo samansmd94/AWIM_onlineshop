@@ -1,0 +1,216 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AWIM\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 13:23+0330\n"
+"PO-Revision-Date: 2026-12-18 00:00+0330\n"
+"Last-Translator: AWIM project\n"
+"Language-Team: Persian\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: static/accounts/countdown.js:8
+msgid "%(seconds)s seconds"
+msgstr "%(seconds)s ثانیه"
+
+#: static/accounts/geography.js:15
+msgid "Select a province first"
+msgstr "ابتدا استان را انتخاب کنید"
+
+#: static/accounts/geography.js:22
+msgid "Loading cities…"
+msgstr "در حال دریافت شهرها…"
+
+#: static/accounts/geography.js:29
+msgid "Select city"
+msgstr "انتخاب شهر"
+
+#: static/accounts/geography.js:31
+msgid "No cities are registered for this province."
+msgstr "شهری برای این استان ثبت نشده است."
+
+#: static/accounts/geography.js:37
+msgid "Could not load cities. Try again."
+msgstr "دریافت شهرها ممکن نشد. دوباره تلاش کنید."
+
+#: static/accounts/otp-auto.js:34
+msgid "Checking verification code..."
+msgstr "در حال بررسی کد تأیید..."
+
+#: static/accounts/otp-auto.js:68
+msgid "Connection failed. Check your sign-in status first."
+msgstr "ارتباط برقرار نشد. ابتدا وضعیت ورود را بررسی کنید."
+
+#: static/awim/storefront/interactive.js:151
+msgid ""
+"Images for this department could not be loaded. Use the department link to "
+"browse."
+msgstr "تصاویر این بخش بارگذاری نشد. برای مشاهده، از پیوند بخش استفاده کنید."
+
+#: static/catalog/admin.js:42
+msgid "New variant"
+msgstr "تنوع جدید"
+
+#: static/catalog/admin.js:68 static/catalog/admin.js:173
+#: static/catalog/admin.js:183
+msgid "Add product variant"
+msgstr "افزودن تنوع محصول"
+
+#: static/catalog/admin.js:91 static/catalog/admin.js:102
+msgid "Select attribute"
+msgstr "انتخاب ویژگی"
+
+#: static/catalog/admin.js:93
+msgid "Select value"
+msgstr "انتخاب مقدار"
+
+#: static/catalog/admin.js:97
+msgid "Add product attribute"
+msgstr "افزودن ویژگی محصول"
+
+#: static/catalog/admin.js:97
+msgid "Add / replace"
+msgstr "افزودن / جایگزینی"
+
+#: static/catalog/admin.js:120
+msgid "Saved descriptive specifications"
+msgstr "مشخصات توصیفی ثبت‌شده"
+
+#: static/catalog/admin.js:120
+msgid "Selected values"
+msgstr "مقادیر انتخاب‌شده"
+
+#: static/catalog/admin.js:128
+msgid "Remove %(value)s"
+msgstr "حذف %(value)s"
+
+#: static/catalog/admin.js:163
+msgid "Selected image preview"
+msgstr "پیش‌نمایش تصویر انتخاب‌شده"
+
+#: static/storefront/store.js:35
+msgid "Recent searches"
+msgstr "جستجوهای اخیر"
+
+#: static/storefront/store.js:45
+msgid "Remove"
+msgstr "حذف"
+
+#: static/storefront/store.js:46
+msgid "Remove search %(query)s"
+msgstr "حذف جستجوی %(query)s"
+
+#: static/storefront/store.js:57
+msgid "Clear history"
+msgstr "پاک کردن تاریخچه"
+
+#: static/storefront/store.js:79
+msgid "Searching…"
+msgstr "در حال جستجو…"
+
+#: static/storefront/store.js:86
+msgid "No products found."
+msgstr "محصولی پیدا نشد."
+
+#: static/storefront/store.js:97 static/storefront/store.js:288
+msgid "%(price)s Toman"
+msgstr "%(price)s تومان"
+
+#: static/storefront/store.js:97 static/storefront/store.js:289
+msgid "In stock"
+msgstr "موجود"
+
+#: static/storefront/store.js:97
+msgid "Unavailable for purchase"
+msgstr "غیرقابل خرید"
+
+#: static/storefront/store.js:105
+msgid "See all results"
+msgstr "مشاهدهٔ همهٔ نتایج"
+
+#: static/storefront/store.js:109
+msgid "Suggestions are unavailable. Submit your search."
+msgstr "پیشنهادها در دسترس نیستند. جستجو را ارسال کنید."
+
+#: static/storefront/store.js:183
+msgid "%(current)s of %(total)s"
+msgstr "%(current)s از %(total)s"
+
+#: static/storefront/store.js:273
+msgid "Checking…"
+msgstr "در حال بررسی…"
+
+#: static/storefront/store.js:274
+msgid "Checking variant"
+msgstr "در حال بررسی مدل"
+
+#: static/storefront/store.js:289
+msgid "Unavailable for purchase now"
+msgstr "ناموجود برای خرید"
+
+#: static/storefront/store.js:300
+msgid "Variant unavailable"
+msgstr "مدل در دسترس نیست"
+
+#: static/storefront/store.js:301
+msgid "Check your variant selection again."
+msgstr "انتخاب مدل را دوباره بررسی کنید."
+
+#: static/storefront/store.js:372
+msgid "The entered quantity is invalid."
+msgstr "تعداد واردشده معتبر نیست."
+
+#: static/storefront/store.js:424 static/storefront/store.js:476
+msgid "Connection failed. Refresh the page and try again."
+msgstr "ارتباط برقرار نشد؛ صفحه را تازه کنید و دوباره تلاش کنید."
+
+#: static/storefront/store.js:448 static/storefront/store.js:461
+msgid "Please wait until the quantity update finishes."
+msgstr "لطفاً تا پایان به‌روزرسانی تعداد صبر کنید."
+
+#: static/storefront/store.js:511
+msgid "Store quick view"
+msgstr "نمای سریع فروشگاه"
+
+#: static/storefront/store.js:514
+msgid "Close"
+msgstr "بستن"
+
+#: static/storefront/store.js:598
+msgid "Could not load the variant."
+msgstr "بارگیری مدل انجام نشد."
+
+#: static/storefront/store.js:598
+msgid "The update result is uncertain. Reopen your cart."
+msgstr "نتیجهٔ به‌روزرسانی مشخص نیست. سبد خرید را دوباره باز کنید."
+
+#: static/storefront/store.js:631
+msgid "Loading…"
+msgstr "در حال بارگیری…"
+
+#: static/storefront/store.js:645
+msgid "Open page"
+msgstr "باز کردن صفحه"
+
+#: static/storefront/store.js:646
+msgid "Loading failed. "
+msgstr "بارگیری انجام نشد. "
+
+#: static/storefront/store.js:706
+msgid "%(count)s products selected"
+msgstr "%(count)s محصول انتخاب شده"
+
+#: static/storefront/store.js:715
+msgid "You can select up to four products."
+msgstr "حداکثر چهار محصول را می‌توان انتخاب کرد."
+
+#: static/storefront/store.js:757
+msgid "Product link copied."
+msgstr "پیوند محصول کپی شد."
+
+#: static/storefront/store.js:760
+msgid "Sharing failed."
+msgstr "اشتراک‌گذاری انجام نشد."

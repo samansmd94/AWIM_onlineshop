@@ -5,8 +5,8 @@ from django.core.validators import RegexValidator
 from django.utils.translation import gettext_lazy as _
 
 DOMESTIC_MOBILE_PATTERN = r"^09[0-9]{9}$"
-MOBILE_HELP_TEXT = _("شماره موبایل ایران را وارد کنید. نمونه: 09123456789")
-INVALID_MOBILE_MESSAGE = _("شماره موبایل معتبر ایران وارد کنید. نمونه: 09123456789")
+MOBILE_HELP_TEXT = _("Enter an Iranian mobile number. Example: 09123456789")
+INVALID_MOBILE_MESSAGE = _("Enter a valid Iranian mobile number. Example: 09123456789")
 
 canonical_mobile = RegexValidator(
     r"\A09[0-9]{9}\Z", message=INVALID_MOBILE_MESSAGE, code="invalid_mobile"

@@ -1,17 +1,17 @@
-{% extends "base.html" %}{% load static %}
+{% extends "base.html" %}{% load i18n %}{% load static %}
 {% block main_class %}awim-home{% endblock %}
 {% block content %}
 <div class="awim-hero-switcher" data-hero-switcher>
   <div class="awim-hero-selection">
-    <nav aria-label="انتخاب دنیای آویم">
+    <nav aria-label="{% translate "Choose an AWIM world" %}">
       <a href="{% url 'home' %}" data-hero-choice="brand" aria-current="true">آویم</a>
       {% for story in stories %}
         <a href="{{ story.landing }}" data-hero-choice="{{ story.department.key }}">{{ story.department.name }}</a>
       {% endfor %}
     </nav>
     <div class="awim-hero-steps" hidden>
-      <button type="button" data-hero-step="-1" aria-label="دستهٔ قبلی">→</button>
-      <button type="button" data-hero-step="1" aria-label="دستهٔ بعدی">←</button>
+      <button type="button" data-hero-step="-1" aria-label="{% translate "Previous department" %}">→</button>
+      <button type="button" data-hero-step="1" aria-label="{% translate "Next department" %}">←</button>
     </div>
     <p class="sr-only" aria-live="polite" data-hero-status></p>
   </div>
@@ -22,7 +22,7 @@
   {% endfor %}
 </div>
 <section class="motion-discovery" id="collections" aria-labelledby="collections-title">
-  <div class="section-heading"><h2 id="collections-title">دنیای آویم را کشف کنید</h2><a href="{% url 'catalog:products' %}">همه محصولات ←</a></div>
+  <div class="section-heading"><h2 id="collections-title">{% translate "Discover the world of AWIM" %}</h2><a href="{% url 'catalog:products' %}">{% translate "All products ←" %}</a></div>
   <div class="motion-departments">
     {% for item in departments %}
     <a class="motion-department" href="{% url 'catalog:department' item.key %}" data-department="{{ item.key }}" data-motion-scene="tile">

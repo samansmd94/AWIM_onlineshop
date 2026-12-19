@@ -1,22 +1,22 @@
-{% extends "accounts/account_layout.html" %}{% load storefront %}
+{% extends "accounts/account_layout.html" %}{% load i18n %}{% load storefront %}
 {% block account_content %}
 <section class="checkout-panel mock-gateway">
 {% url "orders:detail" attempt.order_id as payment_step_url %}{% include "components/checkout_stepper.html" with current=5 historical=True %}
 <div class="checkout-inset">
-<h1 id="account-title">درگاه آزمایشی — بدون پرداخت واقعی</h1>
-<p class="checkout-muted">این محیط صرفاً برای آزمایش است و هیچ مبلغ واقعی دریافت نمی‌شود.</p>
+<h1 id="account-title">{% translate "Test payment gateway — no real payment" %}</h1>
+<p class="checkout-muted">{% translate "This environment is for testing only and no real payment will be collected." %}</p>
 <p class="checkout-muted">{{ attempt.order.reference|fa_number }}</p>
-<p>مبلغ قابل پرداخت</p><p class="mock-amount">{{ attempt.amount|toman }} تومان</p>
+<p>{% translate "Amount payable" %}</p><p class="mock-amount">{% blocktranslate with price=attempt.amount|toman %}{{ price }} Toman{% endblocktranslate %}</p>
 <p class="checkout-badge">{{ attempt.get_state_display }}</p>
 {% if attempt.authority and attempt.state == "ready" or attempt.authority and attempt.state == "unknown" %}
 <div class="mock-actions">
-{% include "payments/mock_action.html" with outcome="success" label="آزمایش پرداخت موفق" symbol="✓" %}
-{% include "payments/mock_action.html" with outcome="failed" label="آزمایش پرداخت ناموفق" symbol="⊗" %}
-{% include "payments/mock_action.html" with outcome="cancelled" label="آزمایش لغو پرداخت" symbol="⊘" %}
-{% include "payments/mock_action.html" with outcome="pending" label="آزمایش پاسخ نامشخص" symbol="◷" %}
+{% include "payments/mock_action.html" with outcome="success" label=_("Test successful payment") symbol="✓" %}
+{% include "payments/mock_action.html" with outcome="failed" label=_("Test failed payment") symbol="⊗" %}
+{% include "payments/mock_action.html" with outcome="cancelled" label=_("Test payment cancellation") symbol="⊘" %}
+{% include "payments/mock_action.html" with outcome="pending" label=_("Test uncertain response") symbol="◷" %}
 </div>
 {% endif %}
 </div>
-<a class="account-secondary" href="{% url 'orders:detail' attempt.order_id %}">بازگشت به سفارش</a>
+<a class="account-secondary" href="{% url 'orders:detail' attempt.order_id %}">{% translate "Return to order" %}</a>
 </section>
 {% endblock %}

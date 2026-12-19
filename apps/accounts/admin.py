@@ -30,12 +30,12 @@ class AccountAdmin(UserAdmin):
     readonly_fields = ("mobile_verified_at", "last_login", "date_joined")
     fieldsets = (
         (None, {"fields": ("mobile", "password", "mobile_verified_at")}),
-        (_("اطلاعات شخصی"), {"fields": ("first_name", "last_name", "email")}),
+        (_("Personal information"), {"fields": ("first_name", "last_name", "email")}),
         (
-            _("دسترسی‌ها"),
+            _("Permissions"),
             {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
         ),
-        (_("تاریخ‌ها"), {"fields": ("last_login", "date_joined")}),
+        (_("Dates"), {"fields": ("last_login", "date_joined")}),
     )
     add_fieldsets = (
         (None, {"classes": ("wide",), "fields": ("mobile", "password1", "password2")}),

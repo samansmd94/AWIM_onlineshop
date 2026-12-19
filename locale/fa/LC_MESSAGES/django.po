@@ -1,0 +1,3792 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AWIM\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 13:27+0330\n"
+"PO-Revision-Date: 2026-12-18 00:00+0330\n"
+"Last-Translator: AWIM project\n"
+"Language-Team: Persian\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: apps/accounts/admin.py:33 templates/accounts/account_layout.html:7
+msgid "Personal information"
+msgstr "اطلاعات شخصی"
+
+#: apps/accounts/admin.py:35
+msgid "Permissions"
+msgstr "دسترسی‌ها"
+
+#: apps/accounts/admin.py:38
+msgid "Dates"
+msgstr "تاریخ‌ها"
+
+#: apps/accounts/apps.py:7
+msgid "User accounts"
+msgstr "حساب‌های کاربری"
+
+#: apps/accounts/forms.py:16 apps/accounts/models.py:54
+msgid "Mobile number"
+msgstr "شماره موبایل"
+
+#: apps/accounts/forms.py:50
+msgid "One-time password"
+msgstr "رمز یک‌بارمصرف"
+
+#: apps/accounts/forms.py:51
+msgid "Enter or paste all five code digits."
+msgstr "هر پنج رقم رمز را وارد یا جای‌گذاری کنید."
+
+#: apps/accounts/forms.py:66
+msgid "Enter the five-digit code."
+msgstr "رمز پنج‌رقمی وارد کنید."
+
+#: apps/accounts/forms.py:87 apps/orders/admin.py:273 apps/orders/admin.py:304
+#: apps/shipping/models.py:15 apps/shipping/models.py:20
+#: apps/shipping/models.py:38
+msgid "Province"
+msgstr "استان"
+
+#: apps/accounts/forms.py:89
+msgid "Select province"
+msgstr "انتخاب استان"
+
+#: apps/accounts/forms.py:92 apps/accounts/models.py:105
+#: apps/orders/admin.py:274 apps/orders/admin.py:303 apps/shipping/admin.py:38
+#: apps/shipping/models.py:33 apps/shipping/models.py:55
+msgid "City"
+msgstr "شهر"
+
+#: apps/accounts/forms.py:94
+msgid "Select a province first"
+msgstr "ابتدا استان را انتخاب کنید"
+
+#: apps/accounts/forms.py:95
+msgid "Select a valid city for the selected province."
+msgstr "شهر معتبر برای استان انتخاب‌شده را انتخاب کنید."
+
+#: apps/accounts/forms.py:110
+msgid "Select city"
+msgstr "انتخاب شهر"
+
+#: apps/accounts/forms.py:112
+msgid "No cities are registered for this province"
+msgstr "شهری برای این استان ثبت نشده است"
+
+#: apps/accounts/forms.py:117 apps/accounts/models.py:107
+#: apps/orders/admin.py:276 templates/components/checkout_delivery.html:9
+msgid "Postal code"
+msgstr "کد پستی"
+
+#: apps/accounts/forms.py:119
+msgid "Enter ten digits without spaces."
+msgstr "ده رقم بدون فاصله وارد کنید."
+
+#: apps/accounts/forms.py:120
+msgid "Enter your postal code."
+msgstr "کد پستی را وارد کنید."
+
+#: apps/accounts/mobile.py:8
+msgid "Enter an Iranian mobile number. Example: 09123456789"
+msgstr "شماره موبایل ایران را وارد کنید. نمونه: 09123456789"
+
+#: apps/accounts/mobile.py:9
+msgid "Enter a valid Iranian mobile number. Example: 09123456789"
+msgstr "شماره موبایل معتبر ایران وارد کنید. نمونه: 09123456789"
+
+#: apps/accounts/models.py:59
+msgid "This mobile number is already registered."
+msgstr "این شماره موبایل قبلاً ثبت شده است."
+
+#: apps/accounts/models.py:82 apps/accounts/models.py:99
+#: apps/reviews/models.py:105
+msgid "User"
+msgstr "کاربر"
+
+#: apps/accounts/models.py:83
+msgid "Users"
+msgstr "کاربران"
+
+#: apps/accounts/models.py:93
+msgid "The postal code must contain ten digits."
+msgstr "کد پستی باید ده رقم باشد."
+
+#: apps/accounts/models.py:101
+msgid "Recipient name"
+msgstr "نام گیرنده"
+
+#: apps/accounts/models.py:103
+msgid "Recipient mobile number"
+msgstr "موبایل گیرنده"
+
+#: apps/accounts/models.py:111
+msgid "Full address"
+msgstr "نشانی کامل"
+
+#: apps/accounts/models.py:112
+msgid "Default shipping address"
+msgstr "نشانی پیش‌فرض"
+
+#: apps/accounts/models.py:116 apps/orders/admin.py:275
+msgid "Address"
+msgstr "نشانی"
+
+#: apps/accounts/models.py:117
+msgid "Addresses"
+msgstr "نشانی‌ها"
+
+#: apps/accounts/otp_models.py:11
+msgid "Code request scope"
+msgstr "محدودهٔ درخواست رمز"
+
+#: apps/accounts/otp_models.py:12
+msgid "Code request scopes"
+msgstr "محدوده‌های درخواست رمز"
+
+#: apps/accounts/otp_models.py:24
+msgid "Code consumption time"
+msgstr "زمان مصرف رمز"
+
+#: apps/accounts/otp_models.py:27
+msgid "One-time password request"
+msgstr "درخواست رمز یک‌بارمصرف"
+
+#: apps/accounts/otp_models.py:28
+msgid "One-time password requests"
+msgstr "درخواست‌های رمز یک‌بارمصرف"
+
+#: apps/accounts/otp_models.py:37
+msgid "Failed sign-in attempt"
+msgstr "تلاش ناموفق ورود"
+
+#: apps/accounts/otp_models.py:38
+msgid "Failed sign-in attempts"
+msgstr "تلاش‌های ناموفق ورود"
+
+#: apps/accounts/views.py:76
+#, python-format
+msgid "You can resend the code in %(seconds)s seconds."
+msgstr "ارسال دوباره رمز تا %(seconds)s ثانیه دیگر ممکن است."
+
+#: apps/accounts/views.py:77
+#, python-format
+msgid ""
+"Code requests are temporarily limited. Try again in %(seconds)s seconds."
+msgstr ""
+"درخواست رمز موقتاً محدود شده است. پس از %(seconds)s ثانیه دوباره تلاش کنید."
+
+#: apps/accounts/views.py:97 apps/accounts/views.py:177
+msgid "Sending a code is temporarily unavailable."
+msgstr "ارسال رمز موقتاً در دسترس نیست."
+
+#: apps/accounts/views.py:149
+msgid "You have successfully signed in."
+msgstr "با موفقیت وارد حساب کاربری شدید."
+
+#: apps/accounts/views.py:155
+msgid "The entered code is invalid."
+msgstr "رمز واردشده معتبر نیست."
+
+#: apps/accounts/views.py:156
+msgid "The code has expired. Request a new code."
+msgstr "زمان اعتبار رمز تمام شده است. رمز تازه بگیرید."
+
+#: apps/accounts/views.py:158
+msgid "This code can no longer be used. Request a new code."
+msgstr "این رمز دیگر قابل استفاده نیست. رمز تازه بگیرید."
+
+#: apps/accounts/views.py:160
+msgid "Too many attempts. Please wait a moment."
+msgstr "تعداد تلاش‌ها بیش از حد مجاز است. کمی صبر کنید."
+
+#: apps/accounts/views.py:193
+msgid "You have successfully signed out."
+msgstr "با موفقیت از حساب کاربری خارج شدید."
+
+#: apps/accounts/views.py:206
+msgid "Account information saved."
+msgstr "اطلاعات حساب ذخیره شد."
+
+#: apps/accounts/views.py:208
+msgid "Account information"
+msgstr "اطلاعات حساب کاربری"
+
+#: apps/accounts/views.py:236
+msgid "Address saved."
+msgstr "نشانی ذخیره شد."
+
+#: apps/accounts/views.py:238
+msgid "Edit address"
+msgstr "ویرایش نشانی"
+
+#: apps/accounts/views.py:238 templates/accounts/addresses.html:6
+#: templates/orders/checkout.html:8
+msgid "Add address"
+msgstr "افزودن نشانی"
+
+#: apps/accounts/views.py:254
+msgid "Address deleted."
+msgstr "نشانی حذف شد."
+
+#: apps/cart/services.py:33
+msgid "The entered value is invalid."
+msgstr "مقدار واردشده معتبر نیست."
+
+#: apps/cart/services.py:77
+msgid "This product is currently unavailable for purchase."
+msgstr "این محصول در حال حاضر قابل خرید نیست."
+
+#: apps/cart/services.py:81
+msgid "The requested quantity exceeds stock or the allowed limit."
+msgstr "تعداد درخواستی بیشتر از موجودی یا سقف مجاز است."
+
+#: apps/cart/services.py:107
+msgid "The item is not in your cart."
+msgstr "کالا در سبد خرید شما نیست."
+
+#: apps/cart/services.py:111
+msgid "The cart is full."
+msgstr "ظرفیت سبد خرید تکمیل است."
+
+#: apps/cart/services.py:140
+msgid "The guest cart is invalid."
+msgstr "سبد مهمان معتبر نیست."
+
+#: apps/cart/services.py:146
+msgid "The guest cart has already been used."
+msgstr "سبد مهمان قبلاً استفاده شده است."
+
+#: apps/cart/services.py:156
+msgid "An item was not merged because it was removed or the cart was full."
+msgstr "یک کالا به دلیل حذف یا محدودیت ظرفیت ادغام نشد."
+
+#: apps/cart/services.py:162
+msgid "Item quantity was limited to the maximum during merge."
+msgstr "تعداد کالا هنگام ادغام به سقف مجاز محدود شد."
+
+#: apps/cart/services.py:171
+msgid "Item quantity was adjusted during merge."
+msgstr "تعداد کالا هنگام ادغام اصلاح شد."
+
+#: apps/cart/services.py:173
+msgid "An item remains in the cart but cannot be purchased."
+msgstr "یک کالا در سبد باقی ماند اما قابل خرید نیست."
+
+#: apps/cart/services.py:191
+msgid "The item is not present in the cart."
+msgstr "کالا در سبد خرید موجود نیست."
+
+#: apps/cart/services.py:194
+msgid "The quantity exceeds the allowed limit."
+msgstr "تعداد بیش از سقف مجاز است."
+
+#: apps/cart/services.py:204
+msgid "The item is not in saved items."
+msgstr "کالا در فهرست ذخیره‌شده نیست."
+
+#: apps/cart/services.py:219
+msgid "Cart merge failed. Please try again."
+msgstr "ادغام سبد خرید انجام نشد. لطفاً دوباره تلاش کنید."
+
+#: apps/cart/services.py:230
+msgid "The saved-item operation failed. Please try again."
+msgstr "عملیات ذخیره‌شده انجام نشد. لطفاً دوباره تلاش کنید."
+
+#: apps/cart/views.py:31 templates/shopping/wishlist.html:1
+msgid "Unavailable item"
+msgstr "کالای ناموجود"
+
+#: apps/cart/views.py:156
+msgid "Your cart was updated."
+msgstr "سبد خرید شما به‌روزرسانی شد."
+
+#: apps/catalog/admin.py:45 apps/catalog/admin.py:621
+#: templates/catalog/detail.html:18
+msgid "Out of stock"
+msgstr "ناموجود"
+
+#: apps/catalog/admin.py:46
+msgid "Low stock"
+msgstr "کم‌موجود"
+
+#: apps/catalog/admin.py:47 apps/catalog/admin.py:619
+#: templates/catalog/detail.html:14 templates/catalog/detail.html:18
+#: templates/catalog/detail.html:25 templates/catalog/quick_panel.html:24
+msgid "In stock"
+msgstr "موجود"
+
+#: apps/catalog/admin.py:80
+msgid ""
+"A category cannot be its own parent or a descendant; cycles are not "
+"permitted."
+msgstr "دسته نمی‌تواند والد خودش یا یکی از زیرمجموعه‌هایش باشد؛ چرخه مجاز نیست."
+
+#: apps/catalog/admin.py:112
+msgid "Attribute values must not be duplicated."
+msgstr "مقدارهای ویژگی نباید تکراری باشند."
+
+#: apps/catalog/admin.py:141
+msgid "Saved descriptive specifications"
+msgstr "مشخصات توصیفی ثبت‌شده"
+
+#: apps/catalog/admin.py:147 apps/catalog/admin.py:608
+#: apps/catalog/models.py:167
+msgid "Product code"
+msgstr "کد محصول"
+
+#: apps/catalog/admin.py:149
+msgid "Publication status"
+msgstr "وضعیت انتشار"
+
+#: apps/catalog/admin.py:152
+msgid "I confirm product archival"
+msgstr "بایگانی محصول را تأیید می‌کنم"
+
+#: apps/catalog/admin.py:155
+msgid "Base price (Toman)"
+msgstr "قیمت پایه (تومان)"
+
+#: apps/catalog/admin.py:161 apps/catalog/admin.py:651
+#: apps/catalog/models.py:271
+msgid "Stock"
+msgstr "موجودی"
+
+#: apps/catalog/admin.py:164 apps/catalog/models.py:272
+msgid "Low stock threshold"
+msgstr "آستانهٔ کم‌موجودی"
+
+#: apps/catalog/admin.py:178 templates/catalog/list.html:10
+msgid "Category"
+msgstr "دسته‌بندی"
+
+#: apps/catalog/admin.py:206 apps/catalog/admin.py:1088
+#, python-format
+msgid "Current stock: %(stock)s"
+msgstr "موجودی فعلی: %(stock)s"
+
+#: apps/catalog/admin.py:220
+msgid "Select only one value for each descriptive attribute."
+msgstr "برای هر ویژگی توصیفی فقط یک مقدار انتخاب کنید."
+
+#: apps/catalog/admin.py:224
+msgid "Select confirmation to archive."
+msgstr "برای بایگانی، تأیید را انتخاب کنید."
+
+#: apps/catalog/admin.py:229 apps/catalog/services.py:148
+msgid "The category and its parents must be active."
+msgstr "دسته و والدهای آن باید فعال باشند."
+
+#: apps/catalog/admin.py:242
+#, python-brace-format
+msgid "{original} {effective} Toman"
+msgstr "{original} {effective} تومان"
+
+#: apps/catalog/admin.py:246
+#, python-brace-format
+msgid "{price} Toman"
+msgstr "{price} تومان"
+
+#: apps/catalog/admin.py:250
+msgid "Product stock status"
+msgstr "وضعیت موجودی محصول"
+
+#: apps/catalog/admin.py:314 apps/reviews/models.py:113
+#: templates/orders/history.html:12 templates/orders/history.html:20
+msgid "Action"
+msgstr "عملیات"
+
+#: apps/catalog/admin.py:319 apps/catalog/admin.py:436
+#: templates/admin/catalog/product/change_form.html:32
+msgid "Delete product"
+msgstr "حذف محصول"
+
+#: apps/catalog/admin.py:326 apps/catalog/admin.py:385
+msgid "Delete selected products"
+msgstr "حذف محصولات انتخاب‌شده"
+
+#: apps/catalog/admin.py:357
+msgid "The list has changed. Review deletion again."
+msgstr "فهرست تغییر کرده است. حذف را دوباره بررسی کنید."
+
+#: apps/catalog/admin.py:369
+msgid "Product dependencies changed. No products were deleted."
+msgstr "وابستگی محصولات تغییر کرده است. هیچ محصولی حذف نشد."
+
+#: apps/catalog/admin.py:375
+#, python-format
+msgid "%(count)s products deleted."
+msgstr "%(count)s محصول حذف شد."
+
+#: apps/catalog/admin.py:417
+msgid "Product archived."
+msgstr "محصول بایگانی شد."
+
+#: apps/catalog/admin.py:429
+msgid "Product successfully deleted."
+msgstr "محصول با موفقیت حذف شد."
+
+#: apps/catalog/admin.py:439 apps/catalog/models.py:203
+#: apps/catalog/models.py:212 apps/catalog/models.py:228
+#: apps/catalog/models.py:240 apps/catalog/models.py:255
+#: apps/catalog/models.py:303 apps/catalog/models.py:342
+#: apps/reviews/models.py:17
+msgid "Product"
+msgstr "محصول"
+
+#: apps/catalog/admin.py:478
+msgid "Product combination changed while preserving its identifier and stock."
+msgstr "ترکیب محصول با حفظ شناسه و موجودی تغییر کرد."
+
+#: apps/catalog/admin.py:487
+#: templates/admin/catalog/product/change_form.html:33
+msgid "Correct product combination or type"
+msgstr "اصلاح ترکیب یا تبدیل محصول"
+
+#: apps/catalog/admin.py:512
+msgid "Product information"
+msgstr "اطلاعات محصول"
+
+#: apps/catalog/admin.py:527
+msgid "Descriptive attributes"
+msgstr "ویژگی‌های توصیفی"
+
+#: apps/catalog/admin.py:534
+msgid "Pricing and inventory"
+msgstr "قیمت‌گذاری و موجودی"
+
+#: apps/catalog/admin.py:547
+msgid "Publication and selling status"
+msgstr "وضعیت انتشار و فروش"
+
+#: apps/catalog/admin.py:612
+msgid "Selling status"
+msgstr "وضعیت فروش"
+
+#: apps/catalog/admin.py:617
+msgid "Selling disabled"
+msgstr "فروش غیرفعال"
+
+#: apps/catalog/admin.py:624 apps/catalog/admin.py:960
+#: apps/catalog/admin.py:1193 apps/catalog/models.py:308
+msgid "Image"
+msgstr "تصویر"
+
+#: apps/catalog/admin.py:637
+msgid "No image"
+msgstr "بدون تصویر"
+
+#: apps/catalog/admin.py:639 apps/catalog/models.py:270
+msgid "Price (Toman)"
+msgstr "قیمت (تومان)"
+
+#: apps/catalog/admin.py:648
+#, python-brace-format
+msgid "{low} to {high}"
+msgstr "{low} تا {high}"
+
+#: apps/catalog/admin.py:655
+#, python-format
+msgid ""
+"Physical stock: %(stock)s | Active reservations: %(reserved)s | Purchasable "
+"stock: %(available)s"
+msgstr ""
+"موجودی فیزیکی: %(stock)s | رزرو فعال: %(reserved)s | موجودی قابل خرید: "
+"%(available)s"
+
+#: apps/catalog/admin.py:695
+msgid "Select exactly one value for each attribute."
+msgstr "برای هر ویژگی دقیقاً یک مقدار انتخاب کنید."
+
+#: apps/catalog/admin.py:700
+msgid "All variants must have the same attributes."
+msgstr "همهٔ تنوع‌ها باید ویژگی‌های یکسان داشته باشند."
+
+#: apps/catalog/admin.py:704
+msgid ""
+"To change an existing item type or dimensions, use the product combination "
+"or type correction first."
+msgstr ""
+"برای تغییر نوع یا ابعاد کالای موجود، ابتدا از گزینهٔ اصلاح ترکیب یا تبدیل "
+"محصول استفاده کنید."
+
+#: apps/catalog/admin.py:723
+msgid "You do not have permission to change the item code."
+msgstr "مجوز تغییر کد کالا را ندارید."
+
+#: apps/catalog/admin.py:734
+msgid "Enter price and stock in the variant row."
+msgstr "قیمت و موجودی را در ردیف تنوع وارد کنید."
+
+#: apps/catalog/admin.py:738
+msgid "Enter the base price."
+msgstr "قیمت پایه را وارد کنید."
+
+#: apps/catalog/admin.py:749
+msgid "You do not have permission to change the sellable item."
+msgstr "مجوز تغییر کالای قابل فروش را ندارید."
+
+#: apps/catalog/admin.py:778
+#, python-format
+msgid "%(product)s: status changed."
+msgstr "%(product)s: وضعیت تغییر کرد."
+
+#: apps/catalog/admin.py:781
+msgid "Publish products"
+msgstr "انتشار محصولات"
+
+#: apps/catalog/admin.py:785
+msgid "Return to draft"
+msgstr "بازگشت به پیش‌نویس"
+
+#: apps/catalog/admin.py:789
+msgid "Archive products"
+msgstr "بایگانی محصولات"
+
+#: apps/catalog/admin.py:799 templates/admin/catalog/archive.html:10
+msgid "Confirm archival"
+msgstr "تأیید بایگانی"
+
+#: apps/catalog/admin.py:826 apps/catalog/models.py:268
+#: apps/catalog/models.py:295
+msgid "Variant values"
+msgstr "مقادیر تنوع"
+
+#: apps/catalog/admin.py:831 apps/catalog/admin.py:1069
+msgid "Final stock"
+msgstr "موجودی نهایی"
+
+#: apps/catalog/admin.py:835
+msgid "Leave blank to preserve the current stock."
+msgstr "برای حفظ موجودی فعلی این قسمت را خالی بگذارید."
+
+#: apps/catalog/admin.py:866
+msgid "Select one value for each product variant attribute."
+msgstr "برای هر ویژگی تنوع محصول یک مقدار انتخاب کنید."
+
+#: apps/catalog/admin.py:876
+msgid "The simple item code must match the product code."
+msgstr "کد کالای ساده باید با کد محصول یکسان باشد."
+
+#: apps/catalog/admin.py:879 apps/catalog/services.py:91
+msgid "Items can only be added in draft status."
+msgstr "افزودن کالا فقط در وضعیت پیش‌نویس ممکن است."
+
+#: apps/catalog/admin.py:884 apps/catalog/services.py:304
+msgid "The item combination is duplicated."
+msgstr "ترکیب کالا تکراری است."
+
+#: apps/catalog/admin.py:889 apps/catalog/services.py:89
+msgid "A published product must have an active item."
+msgstr "محصول منتشرشده باید کالای فعال داشته باشد."
+
+#: apps/catalog/admin.py:895 apps/catalog/admin.py:949
+msgid "Stock status"
+msgstr "وضعیت موجودی"
+
+#: apps/catalog/admin.py:937
+msgid "Physical stock"
+msgstr "موجودی فیزیکی"
+
+#: apps/catalog/admin.py:941 apps/orders/admin.py:135 apps/orders/admin.py:323
+msgid "Active reservation"
+msgstr "رزرو فعال"
+
+#: apps/catalog/admin.py:945
+msgid "Purchasable stock"
+msgstr "موجودی قابل خرید"
+
+#: apps/catalog/admin.py:985 apps/catalog/admin.py:1032
+#: apps/catalog/services.py:60
+msgid "An archived product cannot be edited."
+msgstr "محصول بایگانی‌شده قابل تغییر نیست."
+
+#: apps/catalog/admin.py:1034
+msgid "All items must belong to this product."
+msgstr "همهٔ کالاها باید متعلق به همین محصول باشند."
+
+#: apps/catalog/admin.py:1039
+msgid "The discount must be below the item price."
+msgstr "تخفیف باید از قیمت کالا کمتر باشد."
+
+#: apps/catalog/admin.py:1052
+msgid "Within active period"
+msgstr "در بازهٔ فعال"
+
+#: apps/catalog/admin.py:1064 apps/catalog/models.py:109
+msgid "Attribute values"
+msgstr "مقادیر ویژگی‌ها"
+
+#: apps/catalog/admin.py:1073
+msgid "Leave blank to keep stock unchanged."
+msgstr "خالی بگذارید تا موجودی تغییر نکند."
+
+#: apps/catalog/admin.py:1100
+msgid "The existing item combination cannot be changed."
+msgstr "ترکیب کالای موجود قابل تغییر نیست."
+
+#: apps/catalog/admin.py:1132
+msgid "Product variant"
+msgstr "تنوع محصول"
+
+#: apps/catalog/admin.py:1133
+msgid "Attributes and variants"
+msgstr "ویژگی‌ها و تنوع‌ها"
+
+#: apps/catalog/admin.py:1143
+msgid "Current price"
+msgstr "قیمت فعلی"
+
+#: apps/catalog/admin.py:1151 apps/catalog/admin.py:1209
+#: apps/catalog/models.py:310
+msgid "Primary image"
+msgstr "تصویر اصلی"
+
+#: apps/catalog/admin.py:1153
+msgid ""
+"If there is no primary image, the first new shared image will be selected."
+msgstr "در نبود تصویر اصلی، نخستین تصویر مشترک تازه انتخاب می‌شود."
+
+#: apps/catalog/admin.py:1156
+msgid "Select the new file again after a form error."
+msgstr "پس از خطای فرم، فایل تازه را دوباره انتخاب کنید."
+
+#: apps/catalog/admin.py:1160
+msgid "I confirm image deletion"
+msgstr "حذف تصویر را تأیید می‌کنم"
+
+#: apps/catalog/admin.py:1184
+msgid "Confirm image deletion."
+msgstr "حذف تصویر را تأیید کنید."
+
+#: apps/catalog/admin.py:1194
+msgid "Product gallery images"
+msgstr "تصاویر محصول"
+
+#: apps/catalog/admin.py:1202
+msgid "Image preview and role"
+msgstr "پیش‌نمایش و نقش تصویر"
+
+#: apps/catalog/admin.py:1209
+msgid "Gallery image"
+msgstr "تصویر گالری"
+
+#: apps/catalog/admin.py:1219 apps/catalog/models.py:352
+#: apps/orders/admin.py:284 apps/orders/models.py:34
+msgid "Discount"
+msgstr "تخفیف"
+
+#: apps/catalog/admin.py:1220 apps/catalog/models.py:353
+msgid "Discounts"
+msgstr "تخفیف‌ها"
+
+#: apps/catalog/admin.py:1228
+msgid "Discount scope"
+msgstr "دامنهٔ تخفیف"
+
+#: apps/catalog/admin.py:1231
+msgid "Discount limited to previous items"
+msgstr "تخفیف محدود به کالاهای قبلی"
+
+#: apps/catalog/admin.py:1232
+msgid "All product items"
+msgstr "تمام کالاهای محصول"
+
+#: apps/catalog/admin.py:1240
+msgid "Enter the simple product item in the pricing section."
+msgstr "کالای محصول ساده را در بخش قیمت‌گذاری وارد کنید."
+
+#: apps/catalog/admin.py:1279
+msgid "Select only one primary image."
+msgstr "فقط یک تصویر اصلی انتخاب کنید."
+
+#: apps/catalog/admin.py:1297
+msgid "The fixed discount must be below the price of every eligible item."
+msgstr "تخفیف ثابت باید کمتر از قیمت همهٔ کالاهای مشمول باشد."
+
+#: apps/catalog/admin.py:1304 apps/catalog/models.py:278
+msgid "Sellable item"
+msgstr "کالای قابل فروش"
+
+#: apps/catalog/admin.py:1307
+msgid "New combination (leave blank for a simple product)"
+msgstr "ترکیب جدید (برای محصول ساده خالی بگذارید)"
+
+#: apps/catalog/admin.py:1312
+msgid "I confirm the combination or type change and its consequences"
+msgstr "تغییر ترکیب یا نوع و پیامدهای آن را تأیید می‌کنم"
+
+#: apps/catalog/apps.py:7
+msgid "Catalog"
+msgstr "کاتالوگ"
+
+#: apps/catalog/departments.py:32
+msgid "Electronics"
+msgstr "کالای دیجیتال"
+
+#: apps/catalog/departments.py:32
+msgid "Technology for every day"
+msgstr "فناوری برای هر روز"
+
+#: apps/catalog/departments.py:35
+msgid "Fashion and clothing"
+msgstr "مد و پوشاک"
+
+#: apps/catalog/departments.py:35
+msgid "Clothing for your style"
+msgstr "پوشاک برای سبک شما"
+
+#: apps/catalog/departments.py:37
+msgid "Jewelry"
+msgstr "زیورآلات"
+
+#: apps/catalog/departments.py:37
+msgid "Shine in the details"
+msgstr "درخشش در جزئیات"
+
+#: apps/catalog/departments.py:38
+msgid "Beauty and health"
+msgstr "زیبایی و سلامت"
+
+#: apps/catalog/departments.py:38
+msgid "Daily care"
+msgstr "مراقبت روزانه"
+
+#: apps/catalog/departments.py:39
+msgid "Home and kitchen"
+msgstr "خانه و آشپزخانه"
+
+#: apps/catalog/departments.py:39
+msgid "Home tools and essentials"
+msgstr "ابزار و لوازم خانه"
+
+#: apps/catalog/departments.py:40
+msgid "Sports and travel"
+msgstr "ورزش و سفر"
+
+#: apps/catalog/departments.py:40
+msgid "Ready for motion"
+msgstr "آمادهٔ حرکت"
+
+#: apps/catalog/departments.py:41
+msgid "Bags and shoes"
+msgstr "کیف و کفش"
+
+#: apps/catalog/departments.py:41
+msgid "For every journey"
+msgstr "همراه هر مسیر"
+
+#: apps/catalog/departments.py:43
+msgid "Gifts and lifestyle"
+msgstr "هدایا و سبک زندگی"
+
+#: apps/catalog/departments.py:43
+msgid "A choice for special moments"
+msgstr "انتخابی برای لحظه‌های خاص"
+
+#: apps/catalog/images.py:13
+msgid "The image file exceeds the permitted size."
+msgstr "حجم تصویر بیش از حد مجاز است."
+
+#: apps/catalog/images.py:25
+msgid "The image type, dimensions or frame count is not permitted."
+msgstr "نوع، ابعاد یا تعداد فریم‌های تصویر مجاز نیست."
+
+#: apps/catalog/images.py:39
+msgid "The image file is invalid or cannot be processed."
+msgstr "فایل تصویر سالم و قابل پردازش نیست."
+
+#: apps/catalog/models.py:24
+msgid "Time created"
+msgstr "زمان ایجاد"
+
+#: apps/catalog/models.py:25
+msgid "Time edited"
+msgstr "زمان ویرایش"
+
+#: apps/catalog/models.py:32 apps/orders/admin.py:259
+msgid "Name"
+msgstr "نام"
+
+#: apps/catalog/models.py:33 apps/catalog/models.py:152
+msgid "Slug"
+msgstr "نامک"
+
+#: apps/catalog/models.py:40
+msgid "Parent"
+msgstr "والد"
+
+#: apps/catalog/models.py:42 apps/catalog/models.py:192
+msgid "Description"
+msgstr "توضیحات"
+
+#: apps/catalog/models.py:43 apps/catalog/models.py:273
+#: apps/catalog/models.py:347 apps/orders/models.py:107
+#: apps/shipping/models.py:8 apps/shipping/models.py:23
+msgid "Active"
+msgstr "فعال"
+
+#: apps/catalog/models.py:44 apps/catalog/models.py:274
+#: apps/catalog/models.py:311
+msgid "Order position"
+msgstr "ترتیب"
+
+#: apps/catalog/models.py:45 apps/catalog/models.py:195
+msgid "SEO title"
+msgstr "عنوان سئو"
+
+#: apps/catalog/models.py:46 apps/catalog/models.py:196
+msgid "SEO description"
+msgstr "توضیحات سئو"
+
+#: apps/catalog/models.py:50 apps/catalog/models.py:213
+msgid "Catalog category"
+msgstr "دسته"
+
+#: apps/catalog/models.py:51 templates/components/header.html:5
+#: templates/components/header.html:7
+msgid "Categories"
+msgstr "دسته‌بندی‌ها"
+
+#: apps/catalog/models.py:65
+msgid "Selecting this parent category would create a cycle."
+msgstr "انتخاب دستهٔ والد باعث ایجاد چرخه می‌شود."
+
+#: apps/catalog/models.py:82
+msgid "Attribute name"
+msgstr "نام ویژگی"
+
+#: apps/catalog/models.py:83 apps/catalog/models.py:105
+msgid "Normalized key"
+msgstr "کلید نرمال"
+
+#: apps/catalog/models.py:86 apps/catalog/models.py:103
+#: apps/catalog/models.py:229 templates/catalog/compare.html:10
+msgid "Attribute"
+msgstr "ویژگی"
+
+#: apps/catalog/models.py:87 templates/catalog/list.html:22
+msgid "Attributes"
+msgstr "ویژگی‌ها"
+
+#: apps/catalog/models.py:95
+msgid "Enter a valid unique attribute name."
+msgstr "نام ویژگی معتبر و یکتا وارد کنید."
+
+#: apps/catalog/models.py:104 apps/catalog/models.py:241
+#: apps/catalog/models.py:291 apps/catalog/models.py:346
+msgid "Value"
+msgstr "مقدار"
+
+#: apps/catalog/models.py:108
+msgid "Attribute value"
+msgstr "مقدار ویژگی"
+
+#: apps/catalog/models.py:125
+msgid "The attribute of an existing value cannot be changed."
+msgstr "ویژگی یک مقدار موجود قابل تغییر نیست."
+
+#: apps/catalog/models.py:134
+msgid "Enter a valid unique value."
+msgstr "مقدار معتبر و یکتا وارد کنید."
+
+#: apps/catalog/models.py:143
+msgid "Simple"
+msgstr "ساده"
+
+#: apps/catalog/models.py:144
+msgid "Variable"
+msgstr "متغیر"
+
+#: apps/catalog/models.py:147
+msgid "Draft"
+msgstr "پیش‌نویس"
+
+#: apps/catalog/models.py:148
+msgid "Published product status"
+msgstr "منتشرشده"
+
+#: apps/catalog/models.py:149
+msgid "Archived"
+msgstr "بایگانی‌شده"
+
+#: apps/catalog/models.py:151
+msgid "Product name"
+msgstr "نام محصول"
+
+#: apps/catalog/models.py:153
+msgid "Type"
+msgstr "نوع"
+
+#: apps/catalog/models.py:155
+msgid "Primary category"
+msgstr "دستهٔ اصلی"
+
+#: apps/catalog/models.py:161 apps/catalog/models.py:217
+msgid "Additional categories"
+msgstr "دسته‌های تکمیلی"
+
+#: apps/catalog/models.py:164 apps/catalog/models.py:233
+msgid "Variant attributes"
+msgstr "ویژگی‌های تنوع"
+
+#: apps/catalog/models.py:169
+msgid "Enabled for selling"
+msgstr "فعال برای فروش"
+
+#: apps/catalog/models.py:180
+msgid "Development preview products cannot be sold."
+msgstr "فروش پیش‌نمایش توسعه مجاز نیست."
+
+#: apps/catalog/models.py:191
+msgid "Short description"
+msgstr "توضیح کوتاه"
+
+#: apps/catalog/models.py:193 apps/payments/models.py:27
+#: apps/reviews/admin.py:35 apps/reviews/models.py:70
+msgid "Status"
+msgstr "وضعیت"
+
+#: apps/catalog/models.py:194
+msgid "Featured"
+msgstr "ویژه"
+
+#: apps/catalog/models.py:197
+msgid "Publication time"
+msgstr "زمان انتشار"
+
+#: apps/catalog/models.py:199
+msgid "Display identifier"
+msgstr "شناسهٔ نمایشی"
+
+#: apps/catalog/models.py:204 templates/components/header.html:28
+msgid "Products"
+msgstr "محصولات"
+
+#: apps/catalog/models.py:216
+msgid "Additional category"
+msgstr "دستهٔ تکمیلی"
+
+#: apps/catalog/models.py:224
+msgid "Do not select the primary category again."
+msgstr "دستهٔ اصلی را دوباره انتخاب نکنید."
+
+#: apps/catalog/models.py:232
+msgid "Variant attribute"
+msgstr "ویژگی تنوع"
+
+#: apps/catalog/models.py:244
+msgid "Specification"
+msgstr "مشخصه"
+
+#: apps/catalog/models.py:245
+msgid "Specifications"
+msgstr "مشخصات"
+
+#: apps/catalog/models.py:258
+msgid "Item identifier"
+msgstr "شناسهٔ کالا"
+
+#: apps/catalog/models.py:263
+msgid "The item identifier is invalid."
+msgstr "شناسهٔ کالا معتبر نیست."
+
+#: apps/catalog/models.py:266
+msgid "Combination"
+msgstr "ترکیب"
+
+#: apps/catalog/models.py:279
+msgid "Sellable items"
+msgstr "کالاهای قابل فروش"
+
+#: apps/catalog/models.py:290 apps/catalog/models.py:306
+msgid "Item"
+msgstr "کالا"
+
+#: apps/catalog/models.py:294
+msgid "Variant value"
+msgstr "مقدار تنوع"
+
+#: apps/catalog/models.py:309
+msgid "Alternative text"
+msgstr "متن جایگزین"
+
+#: apps/catalog/models.py:315
+msgid "Product image"
+msgstr "تصویر محصول"
+
+#: apps/catalog/models.py:316
+msgid "Product images"
+msgstr "تصاویر محصولات"
+
+#: apps/catalog/models.py:331
+msgid "The item must belong to this product."
+msgstr "کالا باید متعلق به همین محصول باشد."
+
+#: apps/catalog/models.py:333
+msgid "The primary image must be shared."
+msgstr "تصویر اصلی باید مشترک باشد."
+
+#: apps/catalog/models.py:338
+msgid "Percentage"
+msgstr "درصدی"
+
+#: apps/catalog/models.py:339
+msgid "Fixed amount"
+msgstr "مبلغ ثابت"
+
+#: apps/catalog/models.py:344
+msgid "Eligible items"
+msgstr "کالاهای مشمول"
+
+#: apps/catalog/models.py:345
+msgid "Discount type"
+msgstr "نوع تخفیف"
+
+#: apps/catalog/models.py:348
+msgid "Start"
+msgstr "شروع"
+
+#: apps/catalog/models.py:349
+msgid "End"
+msgstr "پایان"
+
+#: apps/catalog/models.py:372 apps/catalog/models.py:375
+msgid "Retired identifier"
+msgstr "شناسهٔ بازنشسته"
+
+#: apps/catalog/models.py:376
+msgid "Retired identifiers"
+msgstr "شناسه‌های بازنشسته"
+
+#: apps/catalog/seo.py:51
+msgid "AWIM | A world in motion"
+msgstr "آویم | دنیایی در حرکت"
+
+#: apps/catalog/seo.py:60
+#, python-format
+msgid "View the %(category)s collection at AWIM"
+msgstr "مشاهده مجموعه %(category)s در آویم"
+
+#: apps/catalog/seo.py:66
+#, python-format
+msgid "%(title)s; AWIM jewelry and accessories collection."
+msgstr "%(title)s؛ مجموعه زیورآلات و اکسسوری آویم."
+
+#: apps/catalog/seo.py:131 templates/admin/catalog/product/change_form.html:19
+#: templates/catalog/detail.html:4 templates/catalog/list.html:5
+#: templates/components/header.html:27
+#: templates/components/primary_links.html:2
+msgid "Home"
+msgstr "خانه"
+
+#: apps/catalog/services.py:32
+msgid "The item identifier is duplicated."
+msgstr "شناسهٔ کالا تکراری است."
+
+#: apps/catalog/services.py:63
+msgid "Development previews must have selling disabled and no stock."
+msgstr "پیش‌نمایش توسعه نباید فروش یا موجودی داشته باشد."
+
+#: apps/catalog/services.py:71
+msgid "Select exactly one value for each product variant attribute."
+msgstr "برای هر ویژگی تنوع محصول دقیقاً یک مقدار انتخاب کنید."
+
+#: apps/catalog/services.py:74
+msgid "Define the product variant attributes first."
+msgstr "ابتدا ویژگی‌های تنوع محصول را مشخص کنید."
+
+#: apps/catalog/services.py:83
+msgid "The existing item's product and combination cannot be changed."
+msgstr "محصول و ترکیب کالای موجود قابل تغییر نیست."
+
+#: apps/catalog/services.py:101
+msgid "The item identifier or combination is duplicated."
+msgstr "شناسه یا ترکیب کالا تکراری است."
+
+#: apps/catalog/services.py:115
+msgid "Enter either a quantity adjustment or the final stock."
+msgstr "فقط یک مقدار تغییر یا موجودی نهایی وارد کنید."
+
+#: apps/catalog/services.py:118
+msgid "Stock must be an integer."
+msgstr "موجودی باید عدد صحیح باشد."
+
+#: apps/catalog/services.py:122
+msgid "Development previews must have no stock."
+msgstr "پیش‌نمایش توسعه نباید موجودی داشته باشد."
+
+#: apps/catalog/services.py:124
+msgid "Stock is outside the permitted range."
+msgstr "موجودی خارج از محدودهٔ مجاز است."
+
+#: apps/catalog/services.py:128
+msgid "Stock is below the active reservation quantity."
+msgstr "موجودی کمتر از رزرو فعال است."
+
+#: apps/catalog/services.py:144
+msgid "A product name is required for publication."
+msgstr "نام محصول برای انتشار لازم است."
+
+#: apps/catalog/services.py:146
+msgid "A slug is required for publication."
+msgstr "نامک برای انتشار لازم است."
+
+#: apps/catalog/services.py:151
+msgid ""
+"A primary image is required for publication. Select the image file again."
+msgstr "تصویر اصلی برای انتشار لازم است. فایل تصویر را دوباره انتخاب کنید."
+
+#: apps/catalog/services.py:164
+msgid "A preview must have an identifier and must have no stock."
+msgstr "پیش‌نمایش باید شناسه داشته باشد و نباید موجودی داشته باشد."
+
+#: apps/catalog/services.py:170
+msgid "The sellable item combination is invalid for publication."
+msgstr "ترکیب کالاهای قابل فروش برای انتشار معتبر نیست."
+
+#: apps/catalog/services.py:173
+msgid "Variant attributes are incompatible with the product type."
+msgstr "ویژگی‌های تنوع با نوع محصول سازگار نیست."
+
+#: apps/catalog/services.py:178
+msgid "The item attribute combination is incompatible with the product."
+msgstr "ترکیب ویژگی‌های کالا با محصول سازگار نیست."
+
+#: apps/catalog/services.py:186
+msgid "Changing this product's status is not permitted."
+msgstr "تغییر وضعیت این محصول مجاز نیست."
+
+#: apps/catalog/services.py:280
+msgid "Confirmation of the combination change is required."
+msgstr "تأیید تغییر ترکیب الزامی است."
+
+#: apps/catalog/services.py:283
+msgid "First change the product to draft."
+msgstr "ابتدا محصول را به پیش‌نویس تغییر دهید."
+
+#: apps/catalog/services.py:287
+msgid "The selected variant does not belong to the product."
+msgstr "تنوع انتخاب‌شده متعلق به محصول نیست."
+
+#: apps/catalog/services.py:291
+msgid "Select only one value for each attribute."
+msgstr "برای هر ویژگی فقط یک مقدار انتخاب کنید."
+
+#: apps/catalog/services.py:296
+msgid ""
+"Converting a product with multiple variants is not permitted; inventory or "
+"identifiers cannot be merged."
+msgstr "تبدیل محصول دارای چند تنوع مجاز نیست؛ موجودی یا شناسه ادغام نمی‌شود."
+
+#: apps/catalog/services.py:365
+msgid "Deletion is prevented by protected commercial relationships."
+msgstr "حذف به دلیل وجود روابط تجاری محافظت‌شده مجاز نیست."
+
+#: apps/catalog/services.py:369
+msgid "The image references another product."
+msgstr "تصویر وابسته به محصول دیگری است."
+
+#: apps/catalog/services.py:371
+msgid "The discount references another product."
+msgstr "تخفیف وابسته به محصول دیگری است."
+
+#: apps/catalog/services.py:377
+msgid "The discount references an item from another product."
+msgstr "تخفیف به کالای محصول دیگری وابسته است."
+
+#: apps/catalog/services.py:402
+msgid ""
+"An active order, payment or reservation prevents product deletion. Resolve "
+"the order and payment status in Orders first."
+msgstr ""
+"سفارش، پرداخت یا رزرو فعال مانع حذف محصول است. ابتدا وضعیت سفارش و پرداخت را "
+"از بخش سفارش‌ها تعیین تکلیف کنید."
+
+#: apps/catalog/services.py:417
+msgid ""
+"Historical information for one order item is incomplete for product deletion."
+msgstr "اطلاعات تاریخی یکی از اقلام سفارش برای حذف محصول کامل نیست."
+
+#: apps/catalog/services.py:464
+msgid "Deletion is prevented by protected relationships."
+msgstr "حذف به دلیل وجود روابط محافظت‌شده مجاز نیست."
+
+#: apps/catalog/services.py:471
+msgid ""
+"Order information or product dependencies have changed. Deletion did not "
+"occur."
+msgstr "اطلاعات سفارش یا وابستگی‌های محصول تغییر کرده است. حذف انجام نشد."
+
+#: apps/catalog/services.py:478
+msgid "The order or product is being processed. Try again shortly."
+msgstr "سفارش یا محصول در حال پردازش است. کمی بعد دوباره تلاش کنید."
+
+#: apps/catalog/views.py:190 templates/catalog/list.html:21
+msgid "Lowest price"
+msgstr "کمترین قیمت"
+
+#: apps/catalog/views.py:191 templates/catalog/list.html:21
+msgid "Highest price"
+msgstr "بیشترین قیمت"
+
+#: apps/catalog/views.py:192 templates/catalog/compare.html:14
+msgid "Available for purchase"
+msgstr "موجود برای خرید"
+
+#: apps/catalog/views.py:193 templates/components/product_card.html:5
+msgid "Special offer"
+msgstr "پیشنهاد ویژه"
+
+#: apps/catalog/views.py:194 templates/catalog/list.html:16
+msgid "Minimum rating"
+msgstr "حداقل امتیاز"
+
+#: apps/catalog/views.py:231 templates/components/footer.html:5
+#: templates/components/primary_links.html:4
+msgid "Special offers"
+msgstr "پیشنهادهای ویژه"
+
+#: apps/catalog/views.py:233 templates/components/header.html:12
+msgid "Search products"
+msgstr "جستجوی محصولات"
+
+#: apps/catalog/views.py:235 templates/components/footer.html:5
+#: templates/components/primary_links.html:3
+msgid "All products"
+msgstr "همه محصولات"
+
+#: apps/catalog/views.py:315
+msgid "You can compare up to four products."
+msgstr "حداکثر چهار محصول را می‌توان مقایسه کرد."
+
+#: apps/catalog/views.py:321
+msgid "One of the selected products is unavailable."
+msgstr "یکی از محصولات انتخاب‌شده در دسترس نیست."
+
+#: apps/catalog/views.py:323
+msgid "Compared products must belong to the same category."
+msgstr "محصولات مقایسه باید از یک دسته باشند."
+
+#: apps/catalog/views.py:341
+msgid "Products must have a shared recorded attribute to be compared."
+msgstr "برای مقایسه، محصولات باید ویژگی مشترک ثبت‌شده داشته باشند."
+
+#: apps/catalog/views.py:371
+msgid "Default variant"
+msgstr "مدل اصلی"
+
+#: apps/catalog/views.py:401 templates/catalog/quick_panel.html:23
+msgid "The selected variant is unavailable."
+msgstr "مدل انتخاب‌شده در دسترس نیست."
+
+#: apps/catalog/views.py:477 templates/components/footer.html:7
+#: templates/components/primary_links.html:5
+msgid "About us"
+msgstr "درباره ما"
+
+#: apps/catalog/views.py:479
+msgid ""
+"AWIM, a world in motion. The current store collection includes jewelry and "
+"accessories."
+msgstr "آویم، دنیایی در حرکت. مجموعه فعلی فروشگاه شامل زیورآلات و اکسسوری است."
+
+#: apps/catalog/views.py:484 templates/components/footer.html:7
+#: templates/components/primary_links.html:6
+msgid "Contact us"
+msgstr "تماس با ما"
+
+#: apps/catalog/views.py:485
+msgid ""
+"Official contact information will be published after store owner approval."
+msgstr "اطلاعات تماس رسمی پس از تأیید مالک فروشگاه منتشر می‌شود."
+
+#: apps/catalog/views.py:488 templates/components/footer.html:6
+msgid "Frequently asked questions"
+msgstr "پرسش‌های متداول"
+
+#: apps/catalog/views.py:489
+msgid "Check each product page for price and availability."
+msgstr "برای مشاهده قیمت و موجودی، صفحه هر محصول را بررسی کنید."
+
+#: apps/catalog/views.py:492 templates/components/footer.html:6
+msgid "Order shipping"
+msgstr "ارسال سفارش"
+
+#: apps/catalog/views.py:493
+msgid "Shipping details will be announced after store policies are approved."
+msgstr "جزئیات ارسال پس از تأیید ضوابط فروشگاه اعلام خواهد شد."
+
+#: apps/catalog/views.py:496 templates/components/footer.html:6
+msgid "Product returns"
+msgstr "بازگشت کالا"
+
+#: apps/catalog/views.py:497
+msgid "Product return terms are under review and approval."
+msgstr "شرایط بازگشت کالا در دست بررسی و تأیید است."
+
+#: apps/catalog/views.py:500 templates/components/footer.html:7
+msgid "Privacy"
+msgstr "حریم خصوصی"
+
+#: apps/catalog/views.py:501
+msgid "The final privacy policy will be approved before sales begin."
+msgstr "متن نهایی سیاست حریم خصوصی پیش از آغاز فروش تأیید خواهد شد."
+
+#: apps/catalog/views.py:504 templates/components/footer.html:7
+msgid "Terms of use"
+msgstr "شرایط استفاده"
+
+#: apps/catalog/views.py:505
+msgid "Final purchase and usage terms will be approved before sales begin."
+msgstr "شرایط نهایی خرید و استفاده پیش از آغاز فروش تأیید خواهد شد."
+
+#: apps/orders/admin.py:28 templates/catalog/compare.html:13
+#: templates/catalog/detail.html:13 templates/catalog/detail.html:18
+#: templates/catalog/detail.html:24 templates/catalog/quick_panel.html:8
+#: templates/catalog/quick_panel.html:24
+#: templates/components/checkout_item.html:4
+#: templates/components/checkout_totals.html:3
+#: templates/components/checkout_totals.html:4
+#: templates/components/checkout_totals.html:5
+#: templates/components/checkout_totals.html:6 templates/orders/history.html:17
+#: templates/payments/mock.html:9 templates/shopping/cart.html:10
+#: templates/shopping/cart_summary.html:11
+#: templates/shopping/cart_summary.html:12
+#: templates/shopping/cart_summary.html:30 templates/shopping/row.html:3
+#: templates/shopping/row.html:7
+#, python-format
+msgid "%(price)s Toman"
+msgstr "%(price)s تومان"
+
+#: apps/orders/admin.py:44
+msgid "Expired (awaiting release)"
+msgstr "منقضی شده (در انتظار آزادسازی)"
+
+#: apps/orders/admin.py:50
+msgid "Order line items"
+msgstr "اقلام سفارش"
+
+#: apps/orders/admin.py:68 apps/orders/models.py:74
+msgid "Item specifications"
+msgstr "مشخصات کالا"
+
+#: apps/orders/admin.py:73 apps/reviews/models.py:67
+msgid "Title"
+msgstr "عنوان"
+
+#: apps/orders/admin.py:74
+msgid "Item code"
+msgstr "کد کالا"
+
+#: apps/orders/admin.py:75
+msgid "Variant"
+msgstr "تنوع"
+
+#: apps/orders/admin.py:79 apps/orders/admin.py:404 apps/orders/models.py:75
+#: templates/catalog/detail.html:16 templates/catalog/quick_panel.html:30
+#: templates/shopping/cart_summary.html:16 templates/shopping/quantity.html:1
+msgid "Quantity"
+msgstr "تعداد"
+
+#: apps/orders/admin.py:83 apps/orders/models.py:76
+msgid "Original price"
+msgstr "قیمت اصلی"
+
+#: apps/orders/admin.py:87
+msgid "Unit discount"
+msgstr "تخفیف واحد"
+
+#: apps/orders/admin.py:91
+msgid "Final unit price"
+msgstr "قیمت نهایی واحد"
+
+#: apps/orders/admin.py:95 apps/orders/models.py:78
+msgid "Total"
+msgstr "جمع"
+
+#: apps/orders/admin.py:99 apps/orders/admin.py:211 apps/orders/models.py:129
+msgid "Inventory reservation"
+msgstr "رزرو موجودی"
+
+#: apps/orders/admin.py:103
+#, python-format
+msgid "%(state)s — %(quantity)s — Created: %(created)s — Expires: %(expires)s"
+msgstr "%(state)s — %(quantity)s — ثبت: %(created)s — انقضا: %(expires)s"
+
+#: apps/orders/admin.py:114
+msgid "Order status history"
+msgstr "تاریخچه وضعیت سفارش"
+
+#: apps/orders/admin.py:124
+msgid "Status change"
+msgstr "تغییر وضعیت"
+
+#: apps/orders/admin.py:129
+msgid "Date"
+msgstr "تاریخ"
+
+#: apps/orders/admin.py:139
+msgid "Yes"
+msgstr "دارد"
+
+#: apps/orders/admin.py:139
+msgid "No"
+msgstr "ندارد"
+
+#: apps/orders/admin.py:148
+msgid "Payment queue"
+msgstr "صف پرداخت"
+
+#: apps/orders/admin.py:153
+msgid "Ready for order confirmation"
+msgstr "آماده تأیید سفارش"
+
+#: apps/orders/admin.py:154
+msgid "Awaiting payment review"
+msgstr "در انتظار بررسی پرداخت"
+
+#: apps/orders/admin.py:155
+msgid "Payment reconciliation required"
+msgstr "نیازمند تطبیق پرداخت"
+
+#: apps/orders/admin.py:194
+msgid "Order information"
+msgstr "اطلاعات سفارش"
+
+#: apps/orders/admin.py:195 apps/orders/admin.py:254 apps/orders/models.py:30
+#: templates/components/checkout_stepper.html:8
+#: templates/orders/checkout.html:6
+msgid "Customer information"
+msgstr "اطلاعات مشتری"
+
+#: apps/orders/admin.py:196
+msgid "Shipping address label"
+msgstr "آدرس ارسال"
+
+#: apps/orders/admin.py:198
+msgid "Financial information"
+msgstr "اطلاعات مالی"
+
+#: apps/orders/admin.py:215
+msgid "Payment and shipping status"
+msgstr "وضعیت پرداخت و ارسال"
+
+#: apps/orders/admin.py:218
+msgid "Management notes"
+msgstr "یادداشت‌های مدیریتی"
+
+#: apps/orders/admin.py:242 templates/orders/history.html:6
+#: templates/orders/history.html:12 templates/orders/history.html:14
+msgid "Order number"
+msgstr "شماره سفارش"
+
+#: apps/orders/admin.py:246
+msgid "Customer identifier"
+msgstr "شناسه مشتری"
+
+#: apps/orders/admin.py:250 apps/orders/admin.py:412 apps/orders/models.py:43
+#: apps/reviews/models.py:32
+msgid "Creation date"
+msgstr "تاریخ ثبت"
+
+#: apps/orders/admin.py:260 templates/orders/checkout.html:7
+msgid "Last name"
+msgstr "نام خانوادگی"
+
+#: apps/orders/admin.py:261
+msgid "Verified mobile number label"
+msgstr "شماره همراه تأیید شده"
+
+#: apps/orders/admin.py:262 templates/orders/checkout.html:7
+msgid "Email"
+msgstr "ایمیل"
+
+#: apps/orders/admin.py:266 apps/orders/models.py:31
+msgid "Shipping address"
+msgstr "نشانی ارسال"
+
+#: apps/orders/admin.py:271 templates/components/checkout_delivery.html:7
+msgid "Recipient"
+msgstr "گیرنده"
+
+#: apps/orders/admin.py:272
+msgid "Mobile phone"
+msgstr "همراه"
+
+#: apps/orders/admin.py:280
+msgid "Initial subtotal"
+msgstr "جمع اولیه"
+
+#: apps/orders/admin.py:288
+msgid "Subtotal after discount"
+msgstr "جمع پس از تخفیف"
+
+#: apps/orders/admin.py:292 apps/orders/models.py:35
+msgid "Shipping cost"
+msgstr "هزینه ارسال"
+
+#: apps/orders/admin.py:296 apps/orders/models.py:32
+#: templates/orders/checkout.html:9
+msgid "Shipping information"
+msgstr "اطلاعات ارسال"
+
+#: apps/orders/admin.py:312
+msgid "Estimated time"
+msgstr "زمان تقریبی"
+
+#: apps/orders/admin.py:313
+msgid "Rate type"
+msgstr "نوع تعرفه"
+
+#: apps/orders/admin.py:314
+msgid "Rate"
+msgstr "تعرفه"
+
+#: apps/orders/admin.py:315
+msgid "Free shipping threshold label"
+msgstr "آستانه ارسال رایگان"
+
+#: apps/orders/admin.py:319 apps/orders/models.py:36
+msgid "Final amount"
+msgstr "مبلغ نهایی"
+
+#: apps/orders/admin.py:327 apps/orders/models.py:44
+msgid "Reservation expiration"
+msgstr "انقضای رزرو"
+
+#: apps/orders/admin.py:348
+msgid "Cancel unpaid orders"
+msgstr "لغو سفارش‌های پرداخت نشده"
+
+#: apps/orders/admin.py:363
+msgid "Confirm paid order"
+msgstr "تأیید سفارش پرداخت‌شده"
+
+#: apps/orders/admin.py:367
+msgid "Prepare order"
+msgstr "آماده‌سازی سفارش"
+
+#: apps/orders/admin.py:371
+msgid "Record shipment"
+msgstr "ثبت ارسال"
+
+#: apps/orders/admin.py:375
+msgid "Record delivery"
+msgstr "ثبت تحویل"
+
+#: apps/orders/admin.py:400
+msgid "Reserved item"
+msgstr "کالای رزروشده"
+
+#: apps/orders/admin.py:408
+msgid "Reservation status"
+msgstr "وضعیت رزرو"
+
+#: apps/orders/admin.py:416
+msgid "Expiration"
+msgstr "انقضا"
+
+#: apps/orders/apps.py:7 apps/orders/models.py:58
+msgid "Orders"
+msgstr "سفارش‌ها"
+
+#: apps/orders/models.py:11
+msgid "Awaiting payment"
+msgstr "در انتظار پرداخت"
+
+#: apps/orders/models.py:12
+msgid "Paid"
+msgstr "پرداخت شده"
+
+#: apps/orders/models.py:13 apps/payments/models.py:13
+#: templates/orders/history.html:18
+msgid "Failed"
+msgstr "ناموفق"
+
+#: apps/orders/models.py:14
+msgid "Refunded"
+msgstr "بازپرداخت شده"
+
+#: apps/orders/models.py:17
+msgid "Pending"
+msgstr "در انتظار"
+
+#: apps/orders/models.py:18 apps/payments/models.py:15
+msgid "Confirmed"
+msgstr "تأیید شده"
+
+#: apps/orders/models.py:19
+msgid "Processing"
+msgstr "در حال آماده‌سازی"
+
+#: apps/orders/models.py:20
+msgid "Shipped"
+msgstr "ارسال شده"
+
+#: apps/orders/models.py:21
+msgid "Delivered"
+msgstr "تحویل داده شده"
+
+#: apps/orders/models.py:22 apps/payments/models.py:14
+msgid "Cancelled"
+msgstr "لغو شده"
+
+#: apps/orders/models.py:23 apps/orders/models.py:109
+msgid "Expired"
+msgstr "منقضی شده"
+
+#: apps/orders/models.py:26 apps/reviews/models.py:10
+msgid "Customer"
+msgstr "مشتری"
+
+#: apps/orders/models.py:33 templates/shopping/cart.html:10
+msgid "Product subtotal"
+msgstr "جمع قیمت کالاها"
+
+#: apps/orders/models.py:38 templates/components/checkout_stepper.html:13
+msgid "Payment"
+msgstr "پرداخت"
+
+#: apps/orders/models.py:41 templates/orders/history.html:8
+#: templates/orders/history.html:12 templates/orders/history.html:19
+msgid "Order status"
+msgstr "وضعیت سفارش"
+
+#: apps/orders/models.py:45
+msgid "Tracking code"
+msgstr "کد رهگیری"
+
+#: apps/orders/models.py:46
+msgid "Internal note"
+msgstr "یادداشت داخلی"
+
+#: apps/orders/models.py:57
+msgid "Order"
+msgstr "سفارش"
+
+#: apps/orders/models.py:77
+msgid "Final price"
+msgstr "قیمت نهایی"
+
+#: apps/orders/models.py:82 apps/orders/models.py:101
+msgid "Order item"
+msgstr "کالای سفارش"
+
+#: apps/orders/models.py:102 templates/orders/detail.html:1
+msgid "Order items"
+msgstr "کالاهای سفارش"
+
+#: apps/orders/models.py:108
+msgid "Released"
+msgstr "آزاد شده"
+
+#: apps/orders/models.py:110
+msgid "Consumed"
+msgstr "مصرف شده"
+
+#: apps/orders/models.py:130
+msgid "Inventory reservations"
+msgstr "رزروهای موجودی"
+
+#: apps/orders/services.py:55
+msgid "Complete your personal information."
+msgstr "اطلاعات شخصی را کامل کنید."
+
+#: apps/orders/services.py:60 apps/orders/views.py:131
+msgid "Select a valid address."
+msgstr "نشانی معتبر انتخاب کنید."
+
+#: apps/orders/services.py:80 templates/shopping/cart_summary.html:28
+msgid "Cart is empty."
+msgstr "سبد خرید خالی است."
+
+#: apps/orders/services.py:118 apps/orders/services.py:123
+#: apps/orders/services.py:134
+msgid "The order request is invalid."
+msgstr "درخواست سفارش معتبر نیست."
+
+#: apps/orders/services.py:146
+msgid "The order information has changed. Check it again."
+msgstr "اطلاعات سفارش تغییر کرده است؛ دوباره بررسی کنید."
+
+#: apps/orders/services.py:185 apps/orders/services.py:191
+#: apps/orders/services.py:218
+msgid "Access denied (orders)"
+msgstr "دسترسی مجاز نیست."
+
+#: apps/orders/services.py:199
+msgid "The order cannot be cancelled."
+msgstr "لغو سفارش ممکن نیست."
+
+#: apps/orders/services.py:227
+msgid "Changing the order status is not permitted."
+msgstr "تغییر وضعیت سفارش مجاز نیست."
+
+#: apps/orders/services.py:234
+msgid "The order payment and inventory have not been confirmed."
+msgstr "پرداخت و موجودی سفارش تأیید نشده است."
+
+#: apps/orders/services.py:236
+msgid "Record the shipping tracking code."
+msgstr "کد رهگیری ارسال را ثبت کنید."
+
+#: apps/orders/views.py:167 apps/orders/views.py:173
+msgid "The request is invalid. Check it again."
+msgstr "درخواست معتبر نیست؛ دوباره بررسی کنید."
+
+#: apps/orders/views.py:336
+msgid "The order was cancelled."
+msgstr "سفارش لغو شد."
+
+#: apps/payments/apps.py:7
+msgid "Payments"
+msgstr "پرداخت‌ها"
+
+#: apps/payments/gateway.py:52
+msgid "The payment gateway is disabled."
+msgstr "درگاه پرداخت فعال نیست."
+
+#: apps/payments/models.py:10
+msgid "Request in progress"
+msgstr "در حال درخواست"
+
+#: apps/payments/models.py:11
+msgid "Ready for payment"
+msgstr "آماده پرداخت"
+
+#: apps/payments/models.py:12 templates/orders/history.html:18
+msgid "Pending review"
+msgstr "در انتظار بررسی"
+
+#: apps/payments/models.py:16 templates/orders/history.html:18
+msgid "Requires review"
+msgstr "نیازمند بررسی"
+
+#: apps/payments/models.py:20
+msgid "Gateway"
+msgstr "درگاه"
+
+#: apps/payments/models.py:21
+msgid "Environment"
+msgstr "محیط"
+
+#: apps/payments/models.py:22
+msgid "Amount (Toman)"
+msgstr "مبلغ (تومان)"
+
+#: apps/payments/models.py:23
+msgid "Currency"
+msgstr "واحد پول"
+
+#: apps/payments/models.py:24
+msgid "Gateway identifier"
+msgstr "شناسه درگاه"
+
+#: apps/payments/models.py:25
+msgid "Tracking number"
+msgstr "شماره پیگیری"
+
+#: apps/payments/models.py:29
+msgid "Request time"
+msgstr "زمان درخواست"
+
+#: apps/payments/models.py:30 apps/reviews/models.py:73
+msgid "Approval time"
+msgstr "زمان تأیید"
+
+#: apps/payments/models.py:31
+msgid "Response code"
+msgstr "کد پاسخ"
+
+#: apps/payments/models.py:32
+msgid "Status description"
+msgstr "شرح وضعیت"
+
+#: apps/payments/models.py:38
+msgid "Payment attempt"
+msgstr "تلاش پرداخت"
+
+#: apps/payments/models.py:39
+msgid "Payment attempts"
+msgstr "تلاش‌های پرداخت"
+
+#: apps/payments/services.py:26
+msgid "The order is not payable."
+msgstr "سفارش قابل پرداخت نیست."
+
+#: apps/payments/services.py:36
+msgid "The reservation is invalid."
+msgstr "رزرو معتبر نیست."
+
+#: apps/payments/services.py:39
+msgid "The amount is below the test minimum."
+msgstr "مبلغ کمتر از حد آزمایشی است."
+
+#: apps/payments/services.py:71
+msgid "The payment identifier is invalid."
+msgstr "شناسه پرداخت معتبر نیست."
+
+#: apps/payments/views.py:24
+msgid "Payment is currently unavailable."
+msgstr "پرداخت در حال حاضر امکان‌پذیر نیست."
+
+#: apps/reviews/admin.py:38 templates/reviews/history.html:5
+msgid "Withdrawn"
+msgstr "پس گرفته شده"
+
+#: apps/reviews/admin.py:41 templates/reviews/history.html:5
+msgid "Edit pending approval"
+msgstr "ویرایش در انتظار تأیید"
+
+#: apps/reviews/admin.py:42 apps/reviews/models.py:59
+#: templates/reviews/history.html:5
+msgid "Published"
+msgstr "منتشر شده"
+
+#: apps/reviews/admin.py:44
+msgid "Moderation"
+msgstr "بررسی"
+
+#: apps/reviews/admin.py:49 apps/reviews/admin.py:94
+msgid "Moderate review"
+msgstr "بررسی نظر"
+
+#: apps/reviews/admin.py:87
+msgid "Action recorded."
+msgstr "عملیات ثبت شد."
+
+#: apps/reviews/apps.py:7 apps/reviews/models.py:37
+msgid "Customer reviews"
+msgstr "نظرات مشتریان"
+
+#: apps/reviews/forms.py:9 apps/reviews/models.py:66
+#: templates/catalog/compare.html:12
+msgid "Rating"
+msgstr "امتیاز"
+
+#: apps/reviews/forms.py:11
+#, python-brace-format
+msgid "{rating} star"
+msgid_plural "{rating} stars"
+msgstr[0] "{rating} ستاره"
+msgstr[1] "{rating} ستاره"
+
+#: apps/reviews/forms.py:17
+msgid "Select a rating."
+msgstr "امتیاز را انتخاب کنید."
+
+#: apps/reviews/forms.py:18
+msgid "Select a valid rating."
+msgstr "امتیاز معتبر انتخاب کنید."
+
+#: apps/reviews/forms.py:21
+msgid "Review title (optional)"
+msgstr "عنوان نظر (اختیاری)"
+
+#: apps/reviews/forms.py:23
+msgid "Review text (optional)"
+msgstr "متن نظر (اختیاری)"
+
+#: apps/reviews/models.py:21
+msgid "Purchase evidence"
+msgstr "مدرک خرید"
+
+#: apps/reviews/models.py:29
+msgid "Published revision"
+msgstr "نسخه منتشر شده"
+
+#: apps/reviews/models.py:31
+msgid "Withdrawal time"
+msgstr "زمان پس گرفتن"
+
+#: apps/reviews/models.py:33
+msgid "Last update"
+msgstr "آخرین تغییر"
+
+#: apps/reviews/models.py:36
+msgid "Customer review"
+msgstr "نظر مشتری"
+
+#: apps/reviews/models.py:53
+#, python-format
+msgid "Review of %(product)s"
+msgstr "نظر درباره %(product)s"
+
+#: apps/reviews/models.py:58
+msgid "Pending approval"
+msgstr "در انتظار تأیید"
+
+#: apps/reviews/models.py:60
+msgid "Rejected"
+msgstr "رد شده"
+
+#: apps/reviews/models.py:61
+msgid "Previous revision"
+msgstr "نسخه قبلی"
+
+#: apps/reviews/models.py:64 apps/reviews/models.py:99
+msgid "Review"
+msgstr "نظر"
+
+#: apps/reviews/models.py:68
+msgid "Review text"
+msgstr "متن نظر"
+
+#: apps/reviews/models.py:72
+msgid "Creation time"
+msgstr "زمان ثبت"
+
+#: apps/reviews/models.py:76 apps/reviews/models.py:150
+msgid "Review revision"
+msgstr "نسخه نظر"
+
+#: apps/reviews/models.py:77
+msgid "Review revisions"
+msgstr "نسخه‌های نظر"
+
+#: apps/reviews/models.py:91
+#, python-format
+msgid "Revision %(record)s — %(status)s"
+msgstr "نسخه %(record)s — %(status)s"
+
+#: apps/reviews/models.py:102
+msgid "Revision"
+msgstr "نسخه"
+
+#: apps/reviews/models.py:111
+msgid "Reviewed purchase evidence"
+msgstr "مدرک خرید بررسی شده"
+
+#: apps/reviews/models.py:114 templates/reviews/admin.html:3
+#: templates/reviews/admin.html:4
+msgid "Internal reason"
+msgstr "دلیل داخلی"
+
+#: apps/reviews/models.py:115 apps/reviews/models.py:156
+msgid "Time"
+msgstr "زمان"
+
+#: apps/reviews/models.py:118
+msgid "Moderation history"
+msgstr "سابقه بررسی"
+
+#: apps/reviews/models.py:119 templates/reviews/admin.html:5
+msgid "Moderation records"
+msgstr "سوابق بررسی"
+
+#: apps/reviews/models.py:124 templates/reviews/history.html:3
+msgid "Submit review"
+msgstr "ثبت نظر"
+
+#: apps/reviews/models.py:125
+msgid "Approve review"
+msgstr "تأیید نظر"
+
+#: apps/reviews/models.py:126
+msgid "Reject review"
+msgstr "رد نظر"
+
+#: apps/reviews/models.py:127
+msgid "Restore review"
+msgstr "بازگردانی نظر"
+
+#: apps/reviews/models.py:128
+msgid "Hide review"
+msgstr "پنهان کردن نظر"
+
+#: apps/reviews/models.py:129
+msgid "Submit management reply"
+msgstr "ثبت پاسخ مدیریت"
+
+#: apps/reviews/models.py:130
+msgid "Remove management reply"
+msgstr "حذف پاسخ مدیریت"
+
+#: apps/reviews/models.py:131 templates/reviews/history.html:5
+#: templates/reviews/withdraw.html:1
+msgid "Withdraw review"
+msgstr "پس گرفتن نظر"
+
+#: apps/reviews/models.py:132
+msgid "Invalidate review"
+msgstr "لغو اعتبار نظر"
+
+#: apps/reviews/models.py:133
+msgid "Record alternate valid purchase evidence"
+msgstr "ثبت مدرک خرید معتبر دیگر"
+
+#: apps/reviews/models.py:134
+msgid "Unknown action"
+msgstr "عملیات نامشخص"
+
+#: apps/reviews/models.py:135 apps/reviews/models.py:166
+msgid "Unsaved"
+msgstr "ثبت‌نشده"
+
+#: apps/reviews/models.py:136 apps/reviews/models.py:167
+msgid "Unknown"
+msgstr "نامشخص"
+
+#: apps/reviews/models.py:138 apps/reviews/models.py:168
+msgid "Unknown product"
+msgstr "محصول نامشخص"
+
+#: apps/reviews/models.py:141
+#, python-format
+msgid ""
+"Moderation record %(record)s — Review %(review)s — %(action)s — %(product)s"
+msgstr ""
+"سابقه بررسی شماره %(record)s — نظر شماره %(review)s — %(action)s — "
+"%(product)s"
+
+#: apps/reviews/models.py:153
+msgid "Manager"
+msgstr "مدیر"
+
+#: apps/reviews/models.py:155
+msgid "Reply"
+msgstr "پاسخ"
+
+#: apps/reviews/models.py:159
+msgid "Management reply"
+msgstr "پاسخ مدیریت"
+
+#: apps/reviews/models.py:160
+msgid "Management replies"
+msgstr "پاسخ‌های مدیریت"
+
+#: apps/reviews/models.py:169
+#, python-format
+msgid "Management reply %(record)s — Review %(review)s — %(product)s"
+msgstr "پاسخ مدیریت شماره %(record)s — نظر شماره %(review)s — %(product)s"
+
+#: apps/reviews/services.py:128
+msgid "Rating must be between one and five."
+msgstr "امتیاز باید بین یک تا پنج باشد."
+
+#: apps/reviews/services.py:131
+msgid "Review text exceeds the allowed length."
+msgstr "متن نظر بیش از حد مجاز است."
+
+#: apps/reviews/services.py:140
+msgid "You have already reviewed this product."
+msgstr "برای این محصول قبلاً نظر ثبت کرده‌اید."
+
+#: apps/reviews/services.py:161
+msgid "This product has been removed from the catalog."
+msgstr "این محصول از کاتالوگ حذف شده است."
+
+#: apps/reviews/services.py:163
+msgid "The review has been withdrawn."
+msgstr "نظر پس گرفته شده است."
+
+#: apps/reviews/services.py:168
+msgid "A reason for restoration is required."
+msgstr "دلیل بازگردانی لازم است."
+
+#: apps/reviews/services.py:174
+msgid "This revision cannot be restored."
+msgstr "نسخه قابل بازگردانی نیست."
+
+#: apps/reviews/services.py:181
+msgid "The revision is not pending moderation."
+msgstr "نسخه در انتظار بررسی نیست."
+
+#: apps/reviews/services.py:185
+msgid "The purchase is invalid."
+msgstr "خرید معتبر نیست."
+
+#: apps/reviews/services.py:193
+msgid "Enter a rejection reason."
+msgstr "دلیل رد را وارد کنید."
+
+#: apps/reviews/services.py:198
+msgid "The review must be published and a reason is required."
+msgstr "نظر منتشر شده و دلیل لازم است."
+
+#: apps/reviews/services.py:205
+msgid "The review is not published."
+msgstr "نظر منتشر نشده است."
+
+#: apps/reviews/services.py:209
+msgid "The reply text is invalid."
+msgstr "متن پاسخ معتبر نیست."
+
+#: apps/reviews/services.py:214
+msgid "Invalid action."
+msgstr "عملیات نامعتبر است."
+
+#: apps/reviews/views.py:43
+msgid "Buyer"
+msgstr "خریدار"
+
+#: apps/reviews/views.py:87
+msgid "Your review was submitted for moderation."
+msgstr "نظر شما برای بررسی ارسال شد."
+
+#: apps/reviews/views.py:163
+msgid "Your review was withdrawn."
+msgstr "نظر شما پس گرفته شد."
+
+#: apps/shipping/apps.py:7
+msgid "Shipping regions"
+msgstr "مناطق ارسال"
+
+#: apps/shipping/models.py:6
+msgid "Province name"
+msgstr "نام استان"
+
+#: apps/shipping/models.py:16
+msgid "Provinces"
+msgstr "استان‌ها"
+
+#: apps/shipping/models.py:21
+msgid "City name"
+msgstr "نام شهر"
+
+#: apps/shipping/models.py:34
+msgid "Cities"
+msgstr "شهرها"
+
+#: apps/shipping/models.py:39 apps/shipping/models.py:56
+msgid "Shipping permitted"
+msgstr "ارسال مجاز"
+
+#: apps/shipping/models.py:40 apps/shipping/models.py:57
+msgid "Shipping cost (Toman)"
+msgstr "هزینه ارسال (تومان)"
+
+#: apps/shipping/models.py:42 apps/shipping/models.py:59
+msgid "Free shipping threshold"
+msgstr "حد ارسال رایگان"
+
+#: apps/shipping/models.py:44 apps/shipping/models.py:61
+msgid "Estimated shipping time"
+msgstr "زمان تقریبی ارسال"
+
+#: apps/shipping/models.py:50
+msgid "Province rate"
+msgstr "تعرفه استان"
+
+#: apps/shipping/models.py:51
+msgid "Province rates"
+msgstr "تعرفه‌های استان"
+
+#: apps/shipping/models.py:67
+msgid "City rate"
+msgstr "تعرفه شهر"
+
+#: apps/shipping/models.py:68
+msgid "City rates"
+msgstr "تعرفه‌های شهر"
+
+#: apps/shipping/services.py:27
+msgid "The shipping destination is invalid."
+msgstr "مقصد ارسال معتبر نیست."
+
+#: apps/shipping/services.py:32
+msgid "Shipping to this destination is currently unavailable."
+msgstr "ارسال به این مقصد در حال حاضر امکان‌پذیر نیست."
+
+#: apps/wishlist/views.py:28
+msgid "The product is unavailable."
+msgstr "محصول در دسترس نیست."
+
+#: apps/wishlist/views.py:59
+msgid "The operation is invalid."
+msgstr "عملیات معتبر نیست."
+
+#: apps/wishlist/views.py:66
+msgid "Favorites updated."
+msgstr "علاقه‌مندی‌ها به‌روزرسانی شد."
+
+#: config/urls.py:14 config/urls.py:15
+msgid "Administration panel"
+msgstr "مدیریت پنل ادمین"
+
+#: config/urls.py:16
+msgid "Administration dashboard"
+msgstr "داشبورد مدیریت"
+
+#: templates/400.html:1
+msgid "Invalid request"
+msgstr "درخواست نامعتبر"
+
+#: templates/400.html:1 templates/403.html:1 templates/404.html:1
+msgid "Please try again or return to the homepage."
+msgstr "لطفاً دوباره تلاش کنید یا به صفحه اصلی بازگردید."
+
+#: templates/400.html:1 templates/403.html:1 templates/404.html:1
+#: templates/500.html:1 templates/catalog/info.html:2
+msgid "Return home"
+msgstr "بازگشت به خانه"
+
+#: templates/403.html:1
+msgid "Access denied"
+msgstr "دسترسی مجاز نیست"
+
+#: templates/403_csrf.html:2 templates/403_csrf.html:5
+msgid "Form submission failed"
+msgstr "ارسال فرم انجام نشد"
+
+#: templates/403_csrf.html:6
+msgid "Reopen the form page and submit your information again."
+msgstr "صفحهٔ فرم را دوباره باز کنید و سپس اطلاعات را ارسال کنید."
+
+#: templates/403_csrf.html:7 templates/accounts/account_layout.html:9
+#: templates/accounts/auth_layout.html:4
+msgid "Return to the store"
+msgstr "بازگشت به فروشگاه"
+
+#: templates/404.html:1
+msgid "Page not found"
+msgstr "صفحه پیدا نشد"
+
+#: templates/500.html:1
+msgid "An error occurred"
+msgstr "خطایی رخ داد"
+
+#: templates/500.html:1
+msgid "Please try again."
+msgstr "لطفاً دوباره تلاش کنید."
+
+#: templates/accounts/account_layout.html:4 templates/accounts/dashboard.html:2
+#: templates/accounts/dashboard.html:4 templates/components/footer.html:6
+#: templates/components/header.html:8 templates/components/header.html:17
+msgid "Account"
+msgstr "حساب کاربری"
+
+#: templates/accounts/account_layout.html:5 templates/orders/checkout.html:4
+#: templates/orders/history.html:4
+msgid "My orders"
+msgstr "سفارش‌های من"
+
+#: templates/accounts/account_layout.html:6 templates/reviews/history.html:2
+msgid "My reviews"
+msgstr "نظرات من"
+
+#: templates/accounts/account_layout.html:6
+msgid "Account overview"
+msgstr "نمای کلی حساب"
+
+#: templates/accounts/account_layout.html:8 templates/accounts/addresses.html:2
+#: templates/accounts/addresses.html:5
+msgid "My addresses"
+msgstr "نشانی‌های من"
+
+#: templates/accounts/account_layout.html:9
+msgid "Cart and saved items"
+msgstr "سبد خرید و ذخیره برای بعد"
+
+#: templates/accounts/account_layout.html:9 templates/components/header.html:22
+#: templates/components/header.html:29 templates/shopping/favorite.html:1
+#: templates/shopping/wishlist.html:1
+msgid "Favorites"
+msgstr "علاقه‌مندی‌ها"
+
+#: templates/accounts/address_delete.html:2
+#: templates/accounts/address_delete.html:4
+#: templates/accounts/address_delete.html:8
+msgid "Delete address"
+msgstr "حذف نشانی"
+
+#: templates/accounts/address_delete.html:5
+#, python-format
+msgid "Delete address “%(address)s”?"
+msgstr "نشانی «%(address)s» حذف شود؟"
+
+#: templates/accounts/address_delete.html:9 templates/accounts/form.html:20
+#: templates/accounts/sign_out.html:8 templates/admin/catalog/archive.html:11
+#: templates/admin/catalog/product/delete_confirmation.html:8
+#: templates/admin/catalog/product/delete_confirmation.html:14
+#: templates/admin/catalog/product/delete_selected.html:19
+#: templates/admin/catalog/product/reconfigure.html:7
+#: templates/components/confirm_dialog.html:7 templates/reviews/withdraw.html:1
+#: templates/shopping/clear.html:1
+msgid "Cancel"
+msgstr "انصراف"
+
+#: templates/accounts/addresses.html:11
+msgid "· Default"
+msgstr "· پیش‌فرض"
+
+#: templates/accounts/addresses.html:14 templates/orders/checkout.html:8
+msgid "Edit"
+msgstr "ویرایش"
+
+#: templates/accounts/addresses.html:15 templates/shopping/cart_summary.html:24
+#: templates/shopping/row.html:5 templates/shopping/row.html:8
+#: templates/shopping/wishlist.html:1
+msgid "Remove"
+msgstr "حذف"
+
+#: templates/accounts/addresses.html:20
+msgid ""
+"You have not registered an address yet. Select “Add address” to save one."
+msgstr ""
+"هنوز نشانی ثبت نکرده‌اید. برای ذخیره یک نشانی، «افزودن نشانی» را انتخاب کنید."
+
+#: templates/accounts/dashboard.html:5
+msgid "Manage your personal information and addresses here."
+msgstr "از اینجا می‌توانید اطلاعات شخصی و نشانی‌های خود را مدیریت کنید."
+
+#: templates/accounts/dashboard.html:7 templates/shopping/cart.html:10
+#: templates/shopping/wishlist.html:1
+msgid "Continue shopping"
+msgstr "ادامه خرید"
+
+#: templates/accounts/dashboard.html:8
+msgid "Edit personal information"
+msgstr "ویرایش اطلاعات شخصی"
+
+#: templates/accounts/dashboard.html:9 templates/accounts/sign_out.html:2
+#: templates/accounts/sign_out.html:4 templates/components/header.html:20
+msgid "Sign out of your account"
+msgstr "خروج از حساب کاربری"
+
+#: templates/accounts/form.html:6
+msgid "This information is optional."
+msgstr "تکمیل این اطلاعات اختیاری است."
+
+#: templates/accounts/form.html:11
+msgid "No active provinces are available for address registration."
+msgstr "هنوز هیچ استان فعالی برای ثبت نشانی در دسترس نیست."
+
+#: templates/accounts/form.html:18
+msgid "Save"
+msgstr "ذخیره"
+
+#: templates/accounts/form.html:19 templates/orders/checkout.html:7
+msgid "Show cities in the province"
+msgstr "نمایش شهرهای استان"
+
+#: templates/accounts/sign_in.html:2 templates/accounts/sign_in.html:4
+#: templates/components/header.html:8
+msgid "Sign in to your account"
+msgstr "ورود به حساب کاربری"
+
+#: templates/accounts/sign_in.html:5
+msgid "Your sign-in code will be sent to your mobile number."
+msgstr "رمز ورود به شماره موبایل شما ارسال می‌شود."
+
+#: templates/accounts/sign_in.html:10
+msgid "Send one-time password"
+msgstr "ارسال رمز یک‌بارمصرف"
+
+#: templates/accounts/sign_out.html:5 templates/components/header.html:20
+msgid "Are you sure you want to sign out of your account?"
+msgstr "آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟"
+
+#: templates/accounts/sign_out.html:9 templates/components/header.html:20
+msgid "Yes, sign out"
+msgstr "بله، خروج"
+
+#: templates/accounts/verify.html:3 templates/accounts/verify.html:5
+msgid "Verify mobile number"
+msgstr "تأیید شماره موبایل"
+
+#: templates/accounts/verify.html:6
+#, python-format
+msgid "Enter the code sent to <bdi dir=\"ltr\">%(mobile)s</bdi>."
+msgstr "رمز ارسال‌شده به <bdi dir=\"ltr\">%(mobile)s</bdi> را وارد کنید."
+
+#: templates/accounts/verify.html:8
+msgid "Time remaining:"
+msgstr "زمان باقی‌مانده:"
+
+#: templates/accounts/verify.html:8 templates/accounts/verify.html:22
+msgid "Seconds"
+msgstr "ثانیه"
+
+#: templates/accounts/verify.html:14
+msgid "Verify and sign in"
+msgstr "تأیید و ورود"
+
+#: templates/accounts/verify.html:16
+msgid "Check status and try again"
+msgstr "بررسی وضعیت و تلاش دوباره"
+
+#: templates/accounts/verify.html:21
+msgid "Resend"
+msgstr "ارسال دوباره"
+
+#: templates/accounts/verify.html:24
+msgid "Change mobile number"
+msgstr "تغییر شماره موبایل"
+
+#: templates/admin/catalog/archive.html:3
+msgid ""
+"The following products will be removed from the public catalog and their "
+"records preserved."
+msgstr "محصولات زیر از کاتالوگ عمومی خارج می‌شوند و سوابق آن‌ها حفظ می‌شود."
+
+#: templates/admin/catalog/product/change_form.html:4
+msgid "Error:"
+msgstr "خطا:"
+
+#: templates/admin/catalog/product/change_form.html:22
+#, python-format
+msgid "Add %(name)s"
+msgstr "افزودن %(name)s"
+
+#: templates/admin/catalog/product/change_form.html:46
+msgid "Please correct the error below."
+msgstr "لطفاً خطای زیر را برطرف کنید."
+
+#: templates/admin/catalog/product/change_form.html:46
+msgid "Please correct the errors below."
+msgstr "لطفاً خطاهای زیر را برطرف کنید."
+
+#: templates/admin/catalog/product/change_form.html:66
+msgid "Save your current changes before adding a variant, image or discount."
+msgstr "برای افزودن تنوع، تصویر یا تخفیف ابتدا تغییرات فعلی را ذخیره کنید."
+
+#: templates/admin/catalog/product/change_form.html:67
+msgid "Add product variant"
+msgstr "افزودن تنوع محصول"
+
+#: templates/admin/catalog/product/change_form.html:67
+msgid "Add image"
+msgstr "افزودن تصویر"
+
+#: templates/admin/catalog/product/change_form.html:67
+msgid "Add discount"
+msgstr "افزودن تخفیف"
+
+#: templates/admin/catalog/product/delete_confirmation.html:3
+msgid "You do not have permission to delete the product or its dependencies."
+msgstr "مجوز حذف محصول یا وابستگی‌های آن را ندارید."
+
+#: templates/admin/catalog/product/delete_confirmation.html:4
+#, python-format
+msgid ""
+"Product “%(product)s” cannot be deleted because it has protected "
+"relationships. You can archive the product."
+msgstr ""
+"حذف محصول «%(product)s» به دلیل وجود روابط محافظت‌شده مجاز نیست. می‌توانید "
+"محصول را بایگانی کنید."
+
+#: templates/admin/catalog/product/delete_confirmation.html:6
+msgid "Archive product"
+msgstr "بایگانی محصول"
+
+#: templates/admin/catalog/product/delete_confirmation.html:10
+#, python-format
+msgid ""
+"Are you sure you want to delete “%(product)s” (%(sku)s)? Deletion is "
+"permanent and irreversible. Media files will remain."
+msgstr ""
+"آیا از حذف محصول «%(product)s» (%(sku)s) مطمئن هستید؟ حذف دائمی و غیرقابل "
+"بازگشت است. فایل‌های رسانه‌ای حذف نمی‌شوند."
+
+#: templates/admin/catalog/product/delete_confirmation.html:11
+msgid ""
+"Variants, specifications, recorded images and discounts belonging to this "
+"product will be deleted; categories, attributes and physical files will "
+"remain."
+msgstr ""
+"تنوع‌ها، مشخصات، تصاویر ثبت‌شده و تخفیف‌های متعلق به این محصول حذف می‌شوند؛ "
+"دسته‌ها، ویژگی‌ها و فایل‌های فیزیکی باقی می‌مانند."
+
+#: templates/admin/catalog/product/delete_confirmation.html:13
+msgid "Yes, delete product"
+msgstr "بله، حذف محصول"
+
+#: templates/admin/catalog/product/delete_selected.html:4
+msgid ""
+"Variants, specifications, recorded images and discounts belonging to "
+"deletable products will be deleted. Media files will remain."
+msgstr ""
+"تنوع‌ها، مشخصات، تصاویر ثبت‌شده و تخفیف‌های متعلق به محصولات حذف‌شدنی حذف "
+"می‌شوند. فایل‌های رسانه‌ای باقی می‌مانند."
+
+#: templates/admin/catalog/product/delete_selected.html:5
+#, python-format
+msgid "Eligible for permanent deletion (%(count)s)"
+msgstr "قابل حذف دائمی (%(count)s)"
+
+#: templates/admin/catalog/product/delete_selected.html:7
+#, python-format
+msgid "With protected records (%(count)s)"
+msgstr "دارای سوابق محافظت‌شده (%(count)s)"
+
+#: templates/admin/catalog/product/delete_selected.html:8
+msgid "Review product archival"
+msgstr "بررسی بایگانی محصول"
+
+#: templates/admin/catalog/product/delete_selected.html:9
+#, python-format
+msgid "Without deletion permission (%(count)s)"
+msgstr "بدون مجوز حذف (%(count)s)"
+
+#: templates/admin/catalog/product/delete_selected.html:16
+msgid "Yes, permanently delete eligible products"
+msgstr "بله، حذف دائمی محصولات مجاز"
+
+#: templates/admin/catalog/product/reconfigure.html:4
+msgid ""
+"First change the product to draft. Only the combination of the same item is "
+"corrected; its internal identifier, item code, price, stock, images and "
+"discounts are preserved. A product with multiple variants cannot be "
+"converted to simple."
+msgstr ""
+"ابتدا محصول را به پیش‌نویس تغییر دهید. فقط ترکیب همان کالا اصلاح می‌شود؛ شناسهٔ "
+"داخلی، کد کالا، قیمت، موجودی، تصاویر و تخفیف‌ها حفظ می‌شوند. تبدیل محصول دارای "
+"چند تنوع به ساده مجاز نیست."
+
+#: templates/admin/catalog/product/reconfigure.html:5
+msgid ""
+"Converting simple to variable creates a new independent product code; "
+"converting variable to simple retires the independent product code and "
+"retains the code of the same sellable item."
+msgstr ""
+"در تبدیل ساده به متغیر کد مستقل جدید برای محصول ایجاد می‌شود؛ در تبدیل متغیر "
+"به ساده کد مستقل محصول کنار گذاشته می‌شود و کد همان کالای قابل فروش باقی "
+"می‌ماند."
+
+#: templates/admin/catalog/product/reconfigure.html:7
+msgid "Confirm combination correction"
+msgstr "تأیید اصلاح ترکیب"
+
+#: templates/admin/catalog/save_error.html:4
+msgid ""
+"Changes were not saved. Return to the product form to correct the "
+"information."
+msgstr "تغییرات ذخیره نشد. برای اصلاح اطلاعات به فرم محصول برگردید."
+
+#: templates/base.html:34
+msgid "Skip to main content"
+msgstr "رفتن به محتوای اصلی"
+
+#: templates/catalog/compare.html:2
+msgid "Compare products | AWIM"
+msgstr "مقایسه محصولات | آویم"
+
+#: templates/catalog/compare.html:4 templates/components/primary_links.html:7
+msgid "Compare products"
+msgstr "مقایسه محصولات"
+
+#: templates/catalog/compare.html:7
+msgid "Clear comparison"
+msgstr "پاک کردن مقایسه"
+
+#: templates/catalog/compare.html:8
+msgid "Comparison table"
+msgstr "جدول مقایسه"
+
+#: templates/catalog/compare.html:10
+msgid "Remove from comparison"
+msgstr "حذف از مقایسه"
+
+#: templates/catalog/compare.html:12 templates/components/product_card.html:14
+msgid "No rating"
+msgstr "بدون امتیاز"
+
+#: templates/catalog/compare.html:13
+msgid "Price"
+msgstr "قیمت"
+
+#: templates/catalog/compare.html:13 templates/catalog/detail.html:24
+msgid "Reference price:"
+msgstr "قیمت مرجع:"
+
+#: templates/catalog/compare.html:13
+msgid "Pending confirmation"
+msgstr "در انتظار تأیید"
+
+#: templates/catalog/compare.html:14
+msgctxt "purchase availability"
+msgid "Yes"
+msgstr "بله"
+
+#: templates/catalog/compare.html:14
+msgctxt "purchase availability"
+msgid "No"
+msgstr "خیر"
+
+#: templates/catalog/compare.html:19
+msgid "Select products from one category to compare."
+msgstr "برای مقایسه، محصولات یک دسته را انتخاب کنید."
+
+#: templates/catalog/compare.html:20
+msgid "Browse products"
+msgstr "مشاهدهٔ محصولات"
+
+#: templates/catalog/detail.html:4 templates/catalog/list.html:5
+msgid "Breadcrumbs"
+msgstr "مسیر صفحه"
+
+#: templates/catalog/detail.html:7
+msgid "Non-commercial sample · Illustrative price and stock"
+msgstr "نمونهٔ غیرتجاری · قیمت و موجودی نمایشی"
+
+#: templates/catalog/detail.html:7
+msgid "Development preview · Selling disabled"
+msgstr "پیش‌نمایش توسعه · فروش فعال نیست"
+
+#: templates/catalog/detail.html:7
+msgid "Iranian market reference price · Selling disabled"
+msgstr "قیمت مرجع بازار ایران · فروش فعال نیست"
+
+#: templates/catalog/detail.html:9 templates/catalog/quick_panel.html:7
+#: templates/components/product_card.html:16
+#, python-format
+msgid "Reference price: %(price)s Toman"
+msgstr "قیمت مرجع: %(price)s تومان"
+
+#: templates/catalog/detail.html:9 templates/catalog/detail.html:24
+#: templates/catalog/quick_panel.html:7
+#: templates/components/product_card.html:16
+msgid "Price pending verification"
+msgstr "قیمت در انتظار تأیید"
+
+#: templates/catalog/detail.html:12 templates/catalog/quick_panel.html:16
+#: templates/components/product_card.html:19
+msgid "Select variant"
+msgstr "انتخاب مدل"
+
+#: templates/catalog/detail.html:12 templates/catalog/detail.html:13
+#: templates/catalog/detail.html:24 templates/catalog/quick_panel.html:17
+msgid "Select a variant"
+msgstr "مدل را انتخاب کنید"
+
+#: templates/catalog/detail.html:14
+msgid "Select a variant first"
+msgstr "ابتدا مدل را انتخاب کنید"
+
+#: templates/catalog/detail.html:14 templates/catalog/detail.html:25
+#: templates/catalog/quick_panel.html:9 templates/catalog/quick_panel.html:24
+#: templates/components/product_card.html:20
+msgid "Unavailable for purchase"
+msgstr "ناموجود برای خرید"
+
+#: templates/catalog/detail.html:16 templates/shopping/cart_summary.html:17
+#: templates/shopping/quantity.html:1
+msgid "Decrease quantity"
+msgstr "کاهش تعداد"
+
+#: templates/catalog/detail.html:16 templates/shopping/cart_summary.html:18
+#: templates/shopping/quantity.html:1
+msgid "Increase quantity"
+msgstr "افزایش تعداد"
+
+#: templates/catalog/detail.html:17
+msgid "Show selection"
+msgstr "نمایش انتخاب"
+
+#: templates/catalog/detail.html:17
+msgid "Purchase quantity"
+msgstr "تعداد خرید"
+
+#: templates/catalog/detail.html:17 templates/catalog/quick_panel.html:31
+#: templates/components/product_card.html:19
+msgid "Add to shopping cart"
+msgstr "افزودن به سبد خرید"
+
+#: templates/catalog/detail.html:20
+msgid "Share product"
+msgstr "اشتراک‌گذاری محصول"
+
+#: templates/catalog/detail.html:21
+msgid "Description and specifications"
+msgstr "توضیحات و مشخصات"
+
+#: templates/catalog/detail.html:22
+msgid "Purchase status"
+msgstr "وضعیت خرید"
+
+#: templates/catalog/detail.html:28
+msgid "Purchase options"
+msgstr "گزینه‌های خرید"
+
+#: templates/catalog/detail.html:29
+msgid "Add to cart"
+msgstr "افزودن به سبد"
+
+#: templates/catalog/detail.html:33
+msgid "Related products"
+msgstr "محصولات مرتبط"
+
+#: templates/catalog/detail.html:36
+msgid "Recently viewed products"
+msgstr "محصولات اخیراً دیده‌شده"
+
+#: templates/catalog/detail.html:36
+msgid "Clear history"
+msgstr "پاک کردن تاریخچه"
+
+#: templates/catalog/info.html:2
+msgid "This guide is a draft and requires owner approval before sales begin."
+msgstr "محتوای راهنما پیش‌نویس است و پیش از آغاز فروش نیاز به تأیید مالک دارد."
+
+#: templates/catalog/list.html:6
+#, python-format
+msgid "%(department)s products"
+msgstr "محصولات %(department)s"
+
+#: templates/catalog/list.html:6
+#, python-format
+msgid "Search results for “%(query)s”"
+msgstr "نتایج جستجو برای «%(query)s»"
+
+#: templates/catalog/list.html:8
+msgid "Filter and sort"
+msgstr "فیلتر و مرتب‌سازی"
+
+#: templates/catalog/list.html:9
+msgid "Product filters"
+msgstr "فیلتر محصولات"
+
+#: templates/catalog/list.html:9 templates/components/header.html:14
+#: templates/orders/history.html:9
+msgid "Search"
+msgstr "جستجو"
+
+#: templates/catalog/list.html:11
+msgid "All categories"
+msgstr "همه دسته‌ها"
+
+#: templates/catalog/list.html:12
+msgid "Special offers only"
+msgstr "فقط پیشنهادهای ویژه"
+
+#: templates/catalog/list.html:13
+msgid "Minimum price (Toman)"
+msgstr "کمترین قیمت (تومان)"
+
+#: templates/catalog/list.html:14
+msgid "Maximum price (Toman)"
+msgstr "بیشترین قیمت (تومان)"
+
+#: templates/catalog/list.html:15
+msgid "Only available for purchase"
+msgstr "فقط موجود برای خرید"
+
+#: templates/catalog/list.html:18 templates/reviews/public.html:19
+msgid "All ratings"
+msgstr "همه امتیازها"
+
+#: templates/catalog/list.html:19
+#, python-format
+msgid "%(count)s stars"
+msgstr "%(count)s ستاره"
+
+#: templates/catalog/list.html:21
+msgid "Sort by"
+msgstr "مرتب‌سازی"
+
+#: templates/catalog/list.html:21
+msgid "Newest"
+msgstr "جدیدترین"
+
+#: templates/catalog/list.html:23
+msgid "Apply filters"
+msgstr "اعمال فیلترها"
+
+#: templates/catalog/list.html:23 templates/orders/history.html:9
+msgid "Clear filters"
+msgstr "پاک کردن فیلترها"
+
+#: templates/catalog/list.html:25
+msgid "Compare selected products"
+msgstr "مقایسهٔ محصولات انتخاب‌شده"
+
+#: templates/catalog/quick_panel.html:12
+msgid "Compare product"
+msgstr "مقایسه محصول"
+
+#: templates/catalog/quick_panel.html:18
+msgid "— Out of stock"
+msgstr "— ناموجود"
+
+#: templates/catalog/quick_panel.html:20
+msgid "Show variant"
+msgstr "نمایش مدل"
+
+#: templates/catalog/quick_panel.html:35
+msgid "Select a variant on the product detail page"
+msgstr "انتخاب مدل در جزئیات محصول"
+
+#: templates/catalog/quick_panel.html:35
+msgid "Product details"
+msgstr "جزئیات محصول"
+
+#: templates/catalog/results.html:2
+msgid "Product results"
+msgstr "نتایج محصولات"
+
+#: templates/catalog/results.html:2
+#, python-format
+msgid "%(count)s products"
+msgstr "%(count)s محصول"
+
+#: templates/catalog/results.html:2
+msgid "Active filters"
+msgstr "فیلترهای فعال"
+
+#: templates/catalog/results.html:2
+#, python-format
+msgid "Remove filter %(label)s"
+msgstr "حذف فیلتر %(label)s"
+
+#: templates/catalog/results.html:2
+msgid "No products match your selection."
+msgstr "محصولی مطابق انتخاب شما یافت نشد."
+
+#: templates/catalog/results.html:3
+msgid "Pagination"
+msgstr "صفحه‌بندی"
+
+#: templates/catalog/results.html:3 templates/orders/history.html:23
+#: templates/reviews/history.html:4 templates/reviews/history.html:6
+#: templates/reviews/results.html:13
+msgid "Previous"
+msgstr "قبلی"
+
+#: templates/catalog/results.html:3 templates/orders/history.html:23
+#, python-format
+msgid "Page %(page)s of %(total)s"
+msgstr "صفحه %(page)s از %(total)s"
+
+#: templates/catalog/results.html:3 templates/orders/history.html:23
+#: templates/reviews/history.html:4 templates/reviews/history.html:6
+#: templates/reviews/results.html:13
+msgid "Next"
+msgstr "بعدی"
+
+#: templates/components/awim_brand_hero.html:11
+msgid "A world in motion"
+msgstr "دنیایی در حرکت"
+
+#: templates/components/awim_brand_hero.html:12
+msgid "Discover AWIM"
+msgstr "کشف دنیای آویم"
+
+#: templates/components/awim_department_story.html:15
+msgid "View department"
+msgstr "مشاهدهٔ بخش"
+
+#: templates/components/awim_department_story.html:16
+#: templates/components/awim_home_department.html:12
+#: templates/shopping/cart.html:8
+msgid "View products"
+msgstr "مشاهده محصولات"
+
+#: templates/components/awim_home_department.html:10
+msgid "Home and"
+msgstr "خانه و"
+
+#: templates/components/awim_home_department.html:10
+msgid "Kitchen"
+msgstr "آشپزخانه"
+
+#: templates/components/awim_home_department.html:11
+msgid "Tools and essentials for home and everyday tasks."
+msgstr "ابزار و لوازم برای خانه و کارهای روزمره."
+
+#: templates/components/awim_home_department.html:17
+#: templates/components/awim_home_department.html:18
+msgid "Home and kitchen departments"
+msgstr "بخش‌های خانه و آشپزخانه"
+
+#: templates/components/awim_scenes.html:2
+msgid "World of AWIM"
+msgstr "دنیای آویم"
+
+#: templates/components/awim_scenes.html:3 templates/components/footer.html:4
+msgid "AWIM, a world in motion"
+msgstr "آویم، دنیایی در حرکت"
+
+#: templates/components/awim_scenes.html:14
+msgid "· Concept illustration"
+msgstr "· تصویرسازی مفهومی"
+
+#: templates/components/awim_scenes.html:18
+#, python-format
+msgid "View %(scene)s"
+msgstr "دیدن %(scene)s"
+
+#: templates/components/awim_scenes.html:20
+msgid "Discover jewelry"
+msgstr "کشف زیورآلات"
+
+#: templates/components/awim_scenes.html:22
+msgid "There are no purchasable products in this space."
+msgstr "این فضا محصولی برای خرید ندارد."
+
+#: templates/components/awim_scenes.html:23
+msgid "Browse departments"
+msgstr "دیدن دپارتمان‌ها"
+
+#: templates/components/awim_scenes.html:30
+msgid "Previous scene"
+msgstr "فضای قبلی"
+
+#: templates/components/awim_scenes.html:31
+msgid "Next scene"
+msgstr "فضای بعدی"
+
+#: templates/components/awim_scenes.html:36
+msgid "Choose a display space"
+msgstr "انتخاب فضای نمایشی"
+
+#: templates/components/checkout_delivery.html:3
+msgid "Delivery address"
+msgstr "نشانی تحویل"
+
+#: templates/components/checkout_delivery.html:8
+msgid "Mobile"
+msgstr "موبایل"
+
+#: templates/components/checkout_item.html:4
+msgid "— Quantity:"
+msgstr "— تعداد:"
+
+#: templates/components/checkout_item.html:4
+msgid "/ unit"
+msgstr "/ واحد"
+
+#: templates/components/checkout_step.html:5
+msgid "(Completed)"
+msgstr "(انجام شده)"
+
+#: templates/components/checkout_stepper.html:2
+msgid "Order steps"
+msgstr "مراحل سفارش"
+
+#: templates/components/checkout_stepper.html:7
+#: templates/components/header.html:23 templates/components/header.html:29
+#: templates/shopping/cart.html:5 templates/shopping/cart_summary.html:2
+msgid "Shopping cart"
+msgstr "سبد خرید"
+
+#: templates/components/checkout_stepper.html:9
+msgid "Address and shipping"
+msgstr "آدرس و ارسال"
+
+#: templates/components/checkout_stepper.html:11
+msgctxt "checkout step"
+msgid "Review order"
+msgstr "بازبینی سفارش"
+
+#: templates/components/checkout_stepper.html:14
+msgid "Complete order"
+msgstr "تکمیل سفارش"
+
+#: templates/components/checkout_stepper.html:16
+#, python-format
+msgid "Step %(step)s of 6"
+msgstr "مرحله %(step)s از ۶"
+
+#: templates/components/checkout_totals.html:3
+msgid "Items subtotal:"
+msgstr "جمع کالاها:"
+
+#: templates/components/checkout_totals.html:4
+msgid "Discount:"
+msgstr "تخفیف:"
+
+#: templates/components/checkout_totals.html:5
+msgid "Shipping:"
+msgstr "ارسال:"
+
+#: templates/components/checkout_totals.html:5
+msgid "(Free)"
+msgstr "(رایگان)"
+
+#: templates/components/checkout_totals.html:6
+msgid "Final amount:"
+msgstr "مبلغ نهایی:"
+
+#: templates/components/footer.html:5
+msgid "Store"
+msgstr "فروشگاه"
+
+#: templates/components/footer.html:6
+msgid "Customer help"
+msgstr "راهنمای مشتری"
+
+#: templates/components/footer.html:7
+msgid "Store information"
+msgstr "اطلاعات فروشگاه"
+
+#: templates/components/footer.html:7
+msgid "Get to know us"
+msgstr "آشنایی با ما"
+
+#: templates/components/footer.html:8
+msgid "AWIM — All rights reserved."
+msgstr "آویم — تمامی حقوق محفوظ است."
+
+#: templates/components/form_fields.html:11
+msgid "Required"
+msgstr "الزامی"
+
+#: templates/components/gallery_controls.html:2
+msgid "Previous image"
+msgstr "تصویر قبلی"
+
+#: templates/components/gallery_controls.html:4
+msgid "Next image"
+msgstr "تصویر بعدی"
+
+#: templates/components/header.html:3
+msgid "Main navigation"
+msgstr "ناوبری اصلی"
+
+#: templates/components/header.html:4
+msgid "AWIM, home"
+msgstr "آویم، خانه"
+
+#: templates/components/header.html:5
+msgid "Navigation menu"
+msgstr "منوی ناوبری"
+
+#: templates/components/header.html:9 templates/components/header.html:18
+msgid "Sign out"
+msgstr "خروج"
+
+#: templates/components/header.html:13
+msgid "Search AWIM…"
+msgstr "جستجو در آویم…"
+
+#: templates/components/header.html:14
+msgid "Search suggestions"
+msgstr "پیشنهادهای جستجو"
+
+#: templates/components/header.html:21
+msgid "Sign in"
+msgstr "ورود"
+
+#: templates/components/header.html:26
+msgid "Mobile navigation"
+msgstr "ناوبری همراه"
+
+#: templates/components/header.html:30
+msgid "Account shortcut"
+msgstr "حساب"
+
+#: templates/components/product_card.html:4
+#, python-format
+msgid "Illustrative image for %(category)s"
+msgstr "تصویر نمایشی دسته %(category)s"
+
+#: templates/components/product_card.html:4
+#: templates/components/product_gallery.html:4
+#: templates/components/product_gallery.html:9 templates/shopping/row.html:2
+msgid "Illustrative category image"
+msgstr "تصویر نمایشی دسته"
+
+#: templates/components/product_card.html:4
+msgid "Illustrative image"
+msgstr "تصویر نمایشی"
+
+#: templates/components/product_card.html:4
+msgid "Image unavailable"
+msgstr "تصویر موجود نیست"
+
+#: templates/components/product_card.html:9
+msgid "Non-commercial sample"
+msgstr "نمونهٔ غیرتجاری"
+
+#: templates/components/product_card.html:9
+msgid "Development preview"
+msgstr "پیش‌نمایش توسعه"
+
+#: templates/components/product_card.html:9
+msgid "Iranian market reference price"
+msgstr "قیمت مرجع بازار ایران"
+
+#: templates/components/product_card.html:12
+msgid "Quick view"
+msgstr "نمای سریع"
+
+#: templates/components/product_card.html:13
+msgid "Compare"
+msgstr "مقایسه"
+
+#: templates/components/product_card.html:18
+msgid "to"
+msgstr "تا"
+
+#: templates/components/product_card.html:18
+msgid "Toman"
+msgstr "تومان"
+
+#: templates/components/product_gallery.html:1
+msgid "Product images (display)"
+msgstr "تصاویر محصول"
+
+#: templates/components/product_gallery.html:5
+msgid "No image available."
+msgstr "تصویری موجود نیست."
+
+#: templates/components/product_gallery.html:12
+msgid "The image is illustrative and may differ from the actual model."
+msgstr "تصویر نمایشی است و ممکن است با مدل واقعی متفاوت باشد."
+
+#: templates/components/product_gallery.html:12
+msgid ""
+"The category preview images are not actual product or variant photos; "
+"original sample images remain in the thumbnails."
+msgstr ""
+"عکس‌های نمایشی دسته، عکس واقعی کالا یا تنوع نیستند؛ تصاویر اصلی نمونه در "
+"بندانگشتی‌ها حفظ شده‌اند."
+
+#: templates/components/product_gallery.html:12
+msgid "Select an image to enlarge it."
+msgstr "برای بزرگ‌نمایی تصویر را انتخاب کنید."
+
+#: templates/components/product_gallery.html:13
+msgid "Enlarged image view"
+msgstr "نمای بزرگ تصویر"
+
+#: templates/components/product_gallery.html:13
+msgid "Close image"
+msgstr "بستن تصویر"
+
+#: templates/components/toasts.html:2
+msgid "Messages"
+msgstr "پیام‌ها"
+
+#: templates/components/toasts.html:10
+msgid "Close message"
+msgstr "بستن پیام"
+
+#: templates/home.html:6
+msgid "Choose an AWIM world"
+msgstr "انتخاب دنیای آویم"
+
+#: templates/home.html:13
+msgid "Previous department"
+msgstr "دستهٔ قبلی"
+
+#: templates/home.html:14
+msgid "Next department"
+msgstr "دستهٔ بعدی"
+
+#: templates/home.html:25
+msgid "Discover the world of AWIM"
+msgstr "دنیای آویم را کشف کنید"
+
+#: templates/home.html:25
+msgid "All products ←"
+msgstr "همه محصولات ←"
+
+#: templates/orders/checkout.html:2 templates/orders/checkout.html:3
+#: templates/shopping/cart.html:10 templates/shopping/cart_summary.html:32
+msgid "Place order"
+msgstr "ثبت سفارش"
+
+#: templates/orders/checkout.html:4
+msgid ""
+"If you do not receive the order submission response, return to this page "
+"before submitting again or check your orders."
+msgstr ""
+"اگر پاسخ ثبت سفارش دریافت نشد، پیش از ثبت دوباره به همین صفحه بازگردید یا "
+"سفارش‌های خود را بررسی کنید."
+
+#: templates/orders/checkout.html:5
+msgid "Change shipping address"
+msgstr "تغییر نشانی ارسال"
+
+#: templates/orders/checkout.html:5
+msgid "Return to cart"
+msgstr "بازگشت به سبد خرید"
+
+#: templates/orders/checkout.html:6
+msgid "Verified mobile number:"
+msgstr "شماره موبایل تأیید شده:"
+
+#: templates/orders/checkout.html:7
+msgid "Verified information"
+msgstr "اطلاعات تأیید شده"
+
+#: templates/orders/checkout.html:7
+msgid "First name"
+msgstr "نام"
+
+#: templates/orders/checkout.html:7
+msgid "Verified mobile number"
+msgstr "شماره موبایل تأیید شده"
+
+#: templates/orders/checkout.html:7
+msgid "Not registered"
+msgstr "ثبت نشده"
+
+#: templates/orders/checkout.html:7
+msgid "Edit customer information"
+msgstr "ویرایش اطلاعات مشتری"
+
+#: templates/orders/checkout.html:7
+msgid "Continue with this information"
+msgstr "ادامه با همین اطلاعات"
+
+#: templates/orders/checkout.html:7
+msgid "Delivery address information"
+msgstr "اطلاعات نشانی تحویل"
+
+#: templates/orders/checkout.html:7
+msgid "Save and continue"
+msgstr "ذخیره و ادامه"
+
+#: templates/orders/checkout.html:8
+msgid "Choose delivery address"
+msgstr "انتخاب آدرس تحویل"
+
+#: templates/orders/checkout.html:8
+msgid "Default address"
+msgstr "آدرس پیش‌فرض"
+
+#: templates/orders/checkout.html:8
+msgid "Recipient:"
+msgstr "گیرنده:"
+
+#: templates/orders/checkout.html:8
+msgid "Mobile:"
+msgstr "موبایل:"
+
+#: templates/orders/checkout.html:8
+msgid "Postal code:"
+msgstr "کد پستی:"
+
+#: templates/orders/checkout.html:8
+msgid "No address has been registered yet."
+msgstr "هنوز نشانی ثبت نشده است."
+
+#: templates/orders/checkout.html:8
+msgid "Continue"
+msgstr "ادامه"
+
+#: templates/orders/checkout.html:9
+msgid "Final order review"
+msgstr "بازبینی نهایی سفارش"
+
+#: templates/orders/checkout.html:9
+msgid "Not announced"
+msgstr "اعلام نشده"
+
+#: templates/orders/checkout.html:9
+#, python-format
+msgid "Estimated shipping time: %(estimate)s"
+msgstr "زمان تقریبی ارسال: %(estimate)s"
+
+#: templates/orders/checkout.html:9
+msgid "Review order"
+msgstr "بررسی سفارش"
+
+#: templates/orders/checkout.html:9
+msgid "Place order pending payment"
+msgstr "ثبت سفارش در انتظار پرداخت"
+
+#: templates/orders/checkout.html:9
+msgid "Order summary"
+msgstr "خلاصه سفارش"
+
+#: templates/orders/checkout.html:9
+msgid "The final amount is calculated after selecting an address."
+msgstr "مبلغ نهایی پس از انتخاب نشانی محاسبه می‌شود."
+
+#: templates/orders/detail.html:1
+#, python-format
+msgid "Order %(reference)s"
+msgstr "سفارش %(reference)s"
+
+#: templates/orders/detail.html:1
+msgid "Payment was confirmed and the order was placed successfully."
+msgstr "پرداخت تأیید شد و سفارش با موفقیت ثبت گردید."
+
+#: templates/orders/detail.html:1
+msgid "The order has been placed, but payment is pending."
+msgstr "سفارش ثبت شده است؛ پرداخت هنوز انجام نشده است."
+
+#: templates/orders/detail.html:1
+msgid "Payment failed. Try again if the reservation is still valid."
+msgstr "پرداخت ناموفق بود؛ در صورت اعتبار رزرو دوباره تلاش کنید."
+
+#: templates/orders/detail.html:1
+msgid ""
+"Payment was cancelled. You may try again if the reservation is still valid."
+msgstr "پرداخت لغو شد؛ در صورت اعتبار رزرو می‌توانید دوباره تلاش کنید."
+
+#: templates/orders/detail.html:1
+msgid "The payment result is uncertain. Do not start a new payment."
+msgstr "نتیجه پرداخت نامشخص است؛ پرداخت جدید ایجاد نکنید."
+
+#: templates/orders/detail.html:1
+msgid "Payment was confirmed but the order requires review. Do not pay again."
+msgstr "پرداخت تأیید شده است اما سفارش نیازمند بررسی است؛ دوباره پرداخت نکنید."
+
+#: templates/orders/detail.html:1
+#, python-format
+msgid "— Tracking number: %(reference)s"
+msgstr "— شماره پیگیری: %(reference)s"
+
+#: templates/orders/detail.html:1
+msgid "Customer:"
+msgstr "مشتری:"
+
+#: templates/orders/detail.html:1
+#, python-format
+msgid "Order date: %(date)s"
+msgstr "تاریخ ثبت: %(date)s"
+
+#: templates/orders/detail.html:1
+msgid "The reservation has expired."
+msgstr "رزرو منقضی شده است."
+
+#: templates/orders/detail.html:1
+msgid "The inventory reservation is active."
+msgstr "رزرو موجودی فعال است."
+
+#: templates/orders/detail.html:1
+#, python-format
+msgid "Reservation expires: %(date)s"
+msgstr "انقضای رزرو: %(date)s"
+
+#: templates/orders/detail.html:1
+#, python-format
+msgid "Submit or edit review — %(product)s"
+msgstr "ثبت یا ویرایش نظر — %(product)s"
+
+#: templates/orders/detail.html:1
+msgid "Payment summary"
+msgstr "خلاصه پرداخت"
+
+#: templates/orders/detail.html:1
+#, python-format
+msgid "Shipping tracking: %(tracking)s"
+msgstr "پیگیری ارسال: %(tracking)s"
+
+#: templates/orders/detail.html:1
+msgid "Test payment"
+msgstr "پرداخت آزمایشی"
+
+#: templates/orders/detail.html:1
+msgid "Online payment is not available yet."
+msgstr "پرداخت آنلاین هنوز فعال نیست."
+
+#: templates/orders/detail.html:1
+msgid "Cancel order"
+msgstr "لغو سفارش"
+
+#: templates/orders/detail.html:1 templates/shopping/cart.html:9
+#: templates/shopping/clear.html:1
+msgid "Are you sure?"
+msgstr "آیا مطمئن هستید؟"
+
+#: templates/orders/history.html:7 templates/orders/history.html:12
+#: templates/orders/history.html:18
+msgid "Payment status"
+msgstr "وضعیت پرداخت"
+
+#: templates/orders/history.html:7 templates/orders/history.html:8
+msgid "All"
+msgstr "همه"
+
+#: templates/orders/history.html:12 templates/orders/history.html:15
+msgid "Order date"
+msgstr "تاریخ ثبت سفارش"
+
+#: templates/orders/history.html:12 templates/orders/history.html:16
+#: templates/shopping/cart.html:10
+msgid "Number of items"
+msgstr "تعداد کالاها"
+
+#: templates/orders/history.html:12 templates/orders/history.html:17
+msgid "Total amount"
+msgstr "مبلغ کل"
+
+#: templates/orders/history.html:18
+msgid "Payment cancelled"
+msgstr "پرداخت لغو شد"
+
+#: templates/orders/history.html:20
+msgid "View details"
+msgstr "مشاهده جزئیات"
+
+#: templates/orders/history.html:20
+msgid "Continue payment"
+msgstr "ادامه پرداخت"
+
+#: templates/orders/history.html:22
+msgid "No order matched the search."
+msgstr "سفارشی مطابق جستجو یافت نشد."
+
+#: templates/orders/history.html:22
+msgid "No orders have been placed yet."
+msgstr "هنوز سفارشی ثبت نشده است."
+
+#: templates/orders/history.html:23
+msgid "Order pages"
+msgstr "صفحات سفارش‌ها"
+
+#: templates/payments/callback.html:2
+msgid "The payment result was checked. Sign in to view your order status."
+msgstr "نتیجه پرداخت بررسی شد. برای مشاهده وضعیت سفارش وارد حساب خود شوید."
+
+#: templates/payments/mock.html:6
+msgid "Test payment gateway — no real payment"
+msgstr "درگاه آزمایشی — بدون پرداخت واقعی"
+
+#: templates/payments/mock.html:7
+msgid ""
+"This environment is for testing only and no real payment will be collected."
+msgstr "این محیط صرفاً برای آزمایش است و هیچ مبلغ واقعی دریافت نمی‌شود."
+
+#: templates/payments/mock.html:9
+msgid "Amount payable"
+msgstr "مبلغ قابل پرداخت"
+
+#: templates/payments/mock.html:13
+msgid "Test successful payment"
+msgstr "آزمایش پرداخت موفق"
+
+#: templates/payments/mock.html:14
+msgid "Test failed payment"
+msgstr "آزمایش پرداخت ناموفق"
+
+#: templates/payments/mock.html:15
+msgid "Test payment cancellation"
+msgstr "آزمایش لغو پرداخت"
+
+#: templates/payments/mock.html:16
+msgid "Test uncertain response"
+msgstr "آزمایش پاسخ نامشخص"
+
+#: templates/payments/mock.html:20
+msgid "Return to order"
+msgstr "بازگشت به سفارش"
+
+#: templates/reviews/admin.html:2
+#, python-format
+msgid "Purchase evidence: %(evidence)s"
+msgstr "مدرک خرید: %(evidence)s"
+
+#: templates/reviews/admin.html:2
+#, python-format
+msgid "Published revision: %(revision)s"
+msgstr "نسخه منتشر شده: %(revision)s"
+
+#: templates/reviews/admin.html:3 templates/reviews/form.html:3
+#: templates/reviews/public.html:9 templates/reviews/public.html:21
+#: templates/reviews/results.html:9
+#, python-format
+msgid "%(rating)s stars"
+msgstr "%(rating)s ستاره"
+
+#: templates/reviews/admin.html:3
+msgid "Approve"
+msgstr "تأیید"
+
+#: templates/reviews/admin.html:3
+msgid "Reject"
+msgstr "رد"
+
+#: templates/reviews/admin.html:3
+msgid "Restoration reason"
+msgstr "دلیل بازگردانی"
+
+#: templates/reviews/admin.html:3
+msgid "Restore publication"
+msgstr "بازگردانی انتشار"
+
+#: templates/reviews/admin.html:4
+msgid "Remove from publication"
+msgstr "حذف از انتشار"
+
+#: templates/reviews/admin.html:4
+msgid "Green Jewelry reply"
+msgstr "پاسخ گرین جولری"
+
+#: templates/reviews/admin.html:4
+msgid "Submit reply"
+msgstr "ثبت پاسخ"
+
+#: templates/reviews/admin.html:4
+msgid "Remove reply"
+msgstr "حذف پاسخ"
+
+#: templates/reviews/form.html:2
+msgid "Submit your review"
+msgstr "ثبت نظر شما"
+
+#: templates/reviews/form.html:2
+msgid "Your purchase has been verified"
+msgstr "خرید شما تأیید شده است"
+
+#: templates/reviews/form.html:3
+msgid "How satisfied are you with this purchase?"
+msgstr "از خرید این محصول چقدر راضی هستید؟"
+
+#: templates/reviews/form.html:6
+msgid "Your review will be published after management moderation and approval."
+msgstr "نظر شما پس از بررسی و تأیید مدیریت منتشر خواهد شد."
+
+#: templates/reviews/form.html:6
+msgid "Send review"
+msgstr "ارسال نظر"
+
+#: templates/reviews/history.html:2
+#, python-format
+msgid "Awaiting review — %(count)s"
+msgstr "در انتظار ثبت نظر — %(count)s"
+
+#: templates/reviews/history.html:2
+#, python-format
+msgid "Submitted reviews — %(count)s"
+msgstr "نظرات ثبت شده — %(count)s"
+
+#: templates/reviews/history.html:3
+msgid "Awaiting review"
+msgstr "در انتظار ثبت نظر"
+
+#: templates/reviews/history.html:3
+#, python-format
+msgid "Payment confirmation date: %(date)s"
+msgstr "تاریخ تأیید پرداخت: %(date)s"
+
+#: templates/reviews/history.html:3
+#, python-format
+msgid "Order delivery: %(date)s"
+msgstr "تحویل سفارش: %(date)s"
+
+#: templates/reviews/history.html:3
+msgid "No products awaiting review."
+msgstr "محصولی در انتظار ثبت نظر نیست."
+
+#: templates/reviews/history.html:4
+msgid "Product pages"
+msgstr "صفحه‌های محصولات"
+
+#: templates/reviews/history.html:5
+msgid "Submitted reviews"
+msgstr "نظرات ثبت شده"
+
+#: templates/reviews/history.html:5
+msgid "Product removed"
+msgstr "محصول حذف شده است"
+
+#: templates/reviews/history.html:5
+#, python-format
+msgid "%(rating)s out of 5 stars"
+msgstr "%(rating)s از ۵ ستاره"
+
+#: templates/reviews/history.html:5
+msgid "View product"
+msgstr "مشاهده محصول"
+
+#: templates/reviews/history.html:5
+msgid "Submit review again"
+msgstr "ثبت دوباره نظر"
+
+#: templates/reviews/history.html:5 templates/reviews/public.html:14
+msgid "Edit review"
+msgstr "ویرایش نظر"
+
+#: templates/reviews/history.html:5
+msgid "You have not submitted any reviews yet."
+msgstr "هنوز نظری ثبت نکرده‌اید."
+
+#: templates/reviews/history.html:6 templates/reviews/results.html:13
+msgid "Review pages"
+msgstr "صفحه‌های نظرات"
+
+#: templates/reviews/public.html:3
+msgid "Customer ratings and reviews"
+msgstr "امتیاز و نظرات مشتریان"
+
+#: templates/reviews/public.html:6
+#, python-format
+msgid "From %(count)s ratings"
+msgstr "از %(count)s امتیاز"
+
+#: templates/reviews/public.html:6
+msgid "No ratings yet."
+msgstr "هنوز امتیازی ثبت نشده است."
+
+#: templates/reviews/public.html:14
+msgid "Review this product"
+msgstr "ثبت نظر درباره محصول"
+
+#: templates/reviews/public.html:14
+msgid ""
+"Buyers can review this product after payment confirmation and inventory "
+"finalization"
+msgstr ""
+"امکان ثبت نظر برای خریداران این محصول پس از تأیید پرداخت و نهایی شدن موجودی"
+
+#: templates/reviews/public.html:16
+msgid "Rating filter"
+msgstr "فیلتر امتیاز"
+
+#: templates/reviews/public.html:25
+msgid "Show"
+msgstr "نمایش"
+
+#: templates/reviews/public.html:27
+msgid "Loading reviews…"
+msgstr "در حال دریافت نظرات…"
+
+#: templates/reviews/results.html:8
+msgid "Verified buyer"
+msgstr "خریدار تأیید شده"
+
+#: templates/reviews/results.html:10
+msgid "AWIM reply"
+msgstr "پاسخ آویم"
+
+#: templates/reviews/results.html:12
+msgid "No reviews matched this filter."
+msgstr "نظری مطابق این فیلتر یافت نشد."
+
+#: templates/reviews/withdraw.html:1
+#, python-format
+msgid "Withdraw the review of %(product)s from publication?"
+msgstr "آیا می‌خواهید نظر درباره %(product)s را از انتشار خارج کنید؟"
+
+#: templates/reviews/withdraw.html:1
+msgid "Confirm review withdrawal"
+msgstr "تأیید پس گرفتن نظر"
+
+#: templates/shopping/cart.html:2
+msgid "Shopping cart | AWIM"
+msgstr "سبد خرید | آویم"
+
+#: templates/shopping/cart.html:5 templates/shopping/cart.html:11
+#, python-format
+msgid "%(count)s items"
+msgstr "%(count)s کالا"
+
+#: templates/shopping/cart.html:6
+msgid "Retry guest cart merge"
+msgstr "تلاش دوباره برای ادغام سبد مهمان"
+
+#: templates/shopping/cart.html:7
+msgid "Cart items"
+msgstr "کالاهای سبد خرید"
+
+#: templates/shopping/cart.html:8
+msgid "Your cart is empty."
+msgstr "سبد خرید شما خالی است."
+
+#: templates/shopping/cart.html:9 templates/shopping/clear.html:1
+msgid "Empty cart"
+msgstr "خالی کردن سبد خرید"
+
+#: templates/shopping/cart.html:9 templates/shopping/clear.html:1
+msgid "Clear"
+msgstr "خالی کردن"
+
+#: templates/shopping/cart.html:10
+msgid "Cart summary"
+msgstr "خلاصه سبد خرید"
+
+#: templates/shopping/cart.html:10
+msgid "Product discounts"
+msgstr "تخفیف کالاها"
+
+#: templates/shopping/cart.html:10
+msgid "Cart amount"
+msgstr "مبلغ سبد خرید"
+
+#: templates/shopping/cart.html:10
+msgid "Items requiring correction are excluded from the amount."
+msgstr "کالاهای نیازمند اصلاح در مبلغ محاسبه نشده‌اند."
+
+#: templates/shopping/cart.html:10
+msgid ""
+"Shipping and the final amount will be calculated when placing the order."
+msgstr "هزینه ارسال و مبلغ نهایی در مرحله ثبت سفارش محاسبه خواهد شد."
+
+#: templates/shopping/cart.html:11 templates/shopping/row.html:8
+msgid "Save for later"
+msgstr "ذخیره برای بعد"
+
+#: templates/shopping/cart.html:11
+msgid "View favorites"
+msgstr "مشاهدهٔ علاقه‌مندی‌ها"
+
+#: templates/shopping/cart.html:11
+msgid "No items have been saved for later."
+msgstr "هنوز کالایی برای بعد ذخیره نشده است."
+
+#: templates/shopping/cart_summary.html:11 templates/shopping/row.html:5
+msgid "Quantity:"
+msgstr "تعداد:"
+
+#: templates/shopping/cart_summary.html:11
+msgid "· Unit price:"
+msgstr "· قیمت واحد:"
+
+#: templates/shopping/cart_summary.html:12 templates/shopping/row.html:7
+msgid "Total:"
+msgstr "جمع:"
+
+#: templates/shopping/cart_summary.html:12
+msgid "Needs review"
+msgstr "نیاز به بازبینی"
+
+#: templates/shopping/cart_summary.html:19 templates/shopping/row.html:6
+msgid "Update"
+msgstr "به‌روزرسانی"
+
+#: templates/shopping/cart_summary.html:29
+#, python-format
+msgid "%(count)s more rows in the cart"
+msgstr "%(count)s ردیف دیگر در سبد خرید"
+
+#: templates/shopping/cart_summary.html:30
+msgid "Cart total:"
+msgstr "جمع سبد خرید:"
+
+#: templates/shopping/cart_summary.html:31
+msgid "View cart"
+msgstr "مشاهدهٔ سبد خرید"
+
+#: templates/shopping/row.html:4
+#, python-format
+msgid ""
+"The item is unavailable or exceeds stock. Allowed quantity: %(quantity)s"
+msgstr ""
+"کالا قابل خرید نیست یا تعداد بیشتر از موجودی است. تعداد مجاز: %(quantity)s"
+
+#: templates/shopping/row.html:4
+msgid "The product price has changed."
+msgstr "قیمت کالا تغییر کرده است."
+
+#: templates/shopping/row.html:5
+msgid "Restore to cart"
+msgstr "بازگرداندن به سبد خرید"
+
+#: templates/shopping/wishlist.html:1
+msgid "Shopping lists"
+msgstr "فهرست‌های خرید"
+
+#: templates/shopping/wishlist.html:1
+msgid "Saved items"
+msgstr "کالاهای ذخیره‌شده برای بعد"
+
+#: templates/shopping/wishlist.html:1
+#, python-format
+msgid "%(count)s available products"
+msgstr "%(count)s محصول در دسترس"
+
+#: templates/shopping/wishlist.html:1
+msgid "No products have been added to favorites yet."
+msgstr "هنوز محصولی به علاقه‌مندی‌ها اضافه نشده است."
+
+#~ msgid ""
+#~ "If you do not receive the order submission response, return to this page "
+#~ "before submitting again or"
+#~ msgstr ""
+#~ "اگر پاسخ ثبت سفارش دریافت نشد، پیش از ثبت دوباره به همین صفحه بازگردید یا"
+
+#~ msgid "check."
+#~ msgstr "را بررسی کنید."
+
+#~ msgid "enter."
+#~ msgstr "را وارد کنید."

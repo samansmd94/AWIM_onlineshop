@@ -1,22 +1,22 @@
-{% load storefront %}{% product_preview item.product item.image as preview %}
+{% load i18n %}{% load storefront %}{% product_preview item.product item.image as preview %}
 <article class="product-card">
   <a href="{% url 'catalog:detail' item.product.slug %}" class="product-photo">
-    {% if preview %}<img src="{{ preview }}" alt="تصویر نمایشی دسته {{ item.product.primary_category.name }}" loading="lazy" width="418" height="418"><span class="demo-note">تصویر نمایشی دسته</span>{% elif item.image %}<img src="{{ item.image.file.url }}" alt="{{ item.image.alt }}" loading="lazy" width="400" height="400">{% if item.product.development_preview and "تصویر نمایشی" in item.image.alt %}<span class="demo-note">تصویر نمایشی</span>{% endif %}{% else %}<span class="product-no-photo">تصویر موجود نیست</span>{% endif %}
-    {% if item.price.discount_amount and item.available and not item.product.development_preview %}<span class="offer-badge">پیشنهاد ویژه</span>{% endif %}
+    {% if preview %}<img src="{{ preview }}" alt="{% blocktranslate with category=item.product.primary_category.name %}Illustrative image for {{ category }}{% endblocktranslate %}" loading="lazy" width="418" height="418"><span class="demo-note">{% translate "Illustrative category image" %}</span>{% elif item.image %}<img src="{{ item.image.file.url }}" alt="{{ item.image.alt }}" loading="lazy" width="400" height="400">{% if item.product.development_preview and "تصویر نمایشی" in item.image.alt %}<span class="demo-note">{% translate "Illustrative image" %}</span>{% endif %}{% else %}<span class="product-no-photo">{% translate "Image unavailable" %}</span>{% endif %}
+    {% if item.price.discount_amount and item.available and not item.product.development_preview %}<span class="offer-badge">{% translate "Special offer" %}</span>{% endif %}
   </a>
   {% include "shopping/favorite.html" with product=item.product favorite_class="card-favorite" %}
   <div class="product-copy">
-    {% if item.product.demo_key|slice:":10" == "awim-demo-" %}<p class="awim-demo-tag">نمونهٔ غیرتجاری</p>{% elif item.product.development_preview %}<p class="awim-demo-tag">پیش‌نمایش توسعه</p>{% elif item.product.demo_key|slice:":10" == "awim-real-" %}<p class="awim-demo-tag">قیمت مرجع بازار ایران</p>{% endif %}<p class="muted text-xs">{{ item.product.primary_category.name }}</p>
+    {% if item.product.demo_key|slice:":10" == "awim-demo-" %}<p class="awim-demo-tag">{% translate "Non-commercial sample" %}</p>{% elif item.product.development_preview %}<p class="awim-demo-tag">{% translate "Development preview" %}</p>{% elif item.product.demo_key|slice:":10" == "awim-real-" %}<p class="awim-demo-tag">{% translate "Iranian market reference price" %}</p>{% endif %}<p class="muted text-xs">{{ item.product.primary_category.name }}</p>
     {% if item.product.card_brand %}<p class="muted text-xs">{{ item.product.card_brand }}</p>{% endif %}
     <h3><a href="{% url 'catalog:detail' item.product.slug %}">{{ item.product.title }}</a></h3>
-    <a class="quick-link" href="{% url 'catalog:quick' item.product.slug %}" data-store-panel>نمای سریع</a>
-    {% if comparison_controls %}<label><input type="checkbox" name="product" value="{{ item.product.slug }}" form="compare-products"> مقایسه</label>{% endif %}
-    <p class="review-card-rating">{% if item.product.rating_count %}★ {{ item.product.rating_average|floatformat:1|fa_number }} ({{ item.product.rating_count|fa_number }}){% else %}بدون امتیاز{% endif %}</p>
+    <a class="quick-link" href="{% url 'catalog:quick' item.product.slug %}" data-store-panel>{% translate "Quick view" %}</a>
+    {% if comparison_controls %}<label><input type="checkbox" name="product" value="{{ item.product.slug }}" form="compare-products"> {% translate "Compare" %}</label>{% endif %}
+    <p class="review-card-rating">{% if item.product.rating_count %}★ {{ item.product.rating_average|floatformat:1|fa_number }} ({{ item.product.rating_count|fa_number }}){% else %}{% translate "No rating" %}{% endif %}</p>
     {% if item.product.development_preview %}
-      <p class="price">{% if item.price %}قیمت مرجع: {{ item.price.effective|toman }} تومان{% else %}قیمت در انتظار تأیید{% endif %}</p>
+      <p class="price">{% if item.price %}{% blocktranslate with price=item.price.effective|toman %}Reference price: {{ price }} Toman{% endblocktranslate %}{% else %}{% translate "Price pending verification" %}{% endif %}</p>
     {% else %}
-    <p class="price">{% if item.price.discount_amount %}<del>{{ item.price.original|toman }}</del> {% endif %}{{ item.price.effective|toman }}{% if item.max_price != item.price.effective %} تا {{ item.max_price|toman }}{% endif %} تومان</p>{% endif %}
-    {% if item.available %}{% if item.variant %}<form method="post" action="{% url 'cart:action' 'add' %}">{% csrf_token %}<input type="hidden" name="product" value="{{ item.product.pk }}"><input type="hidden" name="variant" value="{{ item.variant.pk }}"><input type="hidden" name="quantity" value="1"><button class="shopping-card-add">افزودن به سبد خرید</button></form>{% else %}<a class="shopping-card-add" href="{% url 'catalog:detail' item.product.slug %}">انتخاب مدل</a>{% endif %}{% endif %}
-    {% if not item.available %}<p class="muted text-sm">ناموجود برای خرید</p>{% endif %}
+    <p class="price">{% if item.price.discount_amount %}<del>{{ item.price.original|toman }}</del> {% endif %}{{ item.price.effective|toman }}{% if item.max_price != item.price.effective %} {% translate "to" %} {{ item.max_price|toman }}{% endif %} {% translate "Toman" %}</p>{% endif %}
+    {% if item.available %}{% if item.variant %}<form method="post" action="{% url 'cart:action' 'add' %}">{% csrf_token %}<input type="hidden" name="product" value="{{ item.product.pk }}"><input type="hidden" name="variant" value="{{ item.variant.pk }}"><input type="hidden" name="quantity" value="1"><button class="shopping-card-add">{% translate "Add to shopping cart" %}</button></form>{% else %}<a class="shopping-card-add" href="{% url 'catalog:detail' item.product.slug %}">{% translate "Select variant" %}</a>{% endif %}{% endif %}
+    {% if not item.available %}<p class="muted text-sm">{% translate "Unavailable for purchase" %}</p>{% endif %}
   </div>
 </article>

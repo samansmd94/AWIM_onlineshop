@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import iri_to_uri
 from django.utils.http import url_has_allowed_host_and_scheme, urlencode
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -72,8 +73,10 @@ def send(request, mobile, target, previous_id=None):
 def retry_feedback(error):
     seconds = str(error.retry_after).translate(PERSIAN_DIGITS)
     if error.cooldown_only:
-        return f"ارسال دوباره رمز تا {seconds} ثانیه دیگر ممکن است."
-    return f"درخواست رمز موقتاً محدود شده است. پس از {seconds} ثانیه دوباره تلاش کنید."
+        return _("You can resend the code in %(seconds)s seconds.") % {"seconds": seconds}
+    return _("Code requests are temporarily limited. Try again in %(seconds)s seconds.") % {
+        "seconds": seconds
+    }
 
 
 @never_cache
@@ -91,7 +94,7 @@ def sign_in(request):
         except otp.SendLimited as error:
             form.add_error(None, retry_feedback(error))
         except SmsUnavailable:
-            form.add_error(None, "ارسال رمز موقتاً در دسترس نیست.")
+            form.add_error(None, _("Sending a code is temporarily unavailable."))
         else:
             return redirect("accounts:verify")
     return render(request, "accounts/sign_in.html", {"form": form, "next": target})
@@ -143,16 +146,18 @@ def verify(request):
 
             request.session[MERGE_OWNER] = result.pk
             recover_merge(request)
-            messages.success(request, "با موفقیت وارد حساب کاربری شدید.")
+            messages.success(request, _("You have successfully signed in."))
             target = safe_next(pending["next"])
             if request.headers.get("X-OTP-Enhancement") == "1":
                 return JsonResponse({"redirect": target})
             return redirect(target)
         feedback = {
-            otp.VerificationStatus.INVALID: "رمز واردشده معتبر نیست.",
-            otp.VerificationStatus.EXPIRED: "زمان اعتبار رمز تمام شده است. رمز تازه بگیرید.",
-            otp.VerificationStatus.CLOSED: "این رمز دیگر قابل استفاده نیست. رمز تازه بگیرید.",
-            otp.VerificationStatus.LIMITED: "تعداد تلاش‌ها بیش از حد مجاز است. کمی صبر کنید.",
+            otp.VerificationStatus.INVALID: _("The entered code is invalid."),
+            otp.VerificationStatus.EXPIRED: _("The code has expired. Request a new code."),
+            otp.VerificationStatus.CLOSED: _(
+                "This code can no longer be used. Request a new code."
+            ),
+            otp.VerificationStatus.LIMITED: _("Too many attempts. Please wait a moment."),
         }
         form.add_error("code", feedback[result])
     return verification_page(request, pending, form)
@@ -169,7 +174,7 @@ def resend(request):
     except otp.SendLimited as error:
         notice = retry_feedback(error)
     except SmsUnavailable:
-        notice = "ارسال رمز موقتاً در دسترس نیست."
+        notice = _("Sending a code is temporarily unavailable.")
     else:
         return redirect("accounts:verify")
     return verification_page(request, pending, OtpCodeForm(), notice)
@@ -185,7 +190,7 @@ def confirm_sign_out(request):
 def sign_out(request):
     if request.user.is_authenticated:
         logout(request)
-        messages.success(request, "با موفقیت از حساب کاربری خارج شدید.")
+        messages.success(request, _("You have successfully signed out."))
     return redirect("home")
 
 
@@ -198,9 +203,9 @@ def profile(request):
     if request.method == "POST" and form.is_valid():
         profile_user = form.save(commit=False)
         profile_user.save(update_fields=form.fields)
-        messages.success(request, "اطلاعات حساب ذخیره شد.")
+        messages.success(request, _("Account information saved."))
         return redirect("accounts:profile")
-    return render(request, "accounts/form.html", {"form": form, "title": "اطلاعات حساب کاربری"})
+    return render(request, "accounts/form.html", {"form": form, "title": _("Account information")})
 
 
 @customer_required
@@ -228,9 +233,9 @@ def address_edit(request, pk=None):
         form = AddressForm(data, instance=address)
     if request.method == "POST" and not refresh and form.is_valid():
         address_service.save_address(request.customer_identity, form)
-        messages.success(request, "نشانی ذخیره شد.")
+        messages.success(request, _("Address saved."))
         return redirect("accounts:addresses")
-    title = "ویرایش نشانی" if address else "افزودن نشانی"
+    title = _("Edit address") if address else _("Add address")
     return render(request, "accounts/form.html", {"form": form, "title": title, "geography": True})
 
 
@@ -246,7 +251,7 @@ def cities(request, province_id):
 def address_delete(request, pk):
     if request.method == "POST":
         address_service.delete_address(request.customer_identity, pk)
-        messages.success(request, "نشانی حذف شد.")
+        messages.success(request, _("Address deleted."))
         return redirect("accounts:addresses")
     address = get_object_or_404(request.customer_identity.addresses, pk=pk)
     return render(request, "accounts/address_delete.html", {"address": address})

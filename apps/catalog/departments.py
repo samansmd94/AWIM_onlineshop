@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from django.utils.translation import gettext_lazy
+
 JEWELRY_ROOT = "awim-jewelry"
 FORMER_JEWELRY_ROOT = "awim-demo-jewelry"
 LEGACY_JEWELRY = ("rings", "necklaces", "bracelets", "earrings", "sets", "anklets", "accessories")
@@ -26,14 +28,20 @@ class Department:
 
 
 DEPARTMENTS = (
-    Department("electronics", "کالای دیجیتال", "فناوری برای هر روز"),
-    Department("fashion", "مد و پوشاک", "پوشاک برای سبک شما"),
-    Department("jewelry", "زیورآلات", "درخشش در جزئیات"),
-    Department("beauty", "زیبایی و سلامت", "مراقبت روزانه"),
-    Department("home", "خانه و آشپزخانه", "ابزار و لوازم خانه"),
-    Department("sports", "ورزش و سفر", "آمادهٔ حرکت"),
-    Department("bags", "کیف و کفش", "همراه هر مسیر"),
-    Department("gifts", "هدایا و سبک زندگی", "انتخابی برای لحظه‌های خاص"),
+    Department(
+        "electronics", gettext_lazy("Electronics"), gettext_lazy("Technology for every day")
+    ),
+    Department(
+        "fashion", gettext_lazy("Fashion and clothing"), gettext_lazy("Clothing for your style")
+    ),
+    Department("jewelry", gettext_lazy("Jewelry"), gettext_lazy("Shine in the details")),
+    Department("beauty", gettext_lazy("Beauty and health"), gettext_lazy("Daily care")),
+    Department("home", gettext_lazy("Home and kitchen"), gettext_lazy("Home tools and essentials")),
+    Department("sports", gettext_lazy("Sports and travel"), gettext_lazy("Ready for motion")),
+    Department("bags", gettext_lazy("Bags and shoes"), gettext_lazy("For every journey")),
+    Department(
+        "gifts", gettext_lazy("Gifts and lifestyle"), gettext_lazy("A choice for special moments")
+    ),
 )
 
 

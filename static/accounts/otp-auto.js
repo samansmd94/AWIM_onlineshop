@@ -1,4 +1,5 @@
 "use strict";
+globalThis.gettext ??= message => message;
 (() => {
     const form = document.querySelector("[data-otp-auto]");
     if (!form || form.dataset.otpReady || !window.fetch) return;
@@ -30,7 +31,7 @@
         input.readOnly = true;
         if (resend) resend.disabled = true;
         form.setAttribute("aria-busy", "true");
-        message("در حال بررسی کد تأیید...");
+        message(gettext("Checking verification code..."));
         const data = new FormData(form);
         data.set("code", code);
         try {
@@ -64,7 +65,7 @@
             // A response can be lost after successful server-side consumption.
             // A safe GET reconciles the authenticated session/challenge; never replay automatically.
             uncertain = true;
-            message("ارتباط برقرار نشد. ابتدا وضعیت ورود را بررسی کنید.", true);
+            message(gettext("Connection failed. Check your sign-in status first."), true);
             retry.hidden = false;
             retry.focus();
         } finally {

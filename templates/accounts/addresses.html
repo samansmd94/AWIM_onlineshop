@@ -1,23 +1,23 @@
-{% extends "accounts/account_layout.html" %}
-{% block title %}نشانی‌های من{% endblock %}
+{% extends "accounts/account_layout.html" %}{% load i18n %}
+{% block title %}{% translate "My addresses" %}{% endblock %}
 {% block account_content %}
   <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <h1 id="account-title" class="text-2xl font-bold">نشانی‌های من</h1>
-    <a class="account-primary" href="{% url 'accounts:address_new' %}">افزودن نشانی</a>
+    <h1 id="account-title" class="text-2xl font-bold">{% translate "My addresses" %}</h1>
+    <a class="account-primary" href="{% url 'accounts:address_new' %}">{% translate "Add address" %}</a>
   </div>
   <ul class="space-y-4">
     {% for address in addresses %}
       <li class="rounded-xl border border-stone-200 p-4">
-        <p class="font-semibold">{{ address.recipient }}{% if address.is_default %} · پیش‌فرض{% endif %}</p>
+        <p class="font-semibold">{{ address.recipient }}{% if address.is_default %} {% translate "· Default" %}{% endif %}</p>
         <p class="my-3 break-words text-stone-700">{{ address.city }}، {{ address.street }}</p>
         <div class="flex flex-wrap gap-3">
-          <a class="account-secondary" href="{% url 'accounts:address_edit' address.pk %}">ویرایش</a>
-          <a class="account-danger" href="{% url 'accounts:address_delete' address.pk %}">حذف</a>
+          <a class="account-secondary" href="{% url 'accounts:address_edit' address.pk %}">{% translate "Edit" %}</a>
+          <a class="account-danger" href="{% url 'accounts:address_delete' address.pk %}">{% translate "Remove" %}</a>
         </div>
       </li>
     {% empty %}
       <li class="rounded-xl border border-dashed border-stone-400 p-6 text-stone-700">
-        هنوز نشانی ثبت نکرده‌اید. برای ذخیره یک نشانی، «افزودن نشانی» را انتخاب کنید.
+        {% translate "You have not registered an address yet. Select “Add address” to save one." %}
       </li>
     {% endfor %}
   </ul>

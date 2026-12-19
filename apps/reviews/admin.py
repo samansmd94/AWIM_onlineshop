@@ -3,6 +3,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils.html import format_html
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_http_methods
 
 from .models import Review, ReviewModerationHistory, ReviewReply, ReviewRevision
@@ -30,19 +32,21 @@ class ReviewAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("revisions")
 
-    @admin.display(description="وضعیت")
+    @admin.display(description=gettext_lazy("Status"))
     def status(self, obj):
         if obj.withdrawn_at:
-            return "پس گرفته شده"
+            return _("Withdrawn")
         latest = next(iter(obj.revisions.all()), None)
         if obj.published_id and latest and latest.state == "pending":
-            return "ویرایش در انتظار تأیید"
-        return "منتشر شده" if obj.published_id else latest.get_state_display() if latest else "—"
+            return _("Edit pending approval")
+        return _("Published") if obj.published_id else latest.get_state_display() if latest else "—"
 
-    @admin.display(description="بررسی")
+    @admin.display(description=gettext_lazy("Moderation"))
     def moderation_link(self, obj):
         return format_html(
-            '<a href="{}">بررسی نظر</a>', reverse("admin:review_moderate", args=[obj.pk])
+            '<a href="{}">{}</a>',
+            reverse("admin:review_moderate", args=[obj.pk]),
+            _("Moderate review"),
         )
 
     def has_add_permission(self, request):
@@ -80,14 +84,14 @@ class ReviewAdmin(admin.ModelAdmin):
             except (ValidationError, ValueError) as exc:
                 messages.error(request, str(exc))
             else:
-                messages.success(request, "عملیات ثبت شد.")
+                messages.success(request, _("Action recorded."))
             return redirect("admin:review_moderate", pk)
         return render(
             request,
             "reviews/admin.html",
             {
                 **self.admin_site.each_context(request),
-                "title": "بررسی نظر",
+                "title": _("Moderate review"),
                 "review": review,
                 "revisions": review.revisions.all(),
                 "history": review.history.select_related("actor", "revision").order_by("-pk"),

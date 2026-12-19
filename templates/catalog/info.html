@@ -1,2 +1,2 @@
-{% extends "base.html" %}{% block title %}{{ heading }} | آویم{% endblock %}
-{% block content %}<article class="glass info-page"><h1>{{ heading }}</h1><p>{{ body }}</p><p class="muted">محتوای راهنما پیش‌نویس است و پیش از آغاز فروش نیاز به تأیید مالک دارد.</p><a class="store-button" href="{% url 'home' %}">بازگشت به خانه</a></article>{% endblock %}
+{% extends "base.html" %}{% load i18n %}{% block title %}{{ heading }} | آویم{% endblock %}
+{% block content %}<article class="glass info-page"><h1>{{ heading }}</h1><p>{{ body }}</p><p class="muted">{% translate "This guide is a draft and requires owner approval before sales begin." %}</p><a class="store-button" href="{% url 'home' %}">{% translate "Return home" %}</a></article>{% endblock %}

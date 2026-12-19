@@ -1,7 +1,7 @@
-{% url 'home' as home_url %}{% url 'catalog:products' as products_url %}{% url 'catalog:offers' as offers_url %}{% url 'catalog:info' 'about' as about_url %}{% url 'catalog:info' 'contact' as contact_url %}
-<a href="{{ home_url }}" class="compact-only" {% if request.path == home_url %}aria-current="page"{% endif %}>خانه</a>
-<a href="{{ products_url }}" {% if request.path == products_url %}aria-current="page"{% endif %}>همه محصولات</a>
-<a href="{{ offers_url }}" {% if request.path == offers_url %}aria-current="page"{% endif %}>پیشنهادهای ویژه</a>
-<a href="{{ about_url }}" {% if request.path == about_url %}aria-current="page"{% endif %}>درباره ما</a>
-<a href="{{ contact_url }}" class="compact-only" {% if request.path == contact_url %}aria-current="page"{% endif %}>تماس با ما</a>
-<a href="{% url 'catalog:compare' %}" data-open-comparison>مقایسه محصولات</a>
+{% load i18n %}{% url 'home' as home_url %}{% url 'catalog:products' as products_url %}{% url 'catalog:offers' as offers_url %}{% url 'catalog:info' 'about' as about_url %}{% url 'catalog:info' 'contact' as contact_url %}
+<a href="{{ home_url }}" class="compact-only" {% if request.path == home_url %}aria-current="page"{% endif %}>{% translate "Home" %}</a>
+<a href="{{ products_url }}" {% if request.path == products_url %}aria-current="page"{% endif %}>{% translate "All products" %}</a>
+<a href="{{ offers_url }}" {% if request.path == offers_url %}aria-current="page"{% endif %}>{% translate "Special offers" %}</a>
+<a href="{{ about_url }}" {% if request.path == about_url %}aria-current="page"{% endif %}>{% translate "About us" %}</a>
+<a href="{{ contact_url }}" class="compact-only" {% if request.path == contact_url %}aria-current="page"{% endif %}>{% translate "Contact us" %}</a>
+<a href="{% url 'catalog:compare' %}" data-open-comparison>{% translate "Compare products" %}</a>

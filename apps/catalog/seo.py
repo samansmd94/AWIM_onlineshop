@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils.encoding import iri_to_uri
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext
 from django.views.decorators.http import require_safe
 
 from .context import visible_categories
@@ -46,7 +47,9 @@ def metadata(context):
         return {}
     name = request.resolver_match.view_name if request.resolver_match else ""
     product = context.get("product") if name == "catalog:detail" else None
-    title = product.title if product else context.get("heading", "آویم | دنیایی در حرکت")
+    title = (
+        product.title if product else context.get("heading", gettext("AWIM | A world in motion"))
+    )
     category = context.get("category")
     description = (
         strip_tags(product.summary or product.title)
@@ -54,10 +57,15 @@ def metadata(context):
         else (
             category.seo_description
             or category.description
-            or f"مشاهده مجموعه {category.name} در آویم"
+            or gettext("View the %(category)s collection at AWIM") % {"category": category.name}
         )
         if category
-        else strip_tags(str(context.get("body") or f"{title}؛ مجموعه زیورآلات و اکسسوری آویم."))
+        else strip_tags(
+            str(
+                context.get("body")
+                or gettext("%(title)s; AWIM jewelry and accessories collection.") % {"title": title}
+            )
+        )
     )
     canonical = absolute(request.path) if name in PUBLIC_NAMES else ""
     data = []
@@ -117,7 +125,12 @@ def metadata(context):
                     "@context": "https://schema.org",
                     "@type": "BreadcrumbList",
                     "itemListElement": [
-                        {"@type": "ListItem", "position": 1, "name": "خانه", "item": origin + "/"},
+                        {
+                            "@type": "ListItem",
+                            "position": 1,
+                            "name": gettext("Home"),
+                            "item": origin + "/",
+                        },
                         {
                             "@type": "ListItem",
                             "position": 2,

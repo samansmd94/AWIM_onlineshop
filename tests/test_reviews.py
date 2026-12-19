@@ -647,3 +647,62 @@ def test_moderation_history_and_reply_admin_labels(delivered, client):
     assert str(reply).endswith(review.evidence.product_label)
     assert "عملیات نامشخص" in str(ReviewModerationHistory(action="unknown"))
     assert "محصول نامشخص" in str(ReviewReply())
+
+
+@pytest.mark.django_db(transaction=True)
+def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings, tmp_path):
+    from django.apps import apps
+    from django.db.migrations.executor import MigrationExecutor
+
+    from scripts.verification.fingerprint import migration_fingerprint
+
+    settings.MEDIA_ROOT = tmp_path
+    media = tmp_path / "retained-image.webp"
+    media.write_bytes(b"preservation fixture")
+    user, _, product, actor = delivered
+    review = submit(user, product, 4, body="نظر آزمایشی")
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    moderate(actor, review.pk, "reply", reply="پاسخ آزمایشی")
+    assert connection.vendor == "postgresql"
+    models = [
+        apps.get_model(label)
+        for label in (
+            "catalog.Product",
+            "orders.Order",
+            "orders.OrderItem",
+            "orders.InventoryReservation",
+            "payments.PaymentAttempt",
+            "reviews.Review",
+            "reviews.ReviewRevision",
+            "reviews.ReviewModerationHistory",
+            "reviews.ReviewReply",
+        )
+    ]
+
+    def snapshot():
+        return [list(model.objects.order_by("pk").values()) for model in models]
+
+    before = snapshot()
+    before_fingerprint = migration_fingerprint()
+    assert before_fingerprint == migration_fingerprint()
+    assert before_fingerprint["groups"]["reviews.ReviewReply"]["count"] == 1
+    assert before_fingerprint["media"]["files"] == 1
+    baseline = [
+        ("accounts", "0005_otpchallenge_consumed_at"),
+        ("catalog", "0006_department_story_categories"),
+        ("orders", "0003_inventoryreservation_historical_variant_id_and_more"),
+        ("payments", "0002_financial_guard"),
+        ("reviews", "0007_review_historical_product_id_alter_review_product"),
+        ("shipping", "0003_cityrate_provincerate"),
+    ]
+    try:
+        MigrationExecutor(connection).migrate(baseline)
+        assert snapshot() == before
+        assert migration_fingerprint() == before_fingerprint
+    finally:
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+    assert snapshot() == before
+    assert migration_fingerprint() == before_fingerprint
+    media.write_bytes(b"changed fixture")
+    assert migration_fingerprint()["media"]["sha256"] != before_fingerprint["media"]["sha256"]
