@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AWIM\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 13:27+0330\n"
+"POT-Creation-Date: 2026-12-19 21:46+0330\n"
 "PO-Revision-Date: 2026-12-18 00:00+0330\n"
 "Last-Translator: AWIM project\n"
 "Language-Team: Persian\n"
@@ -303,7 +303,7 @@ msgstr "کالای ناموجود"
 msgid "Your cart was updated."
 msgstr "سبد خرید شما به‌روزرسانی شد."
 
-#: apps/catalog/admin.py:45 apps/catalog/admin.py:621
+#: apps/catalog/admin.py:45 apps/catalog/admin.py:626
 #: templates/catalog/detail.html:18
 msgid "Out of stock"
 msgstr "ناموجود"
@@ -312,7 +312,7 @@ msgstr "ناموجود"
 msgid "Low stock"
 msgstr "کم‌موجود"
 
-#: apps/catalog/admin.py:47 apps/catalog/admin.py:619
+#: apps/catalog/admin.py:47 apps/catalog/admin.py:624
 #: templates/catalog/detail.html:14 templates/catalog/detail.html:18
 #: templates/catalog/detail.html:25 templates/catalog/quick_panel.html:24
 msgid "In stock"
@@ -332,8 +332,8 @@ msgstr "مقدارهای ویژگی نباید تکراری باشند."
 msgid "Saved descriptive specifications"
 msgstr "مشخصات توصیفی ثبت‌شده"
 
-#: apps/catalog/admin.py:147 apps/catalog/admin.py:608
-#: apps/catalog/models.py:167
+#: apps/catalog/admin.py:147 apps/catalog/admin.py:613
+#: apps/catalog/models.py:209
 msgid "Product code"
 msgstr "کد محصول"
 
@@ -349,12 +349,12 @@ msgstr "بایگانی محصول را تأیید می‌کنم"
 msgid "Base price (Toman)"
 msgstr "قیمت پایه (تومان)"
 
-#: apps/catalog/admin.py:161 apps/catalog/admin.py:651
-#: apps/catalog/models.py:271
+#: apps/catalog/admin.py:161 apps/catalog/admin.py:656
+#: apps/catalog/models.py:337
 msgid "Stock"
 msgstr "موجودی"
 
-#: apps/catalog/admin.py:164 apps/catalog/models.py:272
+#: apps/catalog/admin.py:164 apps/catalog/models.py:338
 msgid "Low stock threshold"
 msgstr "آستانهٔ کم‌موجودی"
 
@@ -362,7 +362,7 @@ msgstr "آستانهٔ کم‌موجودی"
 msgid "Category"
 msgstr "دسته‌بندی"
 
-#: apps/catalog/admin.py:206 apps/catalog/admin.py:1088
+#: apps/catalog/admin.py:206 apps/catalog/admin.py:1093
 #, python-format
 msgid "Current stock: %(stock)s"
 msgstr "موجودی فعلی: %(stock)s"
@@ -428,10 +428,10 @@ msgstr "محصول بایگانی شد."
 msgid "Product successfully deleted."
 msgstr "محصول با موفقیت حذف شد."
 
-#: apps/catalog/admin.py:439 apps/catalog/models.py:203
-#: apps/catalog/models.py:212 apps/catalog/models.py:228
-#: apps/catalog/models.py:240 apps/catalog/models.py:255
-#: apps/catalog/models.py:303 apps/catalog/models.py:342
+#: apps/catalog/admin.py:439 apps/catalog/models.py:249
+#: apps/catalog/models.py:278 apps/catalog/models.py:294
+#: apps/catalog/models.py:306 apps/catalog/models.py:321
+#: apps/catalog/models.py:369 apps/catalog/models.py:408
 #: apps/reviews/models.py:17
 msgid "Product"
 msgstr "محصول"
@@ -449,45 +449,45 @@ msgstr "اصلاح ترکیب یا تبدیل محصول"
 msgid "Product information"
 msgstr "اطلاعات محصول"
 
-#: apps/catalog/admin.py:527
+#: apps/catalog/admin.py:532
 msgid "Descriptive attributes"
 msgstr "ویژگی‌های توصیفی"
 
-#: apps/catalog/admin.py:534
+#: apps/catalog/admin.py:539
 msgid "Pricing and inventory"
 msgstr "قیمت‌گذاری و موجودی"
 
-#: apps/catalog/admin.py:547
+#: apps/catalog/admin.py:552
 msgid "Publication and selling status"
 msgstr "وضعیت انتشار و فروش"
 
-#: apps/catalog/admin.py:612
+#: apps/catalog/admin.py:617
 msgid "Selling status"
 msgstr "وضعیت فروش"
 
-#: apps/catalog/admin.py:617
+#: apps/catalog/admin.py:622
 msgid "Selling disabled"
 msgstr "فروش غیرفعال"
 
-#: apps/catalog/admin.py:624 apps/catalog/admin.py:960
-#: apps/catalog/admin.py:1193 apps/catalog/models.py:308
+#: apps/catalog/admin.py:629 apps/catalog/admin.py:965
+#: apps/catalog/admin.py:1198 apps/catalog/models.py:374
 msgid "Image"
 msgstr "تصویر"
 
-#: apps/catalog/admin.py:637
+#: apps/catalog/admin.py:642
 msgid "No image"
 msgstr "بدون تصویر"
 
-#: apps/catalog/admin.py:639 apps/catalog/models.py:270
+#: apps/catalog/admin.py:644 apps/catalog/models.py:336
 msgid "Price (Toman)"
 msgstr "قیمت (تومان)"
 
-#: apps/catalog/admin.py:648
+#: apps/catalog/admin.py:653
 #, python-brace-format
 msgid "{low} to {high}"
 msgstr "{low} تا {high}"
 
-#: apps/catalog/admin.py:655
+#: apps/catalog/admin.py:660
 #, python-format
 msgid ""
 "Physical stock: %(stock)s | Active reservations: %(reserved)s | Purchasable "
@@ -496,15 +496,15 @@ msgstr ""
 "موجودی فیزیکی: %(stock)s | رزرو فعال: %(reserved)s | موجودی قابل خرید: "
 "%(available)s"
 
-#: apps/catalog/admin.py:695
+#: apps/catalog/admin.py:700
 msgid "Select exactly one value for each attribute."
 msgstr "برای هر ویژگی دقیقاً یک مقدار انتخاب کنید."
 
-#: apps/catalog/admin.py:700
+#: apps/catalog/admin.py:705
 msgid "All variants must have the same attributes."
 msgstr "همهٔ تنوع‌ها باید ویژگی‌های یکسان داشته باشند."
 
-#: apps/catalog/admin.py:704
+#: apps/catalog/admin.py:709
 msgid ""
 "To change an existing item type or dimensions, use the product combination "
 "or type correction first."
@@ -512,215 +512,247 @@ msgstr ""
 "برای تغییر نوع یا ابعاد کالای موجود، ابتدا از گزینهٔ اصلاح ترکیب یا تبدیل "
 "محصول استفاده کنید."
 
-#: apps/catalog/admin.py:723
+#: apps/catalog/admin.py:728
 msgid "You do not have permission to change the item code."
 msgstr "مجوز تغییر کد کالا را ندارید."
 
-#: apps/catalog/admin.py:734
+#: apps/catalog/admin.py:739
 msgid "Enter price and stock in the variant row."
 msgstr "قیمت و موجودی را در ردیف تنوع وارد کنید."
 
-#: apps/catalog/admin.py:738
+#: apps/catalog/admin.py:743
 msgid "Enter the base price."
 msgstr "قیمت پایه را وارد کنید."
 
-#: apps/catalog/admin.py:749
+#: apps/catalog/admin.py:754
 msgid "You do not have permission to change the sellable item."
 msgstr "مجوز تغییر کالای قابل فروش را ندارید."
 
-#: apps/catalog/admin.py:778
+#: apps/catalog/admin.py:783
 #, python-format
 msgid "%(product)s: status changed."
 msgstr "%(product)s: وضعیت تغییر کرد."
 
-#: apps/catalog/admin.py:781
+#: apps/catalog/admin.py:786
 msgid "Publish products"
 msgstr "انتشار محصولات"
 
-#: apps/catalog/admin.py:785
+#: apps/catalog/admin.py:790
 msgid "Return to draft"
 msgstr "بازگشت به پیش‌نویس"
 
-#: apps/catalog/admin.py:789
+#: apps/catalog/admin.py:794
 msgid "Archive products"
 msgstr "بایگانی محصولات"
 
-#: apps/catalog/admin.py:799 templates/admin/catalog/archive.html:10
+#: apps/catalog/admin.py:804 templates/admin/catalog/archive.html:10
 msgid "Confirm archival"
 msgstr "تأیید بایگانی"
 
-#: apps/catalog/admin.py:826 apps/catalog/models.py:268
-#: apps/catalog/models.py:295
+#: apps/catalog/admin.py:831 apps/catalog/models.py:334
+#: apps/catalog/models.py:361
 msgid "Variant values"
 msgstr "مقادیر تنوع"
 
-#: apps/catalog/admin.py:831 apps/catalog/admin.py:1069
+#: apps/catalog/admin.py:836 apps/catalog/admin.py:1074
 msgid "Final stock"
 msgstr "موجودی نهایی"
 
-#: apps/catalog/admin.py:835
+#: apps/catalog/admin.py:840
 msgid "Leave blank to preserve the current stock."
 msgstr "برای حفظ موجودی فعلی این قسمت را خالی بگذارید."
 
-#: apps/catalog/admin.py:866
+#: apps/catalog/admin.py:871
 msgid "Select one value for each product variant attribute."
 msgstr "برای هر ویژگی تنوع محصول یک مقدار انتخاب کنید."
 
-#: apps/catalog/admin.py:876
+#: apps/catalog/admin.py:881
 msgid "The simple item code must match the product code."
 msgstr "کد کالای ساده باید با کد محصول یکسان باشد."
 
-#: apps/catalog/admin.py:879 apps/catalog/services.py:91
+#: apps/catalog/admin.py:884 apps/catalog/services.py:91
 msgid "Items can only be added in draft status."
 msgstr "افزودن کالا فقط در وضعیت پیش‌نویس ممکن است."
 
-#: apps/catalog/admin.py:884 apps/catalog/services.py:304
+#: apps/catalog/admin.py:889 apps/catalog/services.py:304
 msgid "The item combination is duplicated."
 msgstr "ترکیب کالا تکراری است."
 
-#: apps/catalog/admin.py:889 apps/catalog/services.py:89
+#: apps/catalog/admin.py:894 apps/catalog/services.py:89
 msgid "A published product must have an active item."
 msgstr "محصول منتشرشده باید کالای فعال داشته باشد."
 
-#: apps/catalog/admin.py:895 apps/catalog/admin.py:949
+#: apps/catalog/admin.py:900 apps/catalog/admin.py:954
 msgid "Stock status"
 msgstr "وضعیت موجودی"
 
-#: apps/catalog/admin.py:937
+#: apps/catalog/admin.py:942
 msgid "Physical stock"
 msgstr "موجودی فیزیکی"
 
-#: apps/catalog/admin.py:941 apps/orders/admin.py:135 apps/orders/admin.py:323
+#: apps/catalog/admin.py:946 apps/orders/admin.py:135 apps/orders/admin.py:323
 msgid "Active reservation"
 msgstr "رزرو فعال"
 
-#: apps/catalog/admin.py:945
+#: apps/catalog/admin.py:950
 msgid "Purchasable stock"
 msgstr "موجودی قابل خرید"
 
-#: apps/catalog/admin.py:985 apps/catalog/admin.py:1032
+#: apps/catalog/admin.py:990 apps/catalog/admin.py:1037
 #: apps/catalog/services.py:60
 msgid "An archived product cannot be edited."
 msgstr "محصول بایگانی‌شده قابل تغییر نیست."
 
-#: apps/catalog/admin.py:1034
+#: apps/catalog/admin.py:1039
 msgid "All items must belong to this product."
 msgstr "همهٔ کالاها باید متعلق به همین محصول باشند."
 
-#: apps/catalog/admin.py:1039
+#: apps/catalog/admin.py:1044
 msgid "The discount must be below the item price."
 msgstr "تخفیف باید از قیمت کالا کمتر باشد."
 
-#: apps/catalog/admin.py:1052
+#: apps/catalog/admin.py:1057
 msgid "Within active period"
 msgstr "در بازهٔ فعال"
 
-#: apps/catalog/admin.py:1064 apps/catalog/models.py:109
+#: apps/catalog/admin.py:1069 apps/catalog/models.py:142
 msgid "Attribute values"
 msgstr "مقادیر ویژگی‌ها"
 
-#: apps/catalog/admin.py:1073
+#: apps/catalog/admin.py:1078
 msgid "Leave blank to keep stock unchanged."
 msgstr "خالی بگذارید تا موجودی تغییر نکند."
 
-#: apps/catalog/admin.py:1100
+#: apps/catalog/admin.py:1105
 msgid "The existing item combination cannot be changed."
 msgstr "ترکیب کالای موجود قابل تغییر نیست."
 
-#: apps/catalog/admin.py:1132
+#: apps/catalog/admin.py:1137
 msgid "Product variant"
 msgstr "تنوع محصول"
 
-#: apps/catalog/admin.py:1133
+#: apps/catalog/admin.py:1138
 msgid "Attributes and variants"
 msgstr "ویژگی‌ها و تنوع‌ها"
 
-#: apps/catalog/admin.py:1143
+#: apps/catalog/admin.py:1148
 msgid "Current price"
 msgstr "قیمت فعلی"
 
-#: apps/catalog/admin.py:1151 apps/catalog/admin.py:1209
-#: apps/catalog/models.py:310
+#: apps/catalog/admin.py:1156 apps/catalog/admin.py:1214
+#: apps/catalog/models.py:376
 msgid "Primary image"
 msgstr "تصویر اصلی"
 
-#: apps/catalog/admin.py:1153
+#: apps/catalog/admin.py:1158
 msgid ""
 "If there is no primary image, the first new shared image will be selected."
 msgstr "در نبود تصویر اصلی، نخستین تصویر مشترک تازه انتخاب می‌شود."
 
-#: apps/catalog/admin.py:1156
+#: apps/catalog/admin.py:1161
 msgid "Select the new file again after a form error."
 msgstr "پس از خطای فرم، فایل تازه را دوباره انتخاب کنید."
 
-#: apps/catalog/admin.py:1160
+#: apps/catalog/admin.py:1165
 msgid "I confirm image deletion"
 msgstr "حذف تصویر را تأیید می‌کنم"
 
-#: apps/catalog/admin.py:1184
+#: apps/catalog/admin.py:1189
 msgid "Confirm image deletion."
 msgstr "حذف تصویر را تأیید کنید."
 
-#: apps/catalog/admin.py:1194
+#: apps/catalog/admin.py:1199
 msgid "Product gallery images"
 msgstr "تصاویر محصول"
 
-#: apps/catalog/admin.py:1202
+#: apps/catalog/admin.py:1207
 msgid "Image preview and role"
 msgstr "پیش‌نمایش و نقش تصویر"
 
-#: apps/catalog/admin.py:1209
+#: apps/catalog/admin.py:1214
 msgid "Gallery image"
 msgstr "تصویر گالری"
 
-#: apps/catalog/admin.py:1219 apps/catalog/models.py:352
+#: apps/catalog/admin.py:1224 apps/catalog/models.py:418
 #: apps/orders/admin.py:284 apps/orders/models.py:34
 msgid "Discount"
 msgstr "تخفیف"
 
-#: apps/catalog/admin.py:1220 apps/catalog/models.py:353
+#: apps/catalog/admin.py:1225 apps/catalog/models.py:419
 msgid "Discounts"
 msgstr "تخفیف‌ها"
 
-#: apps/catalog/admin.py:1228
+#: apps/catalog/admin.py:1233
 msgid "Discount scope"
 msgstr "دامنهٔ تخفیف"
 
-#: apps/catalog/admin.py:1231
+#: apps/catalog/admin.py:1236
 msgid "Discount limited to previous items"
 msgstr "تخفیف محدود به کالاهای قبلی"
 
-#: apps/catalog/admin.py:1232
+#: apps/catalog/admin.py:1237
 msgid "All product items"
 msgstr "تمام کالاهای محصول"
 
-#: apps/catalog/admin.py:1240
+#: apps/catalog/admin.py:1245
 msgid "Enter the simple product item in the pricing section."
 msgstr "کالای محصول ساده را در بخش قیمت‌گذاری وارد کنید."
 
-#: apps/catalog/admin.py:1279
+#: apps/catalog/admin.py:1284
 msgid "Select only one primary image."
 msgstr "فقط یک تصویر اصلی انتخاب کنید."
 
-#: apps/catalog/admin.py:1297
+#: apps/catalog/admin.py:1302
 msgid "The fixed discount must be below the price of every eligible item."
 msgstr "تخفیف ثابت باید کمتر از قیمت همهٔ کالاهای مشمول باشد."
 
-#: apps/catalog/admin.py:1304 apps/catalog/models.py:278
+#: apps/catalog/admin.py:1309 apps/catalog/models.py:344
 msgid "Sellable item"
 msgstr "کالای قابل فروش"
 
-#: apps/catalog/admin.py:1307
+#: apps/catalog/admin.py:1312
 msgid "New combination (leave blank for a simple product)"
 msgstr "ترکیب جدید (برای محصول ساده خالی بگذارید)"
 
-#: apps/catalog/admin.py:1312
+#: apps/catalog/admin.py:1317
 msgid "I confirm the combination or type change and its consequences"
 msgstr "تغییر ترکیب یا نوع و پیامدهای آن را تأیید می‌کنم"
 
 #: apps/catalog/apps.py:7
 msgid "Catalog"
 msgstr "کاتالوگ"
+
+#: apps/catalog/department_stories.py:17
+msgid "Navy over-ear headphones are placed over the ears."
+msgstr "هدفون دورگوشی سرمه‌ای روی گوش قرار می‌گیرد."
+
+#: apps/catalog/department_stories.py:21
+msgid "A camel coat moves from a studio shot to everyday wear."
+msgstr "کت شتری از نمای استودیویی به پوشش روزمره می‌رسد."
+
+#: apps/catalog/department_stories.py:25
+msgid "A gold ring with a green stone is placed on a hand."
+msgstr "انگشتر طلایی با نگین سبز روی دست قرار می‌گیرد."
+
+#: apps/catalog/department_stories.py:29
+msgid "A perfume bottle is opened and fragrance is sprayed on the wrist."
+msgstr "درپوش شیشهٔ عطر باز می‌شود و عطر روی مچ اسپری می‌شود."
+
+#: apps/catalog/department_stories.py:33
+msgid "A woman moves a cordless vacuum to clean the floor."
+msgstr "جاروبرقی شارژی در دست یک زن حرکت می‌کند و کف خانه را جارو می‌کند."
+
+#: apps/catalog/department_stories.py:37
+msgid "An athlete puts on a running shoe and ties its laces."
+msgstr "ورزشکار کفش دویدن را می‌پوشد و بند آن را می‌بندد."
+
+#: apps/catalog/department_stories.py:41
+msgid "A leather handbag is held by its handle and carried at the side."
+msgstr "کیف دستی چرمی از دسته گرفته و کنار بدن حمل می‌شود."
+
+#: apps/catalog/department_stories.py:45
+msgid "The ribbon of a green box is untied, revealing a notebook and candle."
+msgstr "روبان جعبهٔ سبز باز می‌شود و دفترچه و شمع داخل آن نمایان می‌شوند."
 
 #: apps/catalog/departments.py:32
 msgid "Electronics"
@@ -798,287 +830,319 @@ msgstr "نوع، ابعاد یا تعداد فریم‌های تصویر مجا�
 msgid "The image file is invalid or cannot be processed."
 msgstr "فایل تصویر سالم و قابل پردازش نیست."
 
-#: apps/catalog/models.py:24
+#: apps/catalog/models.py:31
 msgid "Time created"
 msgstr "زمان ایجاد"
 
-#: apps/catalog/models.py:25
+#: apps/catalog/models.py:32
 msgid "Time edited"
 msgstr "زمان ویرایش"
 
-#: apps/catalog/models.py:32 apps/orders/admin.py:259
+#: apps/catalog/models.py:39 apps/orders/admin.py:259
 msgid "Name"
 msgstr "نام"
 
-#: apps/catalog/models.py:33 apps/catalog/models.py:152
+#: apps/catalog/models.py:40
+msgid "English name"
+msgstr "نام انگلیسی"
+
+#: apps/catalog/models.py:41 apps/catalog/models.py:194
 msgid "Slug"
 msgstr "نامک"
 
-#: apps/catalog/models.py:40
+#: apps/catalog/models.py:48
 msgid "Parent"
 msgstr "والد"
 
-#: apps/catalog/models.py:42 apps/catalog/models.py:192
+#: apps/catalog/models.py:50 apps/catalog/models.py:235
 msgid "Description"
 msgstr "توضیحات"
 
-#: apps/catalog/models.py:43 apps/catalog/models.py:273
-#: apps/catalog/models.py:347 apps/orders/models.py:107
+#: apps/catalog/models.py:51 apps/catalog/models.py:236
+msgid "English description"
+msgstr "توضیحات انگلیسی"
+
+#: apps/catalog/models.py:52 apps/catalog/models.py:339
+#: apps/catalog/models.py:413 apps/orders/models.py:107
 #: apps/shipping/models.py:8 apps/shipping/models.py:23
 msgid "Active"
 msgstr "فعال"
 
-#: apps/catalog/models.py:44 apps/catalog/models.py:274
-#: apps/catalog/models.py:311
+#: apps/catalog/models.py:53 apps/catalog/models.py:340
+#: apps/catalog/models.py:377
 msgid "Order position"
 msgstr "ترتیب"
 
-#: apps/catalog/models.py:45 apps/catalog/models.py:195
+#: apps/catalog/models.py:54 apps/catalog/models.py:239
 msgid "SEO title"
 msgstr "عنوان سئو"
 
-#: apps/catalog/models.py:46 apps/catalog/models.py:196
+#: apps/catalog/models.py:55 apps/catalog/models.py:240
+msgid "English SEO title"
+msgstr "عنوان سئوی انگلیسی"
+
+#: apps/catalog/models.py:56 apps/catalog/models.py:241
 msgid "SEO description"
 msgstr "توضیحات سئو"
 
-#: apps/catalog/models.py:50 apps/catalog/models.py:213
+#: apps/catalog/models.py:57 apps/catalog/models.py:242
+msgid "English SEO description"
+msgstr "توضیحات سئوی انگلیسی"
+
+#: apps/catalog/models.py:61 apps/catalog/models.py:279
 msgid "Catalog category"
 msgstr "دسته"
 
-#: apps/catalog/models.py:51 templates/components/header.html:5
-#: templates/components/header.html:7
+#: apps/catalog/models.py:62 templates/components/header.html:5
+#: templates/components/header.html:8
 msgid "Categories"
 msgstr "دسته‌بندی‌ها"
 
-#: apps/catalog/models.py:65
+#: apps/catalog/models.py:92
 msgid "Selecting this parent category would create a cycle."
 msgstr "انتخاب دستهٔ والد باعث ایجاد چرخه می‌شود."
 
-#: apps/catalog/models.py:82
+#: apps/catalog/models.py:109
 msgid "Attribute name"
 msgstr "نام ویژگی"
 
-#: apps/catalog/models.py:83 apps/catalog/models.py:105
+#: apps/catalog/models.py:110
+msgid "English attribute name"
+msgstr "نام انگلیسی ویژگی"
+
+#: apps/catalog/models.py:111 apps/catalog/models.py:138
 msgid "Normalized key"
 msgstr "کلید نرمال"
 
-#: apps/catalog/models.py:86 apps/catalog/models.py:103
-#: apps/catalog/models.py:229 templates/catalog/compare.html:10
+#: apps/catalog/models.py:114 apps/catalog/models.py:135
+#: apps/catalog/models.py:295 templates/catalog/compare.html:10
 msgid "Attribute"
 msgstr "ویژگی"
 
-#: apps/catalog/models.py:87 templates/catalog/list.html:22
+#: apps/catalog/models.py:115 templates/catalog/list.html:22
 msgid "Attributes"
 msgstr "ویژگی‌ها"
 
-#: apps/catalog/models.py:95
+#: apps/catalog/models.py:127
 msgid "Enter a valid unique attribute name."
 msgstr "نام ویژگی معتبر و یکتا وارد کنید."
 
-#: apps/catalog/models.py:104 apps/catalog/models.py:241
-#: apps/catalog/models.py:291 apps/catalog/models.py:346
+#: apps/catalog/models.py:136 apps/catalog/models.py:307
+#: apps/catalog/models.py:357 apps/catalog/models.py:412
 msgid "Value"
 msgstr "مقدار"
 
-#: apps/catalog/models.py:108
+#: apps/catalog/models.py:137
+msgid "English value"
+msgstr "مقدار انگلیسی"
+
+#: apps/catalog/models.py:141
 msgid "Attribute value"
 msgstr "مقدار ویژگی"
 
-#: apps/catalog/models.py:125
+#: apps/catalog/models.py:166
 msgid "The attribute of an existing value cannot be changed."
 msgstr "ویژگی یک مقدار موجود قابل تغییر نیست."
 
-#: apps/catalog/models.py:134
+#: apps/catalog/models.py:175
 msgid "Enter a valid unique value."
 msgstr "مقدار معتبر و یکتا وارد کنید."
 
-#: apps/catalog/models.py:143
+#: apps/catalog/models.py:184
 msgid "Simple"
 msgstr "ساده"
 
-#: apps/catalog/models.py:144
+#: apps/catalog/models.py:185
 msgid "Variable"
 msgstr "متغیر"
 
-#: apps/catalog/models.py:147
+#: apps/catalog/models.py:188
 msgid "Draft"
 msgstr "پیش‌نویس"
 
-#: apps/catalog/models.py:148
+#: apps/catalog/models.py:189
 msgid "Published product status"
 msgstr "منتشرشده"
 
-#: apps/catalog/models.py:149
+#: apps/catalog/models.py:190
 msgid "Archived"
 msgstr "بایگانی‌شده"
 
-#: apps/catalog/models.py:151
+#: apps/catalog/models.py:192
 msgid "Product name"
 msgstr "نام محصول"
 
-#: apps/catalog/models.py:153
+#: apps/catalog/models.py:193
+msgid "English product name"
+msgstr "نام انگلیسی محصول"
+
+#: apps/catalog/models.py:195
 msgid "Type"
 msgstr "نوع"
 
-#: apps/catalog/models.py:155
+#: apps/catalog/models.py:197
 msgid "Primary category"
 msgstr "دستهٔ اصلی"
 
-#: apps/catalog/models.py:161 apps/catalog/models.py:217
+#: apps/catalog/models.py:203 apps/catalog/models.py:283
 msgid "Additional categories"
 msgstr "دسته‌های تکمیلی"
 
-#: apps/catalog/models.py:164 apps/catalog/models.py:233
+#: apps/catalog/models.py:206 apps/catalog/models.py:299
 msgid "Variant attributes"
 msgstr "ویژگی‌های تنوع"
 
-#: apps/catalog/models.py:169
+#: apps/catalog/models.py:211
 msgid "Enabled for selling"
 msgstr "فعال برای فروش"
 
-#: apps/catalog/models.py:180
+#: apps/catalog/models.py:222
 msgid "Development preview products cannot be sold."
 msgstr "فروش پیش‌نمایش توسعه مجاز نیست."
 
-#: apps/catalog/models.py:191
+#: apps/catalog/models.py:233
 msgid "Short description"
 msgstr "توضیح کوتاه"
 
-#: apps/catalog/models.py:193 apps/payments/models.py:27
+#: apps/catalog/models.py:234
+msgid "English short description"
+msgstr "توضیح کوتاه انگلیسی"
+
+#: apps/catalog/models.py:237 apps/payments/models.py:27
 #: apps/reviews/admin.py:35 apps/reviews/models.py:70
 msgid "Status"
 msgstr "وضعیت"
 
-#: apps/catalog/models.py:194
+#: apps/catalog/models.py:238
 msgid "Featured"
 msgstr "ویژه"
 
-#: apps/catalog/models.py:197
+#: apps/catalog/models.py:243
 msgid "Publication time"
 msgstr "زمان انتشار"
 
-#: apps/catalog/models.py:199
+#: apps/catalog/models.py:245
 msgid "Display identifier"
 msgstr "شناسهٔ نمایشی"
 
-#: apps/catalog/models.py:204 templates/components/header.html:28
+#: apps/catalog/models.py:250 templates/components/header.html:30
 msgid "Products"
 msgstr "محصولات"
 
-#: apps/catalog/models.py:216
+#: apps/catalog/models.py:282
 msgid "Additional category"
 msgstr "دستهٔ تکمیلی"
 
-#: apps/catalog/models.py:224
+#: apps/catalog/models.py:290
 msgid "Do not select the primary category again."
 msgstr "دستهٔ اصلی را دوباره انتخاب نکنید."
 
-#: apps/catalog/models.py:232
+#: apps/catalog/models.py:298
 msgid "Variant attribute"
 msgstr "ویژگی تنوع"
 
-#: apps/catalog/models.py:244
+#: apps/catalog/models.py:310
 msgid "Specification"
 msgstr "مشخصه"
 
-#: apps/catalog/models.py:245
+#: apps/catalog/models.py:311
 msgid "Specifications"
 msgstr "مشخصات"
 
-#: apps/catalog/models.py:258
+#: apps/catalog/models.py:324
 msgid "Item identifier"
 msgstr "شناسهٔ کالا"
 
-#: apps/catalog/models.py:263
+#: apps/catalog/models.py:329
 msgid "The item identifier is invalid."
 msgstr "شناسهٔ کالا معتبر نیست."
 
-#: apps/catalog/models.py:266
+#: apps/catalog/models.py:332
 msgid "Combination"
 msgstr "ترکیب"
 
-#: apps/catalog/models.py:279
+#: apps/catalog/models.py:345
 msgid "Sellable items"
 msgstr "کالاهای قابل فروش"
 
-#: apps/catalog/models.py:290 apps/catalog/models.py:306
+#: apps/catalog/models.py:356 apps/catalog/models.py:372
 msgid "Item"
 msgstr "کالا"
 
-#: apps/catalog/models.py:294
+#: apps/catalog/models.py:360
 msgid "Variant value"
 msgstr "مقدار تنوع"
 
-#: apps/catalog/models.py:309
+#: apps/catalog/models.py:375
 msgid "Alternative text"
 msgstr "متن جایگزین"
 
-#: apps/catalog/models.py:315
+#: apps/catalog/models.py:381
 msgid "Product image"
 msgstr "تصویر محصول"
 
-#: apps/catalog/models.py:316
+#: apps/catalog/models.py:382
 msgid "Product images"
 msgstr "تصاویر محصولات"
 
-#: apps/catalog/models.py:331
+#: apps/catalog/models.py:397
 msgid "The item must belong to this product."
 msgstr "کالا باید متعلق به همین محصول باشد."
 
-#: apps/catalog/models.py:333
+#: apps/catalog/models.py:399
 msgid "The primary image must be shared."
 msgstr "تصویر اصلی باید مشترک باشد."
 
-#: apps/catalog/models.py:338
+#: apps/catalog/models.py:404
 msgid "Percentage"
 msgstr "درصدی"
 
-#: apps/catalog/models.py:339
+#: apps/catalog/models.py:405
 msgid "Fixed amount"
 msgstr "مبلغ ثابت"
 
-#: apps/catalog/models.py:344
+#: apps/catalog/models.py:410
 msgid "Eligible items"
 msgstr "کالاهای مشمول"
 
-#: apps/catalog/models.py:345
+#: apps/catalog/models.py:411
 msgid "Discount type"
 msgstr "نوع تخفیف"
 
-#: apps/catalog/models.py:348
+#: apps/catalog/models.py:414
 msgid "Start"
 msgstr "شروع"
 
-#: apps/catalog/models.py:349
+#: apps/catalog/models.py:415
 msgid "End"
 msgstr "پایان"
 
-#: apps/catalog/models.py:372 apps/catalog/models.py:375
+#: apps/catalog/models.py:438 apps/catalog/models.py:441
 msgid "Retired identifier"
 msgstr "شناسهٔ بازنشسته"
 
-#: apps/catalog/models.py:376
+#: apps/catalog/models.py:442
 msgid "Retired identifiers"
 msgstr "شناسه‌های بازنشسته"
 
-#: apps/catalog/seo.py:51
+#: apps/catalog/seo.py:53
 msgid "AWIM | A world in motion"
 msgstr "آویم | دنیایی در حرکت"
 
-#: apps/catalog/seo.py:60
+#: apps/catalog/seo.py:64
 #, python-format
 msgid "View the %(category)s collection at AWIM"
 msgstr "مشاهده مجموعه %(category)s در آویم"
 
-#: apps/catalog/seo.py:66
+#: apps/catalog/seo.py:71
 #, python-format
 msgid "%(title)s; AWIM jewelry and accessories collection."
 msgstr "%(title)s؛ مجموعه زیورآلات و اکسسوری آویم."
 
-#: apps/catalog/seo.py:131 templates/admin/catalog/product/change_form.html:19
+#: apps/catalog/seo.py:136 templates/admin/catalog/product/change_form.html:19
 #: templates/catalog/detail.html:4 templates/catalog/list.html:5
-#: templates/components/header.html:27
-#: templates/components/primary_links.html:2
+#: templates/components/header.html:29
+#: templates/components/primary_links.html:2 templates/home.html:7
 msgid "Home"
 msgstr "خانه"
 
@@ -1249,7 +1313,7 @@ msgstr "حداقل امتیاز"
 msgid "Special offers"
 msgstr "پیشنهادهای ویژه"
 
-#: apps/catalog/views.py:233 templates/components/header.html:12
+#: apps/catalog/views.py:233 templates/components/header.html:13
 msgid "Search products"
 msgstr "جستجوی محصولات"
 
@@ -1274,72 +1338,72 @@ msgstr "محصولات مقایسه باید از یک دسته باشند."
 msgid "Products must have a shared recorded attribute to be compared."
 msgstr "برای مقایسه، محصولات باید ویژگی مشترک ثبت‌شده داشته باشند."
 
-#: apps/catalog/views.py:371
+#: apps/catalog/views.py:373
 msgid "Default variant"
 msgstr "مدل اصلی"
 
-#: apps/catalog/views.py:401 templates/catalog/quick_panel.html:23
+#: apps/catalog/views.py:403 templates/catalog/quick_panel.html:23
 msgid "The selected variant is unavailable."
 msgstr "مدل انتخاب‌شده در دسترس نیست."
 
-#: apps/catalog/views.py:477 templates/components/footer.html:7
+#: apps/catalog/views.py:479 templates/components/footer.html:7
 #: templates/components/primary_links.html:5
 msgid "About us"
 msgstr "درباره ما"
 
-#: apps/catalog/views.py:479
+#: apps/catalog/views.py:481
 msgid ""
 "AWIM, a world in motion. The current store collection includes jewelry and "
 "accessories."
 msgstr "آویم، دنیایی در حرکت. مجموعه فعلی فروشگاه شامل زیورآلات و اکسسوری است."
 
-#: apps/catalog/views.py:484 templates/components/footer.html:7
+#: apps/catalog/views.py:486 templates/components/footer.html:7
 #: templates/components/primary_links.html:6
 msgid "Contact us"
 msgstr "تماس با ما"
 
-#: apps/catalog/views.py:485
+#: apps/catalog/views.py:487
 msgid ""
 "Official contact information will be published after store owner approval."
 msgstr "اطلاعات تماس رسمی پس از تأیید مالک فروشگاه منتشر می‌شود."
 
-#: apps/catalog/views.py:488 templates/components/footer.html:6
+#: apps/catalog/views.py:490 templates/components/footer.html:6
 msgid "Frequently asked questions"
 msgstr "پرسش‌های متداول"
 
-#: apps/catalog/views.py:489
+#: apps/catalog/views.py:491
 msgid "Check each product page for price and availability."
 msgstr "برای مشاهده قیمت و موجودی، صفحه هر محصول را بررسی کنید."
 
-#: apps/catalog/views.py:492 templates/components/footer.html:6
+#: apps/catalog/views.py:494 templates/components/footer.html:6
 msgid "Order shipping"
 msgstr "ارسال سفارش"
 
-#: apps/catalog/views.py:493
+#: apps/catalog/views.py:495
 msgid "Shipping details will be announced after store policies are approved."
 msgstr "جزئیات ارسال پس از تأیید ضوابط فروشگاه اعلام خواهد شد."
 
-#: apps/catalog/views.py:496 templates/components/footer.html:6
+#: apps/catalog/views.py:498 templates/components/footer.html:6
 msgid "Product returns"
 msgstr "بازگشت کالا"
 
-#: apps/catalog/views.py:497
+#: apps/catalog/views.py:499
 msgid "Product return terms are under review and approval."
 msgstr "شرایط بازگشت کالا در دست بررسی و تأیید است."
 
-#: apps/catalog/views.py:500 templates/components/footer.html:7
+#: apps/catalog/views.py:502 templates/components/footer.html:7
 msgid "Privacy"
 msgstr "حریم خصوصی"
 
-#: apps/catalog/views.py:501
+#: apps/catalog/views.py:503
 msgid "The final privacy policy will be approved before sales begin."
 msgstr "متن نهایی سیاست حریم خصوصی پیش از آغاز فروش تأیید خواهد شد."
 
-#: apps/catalog/views.py:504 templates/components/footer.html:7
+#: apps/catalog/views.py:506 templates/components/footer.html:7
 msgid "Terms of use"
 msgstr "شرایط استفاده"
 
-#: apps/catalog/views.py:505
+#: apps/catalog/views.py:507
 msgid "Final purchase and usage terms will be approved before sales begin."
 msgstr "شرایط نهایی خرید و استفاده پیش از آغاز فروش تأیید خواهد شد."
 
@@ -1695,7 +1759,7 @@ msgstr "رزروهای موجودی"
 msgid "Complete your personal information."
 msgstr "اطلاعات شخصی را کامل کنید."
 
-#: apps/orders/services.py:60 apps/orders/views.py:131
+#: apps/orders/services.py:60 apps/orders/views.py:132
 msgid "Select a valid address."
 msgstr "نشانی معتبر انتخاب کنید."
 
@@ -1733,11 +1797,11 @@ msgstr "پرداخت و موجودی سفارش تأیید نشده است."
 msgid "Record the shipping tracking code."
 msgstr "کد رهگیری ارسال را ثبت کنید."
 
-#: apps/orders/views.py:167 apps/orders/views.py:173
+#: apps/orders/views.py:168 apps/orders/views.py:174
 msgid "The request is invalid. Check it again."
 msgstr "درخواست معتبر نیست؛ دوباره بررسی کنید."
 
-#: apps/orders/views.py:336
+#: apps/orders/views.py:337
 msgid "The order was cancelled."
 msgstr "سفارش لغو شد."
 
@@ -2203,11 +2267,11 @@ msgstr "عملیات معتبر نیست."
 msgid "Favorites updated."
 msgstr "علاقه‌مندی‌ها به‌روزرسانی شد."
 
-#: config/urls.py:14 config/urls.py:15
+#: config/urls.py:16 config/urls.py:17
 msgid "Administration panel"
 msgstr "مدیریت پنل ادمین"
 
-#: config/urls.py:16
+#: config/urls.py:18
 msgid "Administration dashboard"
 msgstr "داشبورد مدیریت"
 
@@ -2255,7 +2319,7 @@ msgstr "لطفاً دوباره تلاش کنید."
 
 #: templates/accounts/account_layout.html:4 templates/accounts/dashboard.html:2
 #: templates/accounts/dashboard.html:4 templates/components/footer.html:6
-#: templates/components/header.html:8 templates/components/header.html:17
+#: templates/components/header.html:9 templates/components/header.html:18
 msgid "Account"
 msgstr "حساب کاربری"
 
@@ -2281,8 +2345,8 @@ msgstr "نشانی‌های من"
 msgid "Cart and saved items"
 msgstr "سبد خرید و ذخیره برای بعد"
 
-#: templates/accounts/account_layout.html:9 templates/components/header.html:22
-#: templates/components/header.html:29 templates/shopping/favorite.html:1
+#: templates/accounts/account_layout.html:9 templates/components/header.html:23
+#: templates/components/header.html:31 templates/shopping/favorite.html:1
 #: templates/shopping/wishlist.html:1
 msgid "Favorites"
 msgstr "علاقه‌مندی‌ها"
@@ -2343,7 +2407,7 @@ msgid "Edit personal information"
 msgstr "ویرایش اطلاعات شخصی"
 
 #: templates/accounts/dashboard.html:9 templates/accounts/sign_out.html:2
-#: templates/accounts/sign_out.html:4 templates/components/header.html:20
+#: templates/accounts/sign_out.html:4 templates/components/header.html:21
 msgid "Sign out of your account"
 msgstr "خروج از حساب کاربری"
 
@@ -2364,7 +2428,7 @@ msgid "Show cities in the province"
 msgstr "نمایش شهرهای استان"
 
 #: templates/accounts/sign_in.html:2 templates/accounts/sign_in.html:4
-#: templates/components/header.html:8
+#: templates/components/header.html:9
 msgid "Sign in to your account"
 msgstr "ورود به حساب کاربری"
 
@@ -2376,11 +2440,11 @@ msgstr "رمز ورود به شماره موبایل شما ارسال می‌ش
 msgid "Send one-time password"
 msgstr "ارسال رمز یک‌بارمصرف"
 
-#: templates/accounts/sign_out.html:5 templates/components/header.html:20
+#: templates/accounts/sign_out.html:5 templates/components/header.html:21
 msgid "Are you sure you want to sign out of your account?"
 msgstr "آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟"
 
-#: templates/accounts/sign_out.html:9 templates/components/header.html:20
+#: templates/accounts/sign_out.html:9 templates/components/header.html:21
 msgid "Yes, sign out"
 msgstr "بله، خروج"
 
@@ -2557,7 +2621,7 @@ msgid ""
 "information."
 msgstr "تغییرات ذخیره نشد. برای اصلاح اطلاعات به فرم محصول برگردید."
 
-#: templates/base.html:34
+#: templates/base.html:35
 msgid "Skip to main content"
 msgstr "رفتن به محتوای اصلی"
 
@@ -2614,6 +2678,10 @@ msgstr "برای مقایسه، محصولات یک دسته را انتخاب �
 #: templates/catalog/compare.html:20
 msgid "Browse products"
 msgstr "مشاهدهٔ محصولات"
+
+#: templates/catalog/detail.html:2 templates/catalog/list.html:2
+msgid "AWIM"
+msgstr "آویم"
 
 #: templates/catalog/detail.html:4 templates/catalog/list.html:5
 msgid "Breadcrumbs"
@@ -2740,7 +2808,7 @@ msgstr "فیلتر و مرتب‌سازی"
 msgid "Product filters"
 msgstr "فیلتر محصولات"
 
-#: templates/catalog/list.html:9 templates/components/header.html:14
+#: templates/catalog/list.html:9 templates/components/header.html:15
 #: templates/orders/history.html:9
 msgid "Search"
 msgstr "جستجو"
@@ -2958,7 +3026,7 @@ msgid "Order steps"
 msgstr "مراحل سفارش"
 
 #: templates/components/checkout_stepper.html:7
-#: templates/components/header.html:23 templates/components/header.html:29
+#: templates/components/header.html:24 templates/components/header.html:31
 #: templates/shopping/cart.html:5 templates/shopping/cart_summary.html:2
 msgid "Shopping cart"
 msgstr "سبد خرید"
@@ -3045,29 +3113,37 @@ msgstr "آویم، خانه"
 msgid "Navigation menu"
 msgstr "منوی ناوبری"
 
-#: templates/components/header.html:9 templates/components/header.html:18
+#: templates/components/header.html:10 templates/components/header.html:19
 msgid "Sign out"
 msgstr "خروج"
 
-#: templates/components/header.html:13
+#: templates/components/header.html:14
 msgid "Search AWIM…"
 msgstr "جستجو در آویم…"
 
-#: templates/components/header.html:14
+#: templates/components/header.html:15
 msgid "Search suggestions"
 msgstr "پیشنهادهای جستجو"
 
-#: templates/components/header.html:21
+#: templates/components/header.html:22
 msgid "Sign in"
 msgstr "ورود"
 
-#: templates/components/header.html:26
+#: templates/components/header.html:28
 msgid "Mobile navigation"
 msgstr "ناوبری همراه"
 
-#: templates/components/header.html:30
+#: templates/components/header.html:32
 msgid "Account shortcut"
 msgstr "حساب"
+
+#: templates/components/language_selector.html:4
+msgid "Switch to Persian"
+msgstr "تغییر زبان به فارسی"
+
+#: templates/components/language_selector.html:5
+msgid "Switch to English"
+msgstr "تغییر زبان به انگلیسی"
 
 #: templates/components/product_card.html:4
 #, python-format

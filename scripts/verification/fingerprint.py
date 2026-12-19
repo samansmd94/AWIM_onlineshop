@@ -69,7 +69,7 @@ def fingerprint():
     return report
 
 
-def migration_fingerprint():
+def migration_fingerprint(*, exclude_fields=()):
     """Hash business tables and the complete local media tree for migration comparison."""
     report = {"format": "awim-migration-preservation-v1", "groups": {}}
     app_labels = (
@@ -90,7 +90,12 @@ def migration_fingerprint():
             for model in apps.get_app_config(label).get_models(include_auto_created=True):
                 if model._meta.proxy or not model._meta.managed:
                     continue
-                rows = list(model._base_manager.order_by("pk").values())
+                fields = [
+                    field.attname
+                    for field in model._meta.concrete_fields
+                    if field.name not in exclude_fields
+                ]
+                rows = list(model._base_manager.order_by("pk").values(*fields))
                 report["groups"][model._meta.label] = {
                     "count": len(rows),
                     "sha256": hashlib.sha256(

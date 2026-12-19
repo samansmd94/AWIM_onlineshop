@@ -1,7 +1,7 @@
-{% load i18n %}{% load static %}
+{% load i18n %}{% load static %}{% get_current_language as footer_language %}
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="footer-brand"><a href="{% url 'home' %}"><img src="{% static 'awim/brand/logos/horizontal-fa-dark.svg' %}" width="373" height="150" alt="{% translate "AWIM, a world in motion" %}"></a></div>
+    <div class="footer-brand"><a href="{% url 'home' %}"><img {% if footer_language == "en" %}src="{% static 'awim/brand/logos/horizontal-en-dark.svg' %}" width="570"{% else %}src="{% static 'awim/brand/logos/horizontal-fa-dark.svg' %}" width="373"{% endif %} height="150" alt="{% translate "AWIM, a world in motion" %}"></a></div>
     <nav aria-label="{% translate "Store" %}"><h2>{% translate "Store" %}</h2><a href="{% url 'catalog:products' %}">{% translate "All products" %}</a><a href="{% url 'catalog:offers' %}">{% translate "Special offers" %}</a></nav>
     <nav aria-label="{% translate "Customer help" %}"><h2>{% translate "Customer help" %}</h2><a href="{% url 'catalog:info' 'faq' %}">{% translate "Frequently asked questions" %}</a><a href="{% url 'catalog:info' 'shipping' %}">{% translate "Order shipping" %}</a><a href="{% url 'catalog:info' 'returns' %}">{% translate "Product returns" %}</a><a href="{% url 'accounts:dashboard' %}">{% translate "Account" %}</a></nav>
     <nav aria-label="{% translate "Store information" %}"><h2>{% translate "Get to know us" %}</h2><a href="{% url 'catalog:info' 'about' %}">{% translate "About us" %}</a><a href="{% url 'catalog:info' 'contact' %}">{% translate "Contact us" %}</a><a href="{% url 'catalog:info' 'privacy' %}">{% translate "Privacy" %}</a><a href="{% url 'catalog:info' 'terms' %}">{% translate "Terms of use" %}</a></nav>

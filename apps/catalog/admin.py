@@ -513,13 +513,18 @@ class ProductAdmin(ProtectedAdmin):
             {
                 "fields": (
                     "title",
+                    "title_en",
                     "slug",
                     "primary_category",
                     "parent_code",
                     "summary",
+                    "summary_en",
                     "description",
+                    "description_en",
                     "seo_title",
+                    "seo_title_en",
                     "seo_description",
+                    "seo_description_en",
                 )
             },
         ),

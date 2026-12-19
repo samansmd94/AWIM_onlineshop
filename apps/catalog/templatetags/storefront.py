@@ -1,10 +1,13 @@
 from django import template
+from django.utils.translation import get_language
 
 register = template.Library()
 
 
 @register.filter
 def fa_number(value):
+    if get_language() == "en":
+        return str(value).translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩٬", "01234567890123456789,"))
     return str(value).translate(str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬"))
 
 

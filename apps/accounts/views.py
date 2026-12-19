@@ -17,6 +17,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.catalog.templatetags.storefront import fa_number
 from apps.notifications.sms import SmsUnavailable
 from apps.shipping.models import Province
 
@@ -26,7 +27,6 @@ from .models import OtpChallenge, User
 from .session import CUSTOMER_BACKEND
 
 OTP_SESSION = "customer_otp"
-PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
 
 def customer_required(view):
@@ -71,7 +71,7 @@ def send(request, mobile, target, previous_id=None):
 
 
 def retry_feedback(error):
-    seconds = str(error.retry_after).translate(PERSIAN_DIGITS)
+    seconds = fa_number(error.retry_after)
     if error.cooldown_only:
         return _("You can resend the code in %(seconds)s seconds.") % {"seconds": seconds}
     return _("Code requests are temporarily limited. Try again in %(seconds)s seconds.") % {
@@ -115,11 +115,11 @@ def verification_page(request, pending, form, notice=None):
         "accounts/verify.html",
         {
             "form": form,
-            "mobile": f"{mobile[:4]}***{mobile[-2:]}".translate(PERSIAN_DIGITS),
+            "mobile": fa_number(f"{mobile[:4]}***{mobile[-2:]}"),
             "remaining": remaining,
             "resend_wait": resend_wait,
-            "remaining_display": str(remaining).translate(PERSIAN_DIGITS),
-            "resend_display": str(resend_wait).translate(PERSIAN_DIGITS),
+            "remaining_display": fa_number(remaining),
+            "resend_display": fa_number(resend_wait),
             "next": pending["next"],
             "notice": notice,
         },

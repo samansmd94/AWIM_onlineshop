@@ -1,10 +1,10 @@
 {% extends "base.html" %}{% load i18n %}{% load storefront %}
-{% block title %}{{ product.title }} | آویم{% endblock %}
+{% block title %}{{ product.display_title }} | {% translate "AWIM" %}{% endblock %}
 {% block content %}
-<nav aria-label="{% translate "Breadcrumbs" %}"><a href="{% url 'home' %}">{% translate "Home" %}</a> / <a href="{{ product.primary_category|category_link }}">{{ product.primary_category }}</a> / {{ product.title }}</nav>
+<nav aria-label="{% translate "Breadcrumbs" %}"><a href="{% url 'home' %}">{% translate "Home" %}</a> / <a href="{{ product.primary_category|category_link }}">{{ product.primary_category.display_name }}</a> / {{ product.display_title }}</nav>
 <div class="detail-layout store-section" id="product-overview">
 {% include "components/product_gallery.html" %}
-<section class="glass detail-info purchase-panel" id="purchase-options"><p class="eyebrow">{{ product.primary_category }}</p><h1>{{ product.title }}</h1>{% if product.demo_key|slice:":10" == "awim-demo-" %}<p class="awim-demo-tag">{% translate "Non-commercial sample · Illustrative price and stock" %}</p>{% elif product.development_preview %}<p class="awim-demo-tag">{% translate "Development preview · Selling disabled" %}</p>{% elif product.demo_key|slice:":10" == "awim-real-" %}<p class="awim-demo-tag">{% translate "Iranian market reference price · Selling disabled" %}</p>{% endif %}<p>{{ product.summary }}</p>
+<section class="glass detail-info purchase-panel" id="purchase-options"><p class="eyebrow">{{ product.primary_category.display_name }}</p><h1>{{ product.display_title }}</h1>{% if product.demo_key|slice:":10" == "awim-demo-" %}<p class="awim-demo-tag">{% translate "Non-commercial sample · Illustrative price and stock" %}</p>{% elif product.development_preview %}<p class="awim-demo-tag">{% translate "Development preview · Selling disabled" %}</p>{% elif product.demo_key|slice:":10" == "awim-real-" %}<p class="awim-demo-tag">{% translate "Iranian market reference price · Selling disabled" %}</p>{% endif %}<p>{{ product.display_summary }}</p>
 {% if product.development_preview %}
 <p class="price">{% if selected %}{% blocktranslate with price=selected.price|toman %}Reference price: {{ price }} Toman{% endblocktranslate %}{% else %}{% translate "Price pending verification" %}{% endif %}</p>
 <p class="muted" dir="ltr">{{ product.catalog_sku }}</p>
@@ -18,7 +18,7 @@
 <noscript><ul>{% for v in variants %}<li>{{ v.label }} — {% blocktranslate with price=v.price|toman %}{{ price }} Toman{% endblocktranslate %} — {% if v.stock %}{% translate "In stock" %}{% else %}{% translate "Out of stock" %}{% endif %}</li>{% endfor %}</ul></noscript>
 {{ variants|json_script:"variant-data" }}{% endif %}{% include "shopping/favorite.html" with favorite_class="store-button" %}</section></div>
 <div class="store-section product-utilities"><button type="button" class="store-button" data-share-product hidden>{% translate "Share product" %}</button><span data-share-status role="status"></span></div>
-<details class="specifications store-section" open><summary>{% translate "Description and specifications" %}</summary><p class="whitespace-pre-line">{{ product.description }}</p><dl>{% for spec in specifications %}<div class="spec-row"><dt>{{ spec.value.attribute }}</dt><dd>{{ spec.value.name }}</dd></div>{% endfor %}</dl></details>
+<details class="specifications store-section" open><summary>{% translate "Description and specifications" %}</summary><p class="whitespace-pre-line">{{ product.display_description }}</p><dl>{% for spec in specifications %}<div class="spec-row"><dt>{{ spec.value.attribute.display_name }}</dt><dd>{{ spec.value.display_name }}</dd></div>{% endfor %}</dl></details>
 <aside class="mobile-purchase-bar" data-mobile-purchase aria-label="{% translate "Purchase status" %}">
   <div class="mobile-purchase-state" aria-live="polite">
     <strong data-mobile-price>{% if selected %}{% if product.development_preview %}{% translate "Reference price:" %} {% endif %}{% blocktranslate with price=selected.price|toman %}{{ price }} Toman{% endblocktranslate %}{% elif product.development_preview %}{% translate "Price pending verification" %}{% else %}{% translate "Select a variant" %}{% endif %}</strong>

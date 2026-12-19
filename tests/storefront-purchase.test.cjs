@@ -53,3 +53,81 @@ test("a purchase form submits once and is usable after history restoration", () 
     assert.deepEqual(states.at(-1), ["purchase:submitting", false]);
     assert.equal(submit().defaultPrevented, false);
 });
+
+test("late responsive events do not close a keyboard-reopened navigation menu", () => {
+    const queries = new Map(), summaryHandlers = new Map();
+    const categories = {open: false};
+    const body = {};
+    const document = {
+        body,
+        activeElement: body,
+        querySelector: () => null,
+        querySelectorAll: selector => selector === ".category-menu" ? [menu] : [],
+        addEventListener() {},
+    };
+    const summary = {
+        addEventListener: (name, handler) => summaryHandlers.set(name, handler),
+        focus: () => { document.activeElement = summary; },
+    };
+    const language = {};
+    const contains = element => element === summary || element === language;
+    const menu = {
+        open: false,
+        contains,
+        closest: () => ({contains}),
+        querySelector: selector => selector === "summary" ? summary : categories,
+        addEventListener() {},
+    };
+    let width = 390;
+    const matchMedia = query => {
+        const max = Number(query.match(/\d+/)[0]);
+        const listeners = [];
+        const media = {
+            get matches() { return width <= max; },
+            addEventListener: (name, handler) => listeners.push(handler),
+            listeners, max,
+        };
+        queries.set(query, media);
+        return media;
+    };
+    vm.runInNewContext(source, {
+        document, window: {addEventListener() {}}, Event, matchMedia,
+    });
+    function resize(nextWidth) {
+        const previous = width;
+        width = nextWidth;
+        return [...queries.values()]
+            .filter(query => (previous <= query.max) !== query.matches)
+            .flatMap(query => query.listeners);
+    }
+    function activateSummary() {
+        summaryHandlers.get("click")?.();
+        // Native Enter/Space activation dispatches click before the details toggle.
+        menu.open = !menu.open;
+    }
+    summary.focus();
+    activateSummary();
+    assert.equal(menu.open, true);
+    document.activeElement = language;
+    resize(912).forEach(listener => listener());
+    assert.equal(menu.open, false);
+    assert.equal(document.activeElement, summary);
+
+    const delayed = resize(390);
+    activateSummary();
+    assert.equal(menu.open, true);
+    document.activeElement = language;
+    delayed.forEach(listener => listener());
+    assert.equal(menu.open, true);
+    assert.equal(document.activeElement, language);
+
+    // Multiple media-query notifications for one resize share the same layout.
+    const queued = resize(1440);
+    queued.shift()();
+    assert.equal(menu.open, false);
+    assert.equal(document.activeElement, summary);
+    activateSummary();
+    queued.forEach(listener => listener());
+    assert.equal(menu.open, true);
+    assert.equal(categories.open, true);
+});

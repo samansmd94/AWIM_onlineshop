@@ -40,9 +40,9 @@ def lines(data, observations=None):
                 product=v.product,
                 detail_url=reverse("catalog:detail", args=[v.product.slug])
                 + (f"?variant={v.pk}" if v.active else ""),
-                title=v.product.title,
+                title=v.product.display_title,
                 image=display_image(v.product, v),
-                label="، ".join(map(str, v.values.all())),
+                label="، ".join(value.display_label for value in v.values.all()),
                 original=price.original,
                 effective=price.effective,
                 subtotal=qty * price.effective,

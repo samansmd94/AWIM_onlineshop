@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load i18n %}{% load storefront %}
-{% block title %}{{ heading }} | آویم{% endblock %}
+{% block title %}{{ heading }} | {% translate "AWIM" %}{% endblock %}
 {% block content %}
 {% if story %}{% include "components/awim_department_story.html" %}{% endif %}
 <nav aria-label="{% translate "Breadcrumbs" %}"><a href="{% url 'home' %}">{% translate "Home" %}</a> / {{ heading }}</nav>
@@ -19,7 +19,7 @@
   {% for n in rating_options %}<option value="{{ n }}" {% if n == rating %}selected{% endif %}>{% blocktranslate with count=n|fa_number %}{{ count }} stars{% endblocktranslate %}</option>{% endfor %}
 </select>
 <label for="sort">{% translate "Sort by" %}</label><select id="sort" name="sort"><option value="">{% translate "Newest" %}</option><option value="price" {% if sort == 'price' %}selected{% endif %}>{% translate "Lowest price" %}</option><option value="-price" {% if sort == '-price' %}selected{% endif %}>{% translate "Highest price" %}</option></select>
-<details><summary>{% translate "Attributes" %}</summary>{% for value in values %}<label><input type="checkbox" name="value" value="{{ value.pk }}" {% if value.pk in selected_ids %}checked{% endif %}>{{ value }}</label>{% endfor %}</details>
+<details><summary>{% translate "Attributes" %}</summary>{% for value in values %}<label><input type="checkbox" name="value" value="{{ value.pk }}" {% if value.pk in selected_ids %}checked{% endif %}>{{ value.display_label }}</label>{% endfor %}</details>
 <button class="store-button" type="submit">{% translate "Apply filters" %}</button><a href="{{ request.path }}">{% translate "Clear filters" %}</a>
 </form></details>
 <div><form id="compare-products" action="{% url 'catalog:compare' %}" method="get"><button class="store-button">{% translate "Compare selected products" %}</button></form>{% include "catalog/results.html" %}</div></div>

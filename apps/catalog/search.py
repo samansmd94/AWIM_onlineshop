@@ -39,12 +39,16 @@ def typo_pattern(token):
 def matching_products(products, query):
     products = products.alias(
         indexed_title=normalized_field("title"),
+        english_title=normalized_field("title_en"),
+        english_summary=normalized_field("summary_en"),
+        english_description=normalized_field("description_en"),
         indexed_summary=normalized_field("summary"),
         indexed_description=normalized_field("description"),
         indexed_sku=normalized_field("reserved_sku"),
     )
     specs = Specification.objects.filter(product_id=OuterRef("pk")).alias(
-        indexed_value=normalized_field("value__name")
+        indexed_value=normalized_field("value__name"),
+        english_value=normalized_field("value__name_en"),
     )
     variants = Variant.objects.filter(product_id=OuterRef("pk"), active=True).alias(
         indexed_variant=normalized_field("sku")
@@ -56,15 +60,26 @@ def matching_products(products, query):
     for token in tokens:
         exact = (
             Q(indexed_title__icontains=token)
+            | Q(english_title__icontains=token)
+            | Q(english_summary__icontains=token)
+            | Q(english_description__icontains=token)
             | Q(indexed_summary__icontains=token)
             | Q(indexed_description__icontains=token)
             | Q(indexed_sku__icontains=token)
-            | Q(Exists(specs.filter(indexed_value__icontains=token)))
+            | Q(
+                Exists(
+                    specs.filter(
+                        Q(indexed_value__icontains=token) | Q(english_value__icontains=token)
+                    )
+                )
+            )
             | Q(Exists(variants.filter(indexed_variant__icontains=token)))
         )
         pattern = typo_pattern(token)
         if pattern:
-            products = products.filter(exact | Q(indexed_title__iregex=pattern))
+            products = products.filter(
+                exact | Q(indexed_title__iregex=pattern) | Q(english_title__iregex=pattern)
+            )
             edit_count += Case(When(exact, then=Value(0)), default=Value(1))
         else:
             products = products.filter(exact)
@@ -73,13 +88,19 @@ def matching_products(products, query):
         search_rank=Case(
             When(
                 Q(indexed_title__iexact=query)
+                | Q(english_title__iexact=query)
                 | Q(indexed_sku__iexact=query)
                 | Exists(variants.filter(indexed_variant__iexact=query)),
                 then=Value(0),
             ),
             When(Exists(specs.filter(indexed_value__iexact=query)), then=Value(1)),
-            When(indexed_title__istartswith=query, then=Value(2)),
-            When(indexed_title__icontains=query, then=Value(3)),
+            When(
+                Q(indexed_title__istartswith=query) | Q(english_title__istartswith=query),
+                then=Value(2),
+            ),
+            When(
+                Q(indexed_title__icontains=query) | Q(english_title__icontains=query), then=Value(3)
+            ),
             default=Value(4),
         )
     ).order_by("search_edits", "search_rank", "-published_at", "pk")

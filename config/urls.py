@@ -1,9 +1,11 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.http import HttpResponseBadRequest
 from django.urls import include, path
 from django.utils.translation import gettext_lazy as _
-from django.views.i18n import JavaScriptCatalog
+from django.views.decorators.http import require_POST
+from django.views.i18n import JavaScriptCatalog, set_language
 
 from apps.accounts.forms import StaffAuthenticationForm
 from apps.catalog.seo import robots, sitemap
@@ -15,9 +17,18 @@ admin.site.site_header = _("Administration panel")
 admin.site.site_title = _("Administration panel")
 admin.site.index_title = _("Administration dashboard")
 
+
+@require_POST
+def storefront_language(request):
+    if request.POST.get("language") not in dict(settings.LANGUAGES):
+        return HttpResponseBadRequest()
+    return set_language(request)
+
+
 urlpatterns = [
     path("", home, name="home"),
     path("translations/javascript/", JavaScriptCatalog.as_view(), name="javascript-catalog"),
+    path("translations/language/", storefront_language, name="storefront-language"),
     path("health/live/", live, name="health-live"),
     path("health/ready/", ready, name="health-ready"),
     path("robots.txt", robots, name="robots"),

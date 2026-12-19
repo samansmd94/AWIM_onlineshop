@@ -2288,13 +2288,17 @@ def test_awim_homepage_scene_controls_and_responsive_layout(browser, site, javas
         context.close()
 
 
+@pytest.mark.parametrize("language", ["fa", "en"])
 @pytest.mark.parametrize(
     "key", ["electronics", "fashion", "jewelry", "beauty", "home", "sports", "bags", "gifts"]
 )
-def test_awim_motion_progress_reverses(browser, site, key):
+def test_awim_motion_progress_reverses(browser, site, key, language):
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     try:
         page.goto(site + reverse("home"))
+        if language == "en":
+            page.locator(".desktop-language button[value=en]").click()
+            expect(page.locator("html")).to_have_attribute("lang", "en")
         page.locator(f'[data-hero-choice="{key}"]').click()
         scene = f'[data-story="{key}"]'
         expect(page.locator(scene)).to_be_visible()
@@ -2470,3 +2474,397 @@ def test_phase_three_mobile_sticky_and_mini_cart(page, site, orm):
     dialog.get_by_role("button", name="حذف", exact=True).click()
     expect(dialog.get_by_text("سبد خرید خالی است.")).to_be_visible()
     expect(page.locator("#desktop-cart-count")).to_have_text("۰")
+
+
+def test_bilingual_checkout_and_mobile_language_switch(page, site, orm, settings):
+    from apps.orders.models import Order
+
+    settings.PAYMENT_MODE = "mock"
+    data = orm(_lifecycle_seed)
+    page.goto(site + reverse("catalog:detail", args=["lifecycle-variable"]))
+    expect(page.locator("html")).to_have_attribute("lang", "fa")
+    page.locator(".desktop-language button[value=en]").click()
+    expect(page.locator("h1")).to_contain_text("انگشتر آزمایشی")
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    start(page, site)
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    page.locator("#id_code").fill("01234")
+    expect(page.locator(".desktop-logout")).to_be_attached()
+    _checkout_profile(page, site)
+    _checkout_address(page, site, data["address"])
+    _checkout_review(page, site)
+    page.locator(".desktop-language button[value=fa]").click()
+    expect(page.locator("html")).to_have_attribute("lang", "fa")
+    page.locator(".desktop-language button[value=en]").click()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    expect(page.locator("html")).to_have_attribute("dir", "ltr")
+    page.locator("#main form").filter(has=page.locator("input[name=token]")).locator(
+        "button[type=submit]"
+    ).click()
+    page.get_by_role("button", name="Test payment", exact=True).click()
+    page.locator("button[value=success]").click()
+    expect(
+        page.get_by_text("Payment was confirmed and the order was placed successfully.")
+    ).to_be_visible()
+    assert orm(lambda: Order.objects.get().payment) == "paid"
+    assert orm(lambda: Order.objects.get().items.get().variant_id) == data["variant"]
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.locator(".category-menu > summary").click()
+    page.locator(".category-menu button[value=fa]").click()
+    expect(page.locator("html")).to_have_attribute("lang", "fa")
+    expect(page.locator("html")).to_have_attribute("dir", "rtl")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+
+
+@pytest.mark.parametrize("language", ["fa", "en"])
+def test_awim_bilingual_header_resizing_and_localized_home(page, site, orm, language):
+    from apps.catalog.models import Product
+    from apps.wishlist.models import WishlistItem
+
+    def seed():
+        data = _checkout_seed()
+        WishlistItem.objects.create(
+            customer_id=data["user"], product=Product.objects.get(slug=data["slug"])
+        )
+
+    orm(seed)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(site + reverse("home"))
+    if language == "en":
+        page.locator(".desktop-language button[value=en]").click()
+    expect(page.locator("html")).to_have_attribute("lang", language)
+    home_label = "Home" if language == "en" else "خانه"
+    expect(page.locator('[data-hero-choice="brand"]')).to_have_text(home_label)
+    expect(page.locator(".footer-brand img")).to_have_attribute(
+        "src", f"/static/awim/brand/logos/horizontal-{language}-dark.svg"
+    )
+    header = page.locator(".site-nav")
+    search = header.locator(".search-box")
+    desktop_selector = header.locator(".desktop-language")
+    menu_selector = header.locator(".menu-language")
+    menu = header.locator(".category-menu")
+    summary = header.locator(".category-menu > summary")
+
+    widths = sorted(
+        set(range(320, 1921, 40))
+        | {
+            375,
+            390,
+            419,
+            420,
+            421,
+            479,
+            480,
+            481,
+            574,
+            575,
+            576,
+            640,
+            766,
+            767,
+            768,
+            820,
+            838,
+            839,
+            840,
+            912,
+            1024,
+            1099,
+            1100,
+            1101,
+            1200,
+            1280,
+            1360,
+            1361,
+            1438,
+            1439,
+            1440,
+            1441,
+            1536,
+            1600,
+            1920,
+        }
+    )
+
+    def measure(width):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.evaluate("document.fonts.ready")
+        state = header.evaluate("""header => {
+            const measure = selector => [...header.querySelectorAll(selector)]
+                .filter(el => el.getClientRects().length && el.checkVisibility())
+                .map(el => el.getBoundingClientRect().toJSON());
+            return {
+                header: header.getBoundingClientRect().toJSON(),
+                brand: measure('.header-brand-navigation')[0],
+                controls: measure('.header-shopping-controls')[0],
+                search: measure('.search-box')[0],
+                logo: measure('.wordmark')[0],
+                menu: measure('.category-menu > summary')[0],
+                navigation: measure('.desktop-nav'),
+                account: measure('.header-shopping-controls > .account-link'),
+                logout: measure('.desktop-logout'),
+                language: measure('.desktop-language'),
+                menuLanguage: measure('.menu-language button'),
+                pageWidth: document.documentElement.scrollWidth,
+                viewport: innerWidth
+            };
+        }""")
+        diagnostic = (language, width, state)
+        assert bool(state["navigation"]) == (width >= 1440), diagnostic
+        assert bool(state["language"]) == (width >= 840), diagnostic
+        assert not state["menuLanguage"], diagnostic
+        assert len(state["account"]) == 3, diagnostic
+        assert state["search"]["width"] >= 144, diagnostic
+        assert state["pageWidth"] <= width + 1, diagnostic
+        controls = [
+            state["logo"],
+            state["menu"],
+            *state["navigation"],
+            *state["account"],
+            *state["logout"],
+            *state["language"],
+        ]
+        centers = [box["y"] + box["height"] / 2 for box in controls]
+        assert max(centers) - min(centers) <= 1, diagnostic
+        for box in controls + [state["search"]]:
+            assert state["header"]["left"] <= box["left"], diagnostic
+            assert box["right"] <= state["header"]["right"], diagnostic
+            assert box["width"] > 0 and box["height"] > 0, diagnostic
+
+        def before(first, second):
+            return (
+                first["right"] <= second["left"]
+                if language == "en"
+                else first["left"] >= second["right"]
+            )
+
+        assert before(state["logo"], state["menu"]), diagnostic
+        assert all(
+            before(first, second) for first, second in zip(state["account"], state["account"][1:])
+        ), diagnostic
+        if state["language"]:
+            assert before(state["account"][-1], state["language"][0]), diagnostic
+        if width <= 575:
+            assert state["search"]["top"] >= max(box["bottom"] for box in controls), diagnostic
+            assert before(state["brand"], state["controls"]), diagnostic
+        else:
+            assert abs(state["search"]["y"] + state["search"]["height"] / 2 - centers[0]) <= 1, (
+                diagnostic
+            )
+            assert before(state["brand"], state["search"]), diagnostic
+            assert before(state["search"], state["controls"]), diagnostic
+
+    for width in widths + list(reversed(widths)):
+        measure(width)
+
+    # Real search and populated authenticated badges use isolated fixtures.
+    _checkout_login(page, site)
+    page.goto(site + reverse("home"))
+    digit = "1" if language == "en" else "۱"
+    expect(header.locator("#desktop-cart-count")).to_have_text(digit)
+    expect(header.locator("#desktop-favorite-count")).to_have_text(digit)
+    for width in widths:
+        measure(width)
+    page.set_viewport_size({"width": 820, "height": 900})
+    search.locator("input").fill("انگشتر")
+    expect(search.locator("[data-results] a").first).to_be_visible()
+    search.locator("input").press("ArrowDown")
+    expect(search.locator("[data-results] a").first).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(search.locator("input")).to_be_focused()
+    summary.click()
+    expect(menu_selector).to_be_visible()
+    expect(desktop_selector).not_to_be_visible()
+    summary.click()
+
+    # Start a fresh document and reach the menu from the normal Tab sequence.
+    page.set_viewport_size({"width": 390, "height": 900})
+    page.goto(site + reverse("home"))
+
+    # Capture actual native menu transitions and focus, including changes delivered
+    # after resize. Do not record user input or change the browser's focus behavior.
+    page.evaluate("""() => {
+        const menu = document.querySelector('.site-nav .category-menu');
+        const describe = el => el && ({
+            tag: el.tagName, id: el.id, className: el.getAttribute('class'),
+            label: el.getAttribute('aria-label'),
+            language: el.matches('button[name=language]') ? el.value : null
+        });
+        const state = () => ({
+            language: document.documentElement.lang,
+            viewport: [innerWidth, innerHeight],
+            open: menu.open,
+            expanded: menu.querySelector('summary').getAttribute('aria-expanded'),
+            active: describe(document.activeElement),
+            activeLanguage: document.activeElement?.closest('.menu-language')
+                ? 'menu' : document.activeElement?.closest('.desktop-language')
+                    ? 'desktop' : null,
+            activeVisible: document.activeElement?.checkVisibility()
+        });
+        const events = [];
+        const record = kind => events.push({kind, ...state()});
+        menu.addEventListener('toggle', () => record('toggle'));
+        document.addEventListener('focusin', () => record('focusin'));
+        document.addEventListener('keydown', event => {
+            if (['Tab', 'Enter', ' ', 'Escape'].includes(event.key)) record(event.key);
+        }, true);
+        for (const width of [1439, 1100, 839, 575]) {
+            matchMedia('(max-width: ' + width + 'px)').addEventListener(
+                'change', () => record('media:' + width));
+        }
+        window.headerKeyboardDiagnostics = {state, events};
+    }""")
+
+    def tab_to(locator, *, within_menu=False):
+        trace = []
+        for step in range(21):
+            state = locator.evaluate("""el => {
+                const diagnostics = window.headerKeyboardDiagnostics;
+                const visible = node => ({
+                    display: getComputedStyle(node).display,
+                    visibility: getComputedStyle(node).visibility,
+                    visible: node.checkVisibility()
+                });
+                return {
+                    ...diagnostics.state(),
+                    focused: el === document.activeElement,
+                    target: visible(el),
+                    menuLanguage: visible(document.querySelector('.site-nav .menu-language')),
+                    desktopLanguage: visible(document.querySelector('.site-nav .desktop-language')),
+                    targetTabIndex: el.tabIndex
+                };
+            }""")
+            trace.append(state)
+            if state["activeLanguage"]:
+                assert state["activeVisible"], trace
+                assert state["activeLanguage"] != "desktop", trace
+                assert state["open"], trace
+            # If a late event closes the menu, report the exact step instead
+            # of tabbing through unrelated page controls.
+            if state["focused"] or (within_menu and not state["open"]) or step == 20:
+                break
+            page.keyboard.press("Tab")
+        events = page.evaluate("window.headerKeyboardDiagnostics.events")
+        expect(locator, f"Keyboard sequence: {trace}; native events: {events}").to_be_focused()
+        if within_menu:
+            expect(menu).to_have_js_property("open", True)
+
+    tab_to(summary)
+    page.keyboard.press("Enter")
+    expect(menu).to_have_js_property("open", True)
+    expect(menu_selector).to_be_visible()
+    expect(menu_selector.locator(f"button[value={language}]")).to_have_attribute(
+        "aria-pressed", "true"
+    )
+    other = "fa" if language == "en" else "en"
+    button = menu_selector.locator(f"button[value={other}]")
+    tab_to(button, within_menu=True)
+    page.set_viewport_size({"width": 912, "height": 900})
+    expect(desktop_selector).to_be_visible()
+    expect(menu_selector).not_to_be_visible()
+    expect(menu).to_have_js_property("open", False)
+    expect(summary).to_be_focused()
+    page.set_viewport_size({"width": 390, "height": 900})
+    expect(desktop_selector).not_to_be_visible()
+    expect(summary).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(menu).to_have_js_property("open", True)
+    expect(menu_selector).to_be_visible()
+    tab_to(button, within_menu=True)
+    page.keyboard.press("Escape")
+    expect(menu).to_have_js_property("open", False)
+    expect(summary).to_be_focused()
+    page.keyboard.press("Space")
+    expect(menu).to_have_js_property("open", True)
+    expect(menu_selector).to_be_visible()
+    tab_to(button, within_menu=True)
+    page.keyboard.press("Enter")
+    expect(page.locator("html")).to_have_attribute("lang", other)
+    summary.click()
+    menu.locator(".menu-categories > summary").click()
+    department_url = reverse("catalog:department", args=["electronics"])
+    menu.locator(f'a[href="{department_url}"]').click()
+    expect(page).to_have_url(site + department_url)
+    expect(page.locator("html")).to_have_attribute("lang", other)
+    expect(page.locator("main nav").first.locator("a").first).to_have_text(
+        "Home" if other == "en" else "خانه"
+    )
+
+
+@pytest.mark.parametrize("language", ["fa", "en"])
+@pytest.mark.parametrize("javascript", [True, False])
+def test_awim_department_hero_direction_and_brand(browser, site, language, javascript):
+    page = browser.new_page(
+        viewport={"width": 1440, "height": 900},
+        reduced_motion="reduce",
+        java_script_enabled=javascript,
+    )
+    try:
+        page.goto(site + reverse("home"))
+        if language == "en":
+            page.locator(".desktop-language button[value=en]").click()
+        for key in (
+            "electronics",
+            "fashion",
+            "jewelry",
+            "beauty",
+            "home",
+            "sports",
+            "bags",
+            "gifts",
+        ):
+            page.goto(site + reverse("catalog:department", args=[key]))
+            expect(page.locator("html")).to_have_attribute(
+                "dir", "ltr" if language == "en" else "rtl"
+            )
+            expect(page.locator("main nav").first.locator("a").first).to_have_text(
+                "Home" if language == "en" else "خانه"
+            )
+            expect(page.locator(".footer-brand img")).to_have_attribute(
+                "src", f"/static/awim/brand/logos/horizontal-{language}-dark.svg"
+            )
+            story = page.locator(f'[data-story="{key}"]')
+            for width in (320, 390, 640, 680, 681, 768, 1440):
+                page.set_viewport_size({"width": width, "height": 900})
+                page.evaluate("document.fonts.ready")
+                art = story.locator(".awim-story-art")
+                copy = story.locator(".awim-story-copy")
+                expect(art).to_be_visible()
+                expect(copy).to_be_visible()
+                if javascript:
+                    page.wait_for_function("""() => {
+                        const header = document.querySelector('.glass-header');
+                        const measured = parseFloat(getComputedStyle(document.documentElement)
+                            .getPropertyValue('--motion-header'));
+                        return Math.abs(measured - header.getBoundingClientRect().height) < 1;
+                    }""")
+                layout = story.evaluate("""story => ({
+                    art: story.querySelector('.awim-story-art').getBoundingClientRect().toJSON(),
+                    copy: story.querySelector('.awim-story-copy').getBoundingClientRect().toJSON(),
+                    frame: story.querySelector('.awim-story-frame')
+                        .getBoundingClientRect().toJSON(),
+                    progress: getComputedStyle(story).getPropertyValue('--progress'),
+                    rows: getComputedStyle(story.querySelector('.awim-story-frame'))
+                        .gridTemplateRows
+                })""")
+                art_box, copy_box = layout["art"], layout["copy"]
+                diagnostic = (key, width, language, javascript, layout)
+                assert art_box["width"] > 0 and art_box["height"] > 0, diagnostic
+                if width <= 680:
+                    assert art_box["y"] < copy_box["y"], diagnostic
+                    assert art_box["bottom"] <= copy_box["top"], diagnostic
+                elif language == "en":
+                    assert copy_box["right"] <= art_box["left"], diagnostic
+                else:
+                    # Preserve the approved RTL art inset and copy placement.
+                    frame = layout["frame"]
+                    assert frame, diagnostic
+                    assert abs(art_box["x"] - frame["x"] - frame["width"] * 0.04) <= 1
+                    assert art_box["x"] < copy_box["x"]
+                    assert art_box["x"] + art_box["width"] < copy_box["x"] + copy_box["width"]
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                assert art.locator("img").first.evaluate(
+                    "image => image.decode().then(() => image.naturalWidth > 0)"
+                )
+    finally:
+        page.close()

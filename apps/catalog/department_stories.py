@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 
 @dataclass(frozen=True)
@@ -13,35 +14,35 @@ class ProductExperience:
 
 STORIES = {
     "electronics": ProductExperience(
-        "هدفون دورگوشی سرمه‌ای روی گوش قرار می‌گیرد.",
+        _("Navy over-ear headphones are placed over the ears."),
         (0.25, 0.48, 0.73),
     ),
     "fashion": ProductExperience(
-        "کت شتری از نمای استودیویی به پوشش روزمره می‌رسد.",
+        _("A camel coat moves from a studio shot to everyday wear."),
         (0.22, 0.51, 0.79),
     ),
     "jewelry": ProductExperience(
-        "انگشتر طلایی با نگین سبز روی دست قرار می‌گیرد.",
+        _("A gold ring with a green stone is placed on a hand."),
         (0.33, 0.54, 0.70),
     ),
     "beauty": ProductExperience(
-        "درپوش شیشهٔ عطر باز می‌شود و عطر روی مچ اسپری می‌شود.",
+        _("A perfume bottle is opened and fragrance is sprayed on the wrist."),
         (0.24, 0.50, 0.77),
     ),
     "home": ProductExperience(
-        "جاروبرقی شارژی در دست یک زن حرکت می‌کند و کف خانه را جارو می‌کند.",
+        _("A woman moves a cordless vacuum to clean the floor."),
         (0.21, 0.47, 0.74),
     ),
     "sports": ProductExperience(
-        "ورزشکار کفش دویدن را می‌پوشد و بند آن را می‌بندد.",
+        _("An athlete puts on a running shoe and ties its laces."),
         (0.26, 0.52, 0.81),
     ),
     "bags": ProductExperience(
-        "کیف دستی چرمی از دسته گرفته و کنار بدن حمل می‌شود.",
+        _("A leather handbag is held by its handle and carried at the side."),
         (0.23, 0.50, 0.72),
     ),
     "gifts": ProductExperience(
-        "روبان جعبهٔ سبز باز می‌شود و دفترچه و شمع داخل آن نمایان می‌شوند.",
+        _("The ribbon of a green box is untied, revealing a notebook and candle."),
         (0.28, 0.46, 0.71),
     ),
 }

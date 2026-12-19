@@ -1,13 +1,13 @@
 {% load i18n %}{% load storefront %}
 <section>
-  <h2>{{ item.product.title }}</h2>
+  <h2>{{ item.product.display_title }}</h2>
   {% if item.image %}<img src="{{ selected.image|default:item.image.file.url }}" alt="{{ item.image.alt }}" width="240" height="240">{% endif %}
-  <p>{{ item.product.summary }}</p>
+  <p>{{ item.product.display_summary }}</p>
   {% if item.product.development_preview %}
   <p>{% if item.price %}{% blocktranslate with price=item.price.effective|toman %}Reference price: {{ price }} Toman{% endblocktranslate %}{% else %}{% translate "Price pending verification" %}{% endif %}</p>
   {% elif item.price and not selected %}<p>{% blocktranslate with price=item.price.effective|toman %}{{ price }} Toman{% endblocktranslate %}</p>{% endif %}
   {% if not item.available %}<p>{% translate "Unavailable for purchase" %}</p>{% endif %}
-  {% if specifications %}<dl>{% for spec in specifications %}<dt>{{ spec.value.attribute.name }}</dt><dd>{{ spec.value.name }}</dd>{% endfor %}</dl>{% endif %}
+  {% if specifications %}<dl>{% for spec in specifications %}<dt>{{ spec.value.attribute.display_name }}</dt><dd>{{ spec.value.display_name }}</dd>{% endfor %}</dl>{% endif %}
   {% include "shopping/favorite.html" with product=item.product favorite_class="store-button" %}
   <a href="{% url 'catalog:compare' %}?product={{ item.product.slug|urlencode }}">{% translate "Compare product" %}</a>
   {% if item.product.selling_enabled and not item.product.development_preview %}

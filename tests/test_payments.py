@@ -327,3 +327,31 @@ def test_sandbox_shared_lifecycle(purchase, settings, client):
     variant.refresh_from_db()
     assert order.payment == "paid" and variant.stock == 0
     assert order.items.get().reservation.state == "consumed"
+
+
+@pytest.mark.parametrize("language", ["fa", "en"])
+def test_language_switch_checkout_and_mock_purchase(client, merchandise, settings, language):
+    from apps.orders.models import Order
+
+    settings.PAYMENT_MODE = "mock"
+    variant, city = merchandise
+    user = customer(client)
+    address = setup_customer(user, variant, city)
+    url = reverse("orders:checkout", args=["review"])
+    client.post(reverse("orders:checkout", args=["address"]), {"address": address.pk})
+    client.get(url)
+    original_digest = client.session["checkout_quote"]["digest"]
+    client.post(reverse("storefront-language"), {"language": language, "next": url})
+    localized = client.get(url)
+    assert localized["Content-Language"] == language
+    assert client.session["checkout_quote"]["digest"] == original_digest
+    response = client.post(url, {"token": localized.context["token"]})
+    assert response.status_code == 302
+    order = Order.objects.get()
+    assert order.total == 120
+    attempt = initiate(order.pk, user)
+    MockReceipt.objects.create(attempt=attempt, outcome="success")
+    assert verify(attempt).state == "verified"
+    order.refresh_from_db()
+    assert order.payment == "paid"
+    assert client.get(reverse("orders:detail", args=[order.pk]))["Content-Language"] == language

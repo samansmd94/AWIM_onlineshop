@@ -1,7 +1,8 @@
 {% load i18n %}{% load static storefront %}
 {% page_seo as seo %}
+{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
 <!doctype html>
-<html lang="fa" dir="rtl" data-awim>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-awim>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,27 +11,27 @@
   {% if not seo.indexable %}<meta name="robots" content="noindex, follow">{% endif %}
   {% if seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
   <meta property="og:site_name" content="آویم">
-  <meta property="og:locale" content="fa_IR">
+  <meta property="og:locale" content="{% if LANGUAGE_BIDI %}fa_IR{% else %}en_US{% endif %}">
   <meta name="twitter:card" content="summary">
   <meta property="og:title" content="{{ seo.title }}">
   <meta property="og:description" content="{{ seo.description }}">
   {% if seo.canonical %}<meta property="og:url" content="{{ seo.canonical }}">{% endif %}
   {% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
   {% if seo.structured %}<script type="application/ld+json">{{ seo.structured }}</script>{% endif %}
-  <link rel="stylesheet" href="{% static 'generated/store.css' %}">
+  <link rel="stylesheet" href="{% static 'generated/store.css' %}?v=431">
   <link rel="stylesheet" href="{% static 'storefront/shopping.css' %}?v=6">
-  <link rel="stylesheet" href="{% static 'storefront/buttons.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'storefront/buttons.css' %}?v=431">
   <link rel="stylesheet" href="{% static 'storefront/reviews.css' %}?v=2">
   <link rel="icon" href="{% static 'awim/brand/icons/favicon.ico' %}?v=d7" sizes="16x16 32x32 48x48">
   <link rel="icon" href="{% static 'awim/brand/icons/favicon.svg' %}?v=d7" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'awim/design-system/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'awim/storefront/store.css' %}">
-  <link rel="stylesheet" href="{% static 'awim/storefront/interactive.css' %}">
+  <link rel="stylesheet" href="{% static 'awim/storefront/store.css' %}?v=431">
+  <link rel="stylesheet" href="{% static 'awim/storefront/interactive.css' %}?v=431">
   <script defer src="{% url 'javascript-catalog' %}"></script>
   <script defer src="{% static 'awim/storefront/interactive.js' %}"></script>
   {% block page_assets %}{% endblock %}
 </head>
-<body class="flex min-h-screen flex-col bg-canvas font-sans text-ink">
+<body hx-history="false" class="flex min-h-screen flex-col bg-canvas font-sans text-ink">
   <a class="sr-only focus:not-sr-only" href="#main">{% translate "Skip to main content" %}</a>
   {% include "components/header.html" %}
   <main id="main" tabindex="-1" class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-8 {% block main_class %}{% endblock %}">
@@ -40,6 +41,6 @@
   {% include "components/footer.html" %}
   <script defer src="{% static 'accounts/feedback.js' %}?v=6"></script>
   <script defer src="{% static 'generated/htmx.min.js' %}"></script>
-  <script defer src="{% static 'storefront/store.js' %}?v=56"></script>
+  <script defer src="{% static 'storefront/store.js' %}?v=432"></script>
 </body>
 </html>

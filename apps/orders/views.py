@@ -22,7 +22,7 @@ from .models import Order, OrderItem
 from .services import create_order, digest, release, review
 
 
-def presentation_lines(lines):
+def presentation_lines(lines, *, live=False):
     """Attach current illustrative images without changing historical quotes/digests."""
     products = Product.objects.filter(
         pk__in=[row.get("product") for row in lines]
@@ -38,6 +38,7 @@ def presentation_lines(lines):
         result.append(
             {
                 **row,
+                "title": product.display_title if live and product else row["title"],
                 "catalog_product": product,
                 "image": product.checkout_covers[0]
                 if product and product.checkout_covers
@@ -196,7 +197,7 @@ def checkout(request, step="profile"):
             step=step,
             quote=data,
             token=token,
-            display_lines=presentation_lines(data["lines"]),
+            display_lines=presentation_lines(data["lines"], live=True),
             profile_ready=True,
             review_ready=True,
         ),

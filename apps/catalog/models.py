@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import F, Q
+from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
 TEXT_MAP = str.maketrans("يك٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "یک01234567890123456789")
@@ -13,6 +14,12 @@ TEXT_MAP = str.maketrans("يك٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "یک01
 
 def normalized(value):
     return " ".join(unicodedata.normalize("NFKC", value).translate(TEXT_MAP).casefold().split())
+
+
+def localized_content(instance, field):
+    if get_language() == "en":
+        return getattr(instance, field + "_en") or getattr(instance, field)
+    return getattr(instance, field)
 
 
 def image_path(instance, filename):
@@ -30,6 +37,7 @@ class Timestamped(models.Model):
 
 class Category(Timestamped):
     name = models.CharField(_("Name"), max_length=120)
+    name_en = models.CharField(_("English name"), max_length=120, blank=True)
     slug = models.SlugField(_("Slug"), unique=True, allow_unicode=True)
     parent = models.ForeignKey(
         "self",
@@ -40,10 +48,13 @@ class Category(Timestamped):
         verbose_name=_("Parent"),
     )
     description = models.TextField(_("Description"), blank=True)
+    description_en = models.TextField(_("English description"), blank=True)
     active = models.BooleanField(_("Active"), default=True)
     position = models.PositiveIntegerField(_("Order position"), default=0)
     seo_title = models.CharField(_("SEO title"), max_length=160, blank=True)
+    seo_title_en = models.CharField(_("English SEO title"), max_length=160, blank=True)
     seo_description = models.CharField(_("SEO description"), max_length=320, blank=True)
+    seo_description_en = models.CharField(_("English SEO description"), max_length=320, blank=True)
 
     class Meta:
         ordering = ["position", "pk"]
@@ -52,6 +63,22 @@ class Category(Timestamped):
         constraints = [
             models.CheckConstraint(condition=~Q(parent=F("pk")), name="catalog_no_self_parent")
         ]
+
+    @property
+    def display_name(self):
+        return localized_content(self, "name")
+
+    @property
+    def display_description(self):
+        return localized_content(self, "description")
+
+    @property
+    def display_seo_title(self):
+        return localized_content(self, "seo_title")
+
+    @property
+    def display_seo_description(self):
+        return localized_content(self, "seo_description")
 
     def __str__(self):
         return self.name
@@ -80,11 +107,16 @@ class Category(Timestamped):
 
 class Attribute(models.Model):
     name = models.CharField(_("Attribute name"), max_length=100)
+    name_en = models.CharField(_("English attribute name"), max_length=100, blank=True)
     key = models.CharField(_("Normalized key"), max_length=200, unique=True, editable=False)
 
     class Meta:
         verbose_name = _("Attribute")
         verbose_name_plural = _("Attributes")
+
+    @property
+    def display_name(self):
+        return localized_content(self, "name")
 
     def __str__(self):
         return self.name
@@ -102,6 +134,7 @@ class Attribute(models.Model):
 class AttributeValue(models.Model):
     attribute = models.ForeignKey(Attribute, models.PROTECT, verbose_name=_("Attribute"))
     name = models.CharField(_("Value"), max_length=100)
+    name_en = models.CharField(_("English value"), max_length=100, blank=True)
     key = models.CharField(_("Normalized key"), max_length=200, editable=False)
 
     class Meta:
@@ -110,6 +143,14 @@ class AttributeValue(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["attribute", "key"], name="catalog_unique_value")
         ]
+
+    @property
+    def display_name(self):
+        return localized_content(self, "name")
+
+    @property
+    def display_label(self):
+        return f"{self.attribute.display_name} · {self.display_name}"
 
     def __str__(self):
         return f"{self.attribute} · {self.name}"
@@ -149,6 +190,7 @@ class Product(Timestamped):
         ARCHIVED = "archived", _("Archived")
 
     title = models.CharField(_("Product name"), max_length=180)
+    title_en = models.CharField(_("English product name"), max_length=180, blank=True)
     slug = models.SlugField(_("Slug"), unique=True, allow_unicode=True)
     kind = models.CharField(_("Type"), max_length=10, choices=Kind, default=Kind.SIMPLE)
     primary_category = models.ForeignKey(
@@ -189,11 +231,15 @@ class Product(Timestamped):
         return ""
 
     summary = models.CharField(_("Short description"), max_length=320, blank=True)
+    summary_en = models.CharField(_("English short description"), max_length=320, blank=True)
     description = models.TextField(_("Description"), blank=True)
+    description_en = models.TextField(_("English description"), blank=True)
     status = models.CharField(_("Status"), max_length=10, choices=Status, default=Status.DRAFT)
     featured = models.BooleanField(_("Featured"), default=False)
     seo_title = models.CharField(_("SEO title"), max_length=160, blank=True)
+    seo_title_en = models.CharField(_("English SEO title"), max_length=160, blank=True)
     seo_description = models.CharField(_("SEO description"), max_length=320, blank=True)
+    seo_description_en = models.CharField(_("English SEO description"), max_length=320, blank=True)
     published_at = models.DateTimeField(_("Publication time"), null=True, blank=True)
     demo_key = models.CharField(
         _("Display identifier"), max_length=40, unique=True, null=True, blank=True
@@ -203,6 +249,26 @@ class Product(Timestamped):
         verbose_name = _("Product")
         verbose_name_plural = _("Products")
         indexes = [models.Index(fields=["status", "-published_at", "id"])]
+
+    @property
+    def display_title(self):
+        return localized_content(self, "title")
+
+    @property
+    def display_summary(self):
+        return localized_content(self, "summary")
+
+    @property
+    def display_description(self):
+        return localized_content(self, "description")
+
+    @property
+    def display_seo_title(self):
+        return localized_content(self, "seo_title")
+
+    @property
+    def display_seo_description(self):
+        return localized_content(self, "seo_description")
 
     def __str__(self):
         return self.title

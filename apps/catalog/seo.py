@@ -48,16 +48,21 @@ def metadata(context):
     name = request.resolver_match.view_name if request.resolver_match else ""
     product = context.get("product") if name == "catalog:detail" else None
     title = (
-        product.title if product else context.get("heading", gettext("AWIM | A world in motion"))
+        (product.display_seo_title or product.display_title)
+        if product
+        else context.get("heading", gettext("AWIM | A world in motion"))
     )
     category = context.get("category")
     description = (
-        strip_tags(product.summary or product.title)
+        strip_tags(
+            product.display_seo_description or product.display_summary or product.display_title
+        )
         if product
         else (
-            category.seo_description
-            or category.description
-            or gettext("View the %(category)s collection at AWIM") % {"category": category.name}
+            category.display_seo_description
+            or category.display_description
+            or gettext("View the %(category)s collection at AWIM")
+            % {"category": category.display_name}
         )
         if category
         else strip_tags(
@@ -92,7 +97,7 @@ def metadata(context):
             node = {
                 "@context": "https://schema.org",
                 "@type": "Product",
-                "name": product.title,
+                "name": product.display_title,
                 "description": description,
                 "url": canonical,
             }
@@ -134,13 +139,13 @@ def metadata(context):
                         {
                             "@type": "ListItem",
                             "position": 2,
-                            "name": product.primary_category.name,
+                            "name": product.primary_category.display_name,
                             "item": absolute(category_url(product.primary_category)),
                         },
                         {
                             "@type": "ListItem",
                             "position": 3,
-                            "name": product.title,
+                            "name": product.display_title,
                             "item": canonical,
                         },
                     ],

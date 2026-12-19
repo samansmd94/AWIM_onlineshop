@@ -223,14 +223,21 @@ def test_catalog_migration_preserves_existing_records():
             product=product, file="catalog/uploads/legacy.webp", cover=True
         )
         MigrationExecutor(connection).migrate(target)
-        current = Product.objects.get(pk=product.pk)
-        assert current.catalog_sku == variant.sku
+        historical = (
+            MigrationExecutor(connection)
+            .loader.project_state(target)
+            .apps.get_model("catalog", "Product")
+        )
+        current = historical.objects.get(pk=product.pk)
+        assert current.reserved_sku is None
+        assert current.variants.get().sku == variant.sku
         assert current.selling_enabled
         assert current.variants.values_list("price", "stock").get() == (123, 4)
         assert current.images.get().file.name == "catalog/uploads/legacy.webp"
-        assert Product.objects.get(pk=other.pk).catalog_sku == "GJ-000102"
+        assert historical.objects.get(pk=other.pk).reserved_sku == "GJ-000102"
     finally:
-        MigrationExecutor(connection).migrate([("catalog", "0004_retiredsku")])
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
 
 
 def test_cover_replacement_and_foreign_variant_rejection(staff, settings, tmp_path):

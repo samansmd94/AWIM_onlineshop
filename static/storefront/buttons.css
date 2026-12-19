@@ -41,7 +41,7 @@ button:disabled,.store-button:disabled{opacity:.55;cursor:not-allowed;box-shadow
 @media(max-width:480px){.logout-compact{padding:.4rem .55rem;gap:.25rem;font-size:.8rem}}
 
 /* Existing compact navigation breakpoint; desktop logout remains in header. */
-.mobile-logout{display:none}
+.category-menu-panel .mobile-logout{display:none}
 .menu-categories>summary{justify-content:space-between;width:100%}
 .menu-categories>summary svg{width:18px;height:18px;flex:none}
 .menu-categories[open]>summary svg{transform:rotate(180deg)}

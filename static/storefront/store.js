@@ -164,7 +164,7 @@ function initializeGallery(root) {
     const links = [...root.querySelectorAll("[data-gallery]")];
     const controls = [...root.querySelectorAll("[data-gallery-controls]")];
     let index = Math.max(0, links.findIndex(link => link.getAttribute("aria-current") === "true"));
-    const digits = n => String(n).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+    const digits = n => document.documentElement?.lang === "en" ? String(n) : String(n).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
     function select(indexToShow) {
         if (!main || !links.length) return;
         index = (indexToShow + links.length) % links.length;
@@ -325,15 +325,51 @@ if (filterPanel) {
     syncPanel();
     mobile.addEventListener("change", syncPanel);
 }
-const menuBreakpoint = matchMedia("(max-width: 1100px)");
+const menuBreakpoint = matchMedia("(max-width: 1439px)");
+const headerBreakpoints = [
+    menuBreakpoint,
+    matchMedia("(max-width: 1100px)"),
+    matchMedia("(max-width: 839px)"),
+    matchMedia("(max-width: 575px)"),
+];
 function resetMenuCategories(menu) {
     const categories = menu.querySelector(".menu-categories");
     if (categories) categories.open = !menuBreakpoint.matches;
 }
 for (const menu of document.querySelectorAll(".category-menu")) {
+    const header = menu.closest(".site-nav");
+    const summary = menu.querySelector("summary");
+    let lastFocused = null;
+    document.addEventListener("focusin", event => {
+        if (event.target !== document.body) {
+            lastFocused = header.contains(event.target) ? event.target : null;
+        }
+    });
+    document.addEventListener("pointerdown", event => {
+        if (!header.contains(event.target)) lastFocused = null;
+    });
     resetMenuCategories(menu);
     menu.addEventListener("toggle", () => { if (!menu.open) resetMenuCategories(menu); });
-    menuBreakpoint.addEventListener("change", () => { menu.open = false; resetMenuCategories(menu); });
+    const layout = () => headerBreakpoints.map(breakpoint => breakpoint.matches).join(",");
+    let currentLayout = layout();
+    function syncMenuLayout() {
+        const nextLayout = layout();
+        if (nextLayout === currentLayout) return;
+        currentLayout = nextLayout;
+        const focused = document.activeElement === document.body
+            ? lastFocused : document.activeElement;
+        const restore = focused && header.contains(focused) &&
+            (menu.contains(focused) || focused.getClientRects().length === 0);
+        menu.open = false;
+        resetMenuCategories(menu);
+        if (restore) summary.focus({preventScroll: true});
+    }
+    // A native summary activation can precede queued media-query change events.
+    // Reconcile before the default toggle so a late event cannot close the new menu.
+    summary.addEventListener("click", syncMenuLayout);
+    for (const breakpoint of headerBreakpoints) {
+        breakpoint.addEventListener("change", syncMenuLayout);
+    }
 }
 document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
@@ -359,7 +395,7 @@ const asciiDigits = value => String(value).replace(/[۰-۹٠-٩]/g, d => {
     const n = "۰۱۲۳۴۵۶۷۸۹".indexOf(d);
     return n >= 0 ? n : "٠١٢٣٤٥٦٧٨٩".indexOf(d);
 });
-const faDigits = value => String(value).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+const faDigits = value => document.documentElement?.lang === "en" ? String(value) : String(value).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 function enhanceCart() {
     document.querySelectorAll("[data-auto-quantity] [data-enhancement-fallback]").forEach(el => el.hidden = true);
 }

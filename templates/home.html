@@ -4,7 +4,7 @@
 <div class="awim-hero-switcher" data-hero-switcher>
   <div class="awim-hero-selection">
     <nav aria-label="{% translate "Choose an AWIM world" %}">
-      <a href="{% url 'home' %}" data-hero-choice="brand" aria-current="true">آویم</a>
+      <a href="{% url 'home' %}" data-hero-choice="brand" aria-current="true">{% translate "Home" %}</a>
       {% for story in stories %}
         <a href="{{ story.landing }}" data-hero-choice="{{ story.department.key }}">{{ story.department.name }}</a>
       {% endfor %}

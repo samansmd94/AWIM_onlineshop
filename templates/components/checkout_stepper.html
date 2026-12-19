@@ -1,5 +1,5 @@
 {% load i18n %}{% load storefront %}
-<nav class="checkout-stepper" aria-label="{% translate "Order steps" %}" dir="rtl">
+<nav class="checkout-stepper" aria-label="{% translate "Order steps" %}">
   <ol>
     {% url 'cart:page' as cart_url %}
     {% url 'orders:checkout' 'profile' as profile_url %}

@@ -679,12 +679,32 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
         )
     ]
 
+    english_fields = {
+        "name_en",
+        "title_en",
+        "summary_en",
+        "description_en",
+        "seo_title_en",
+        "seo_description_en",
+    }
+
     def snapshot():
-        return [list(model.objects.order_by("pk").values()) for model in models]
+        return [
+            list(
+                model.objects.order_by("pk").values(
+                    *(
+                        field.attname
+                        for field in model._meta.concrete_fields
+                        if field.name not in english_fields
+                    )
+                )
+            )
+            for model in models
+        ]
 
     before = snapshot()
-    before_fingerprint = migration_fingerprint()
-    assert before_fingerprint == migration_fingerprint()
+    before_fingerprint = migration_fingerprint(exclude_fields=english_fields)
+    assert before_fingerprint == migration_fingerprint(exclude_fields=english_fields)
     assert before_fingerprint["groups"]["reviews.ReviewReply"]["count"] == 1
     assert before_fingerprint["media"]["files"] == 1
     baseline = [
@@ -698,11 +718,17 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
     try:
         MigrationExecutor(connection).migrate(baseline)
         assert snapshot() == before
-        assert migration_fingerprint() == before_fingerprint
+        assert migration_fingerprint(exclude_fields=english_fields) == before_fingerprint
     finally:
         executor = MigrationExecutor(connection)
         executor.migrate(executor.loader.graph.leaf_nodes())
     assert snapshot() == before
-    assert migration_fingerprint() == before_fingerprint
+    assert migration_fingerprint(exclude_fields=english_fields) == before_fingerprint
+    product.refresh_from_db()
+    assert product.title_en == product.summary_en == product.description_en == ""
+    assert product.primary_category.name_en == ""
     media.write_bytes(b"changed fixture")
-    assert migration_fingerprint()["media"]["sha256"] != before_fingerprint["media"]["sha256"]
+    assert (
+        migration_fingerprint(exclude_fields=english_fields)["media"]["sha256"]
+        != before_fingerprint["media"]["sha256"]
+    )

@@ -703,3 +703,35 @@ def test_mini_cart_authenticated_owner_and_csrf(client, merchandise):
         == 403
     )
     assert CartItem.objects.get(cart__customer=owner).quantity == 3
+
+
+def test_language_switch_preserves_cart_and_optional_product_content(client, merchandise):
+    p, v = merchandise
+    p.title_en = "Sample ring"
+    p.save(update_fields=["title_en"])
+    act(client, "add", product=p.pk, variant=v.pk, quantity=2)
+    url = reverse("catalog:detail", args=[p.slug])
+    assert client.get(url).content.count(p.title.encode()) > 0
+    response = client.post(reverse("storefront-language"), {"language": "en", "next": url})
+    assert response.url == url
+    response = client.get(url)
+    assert b'lang="en" dir="ltr"' in response.content
+    assert b"Sample ring" in response.content
+    assert p.description in response.content.decode()
+    cart = client.get(reverse("cart:page"))
+    assert cart.context["units"] == 2
+    assert cart.context["total"] == 200
+    assert b"Sample ring" in cart.content
+    client.post(reverse("storefront-language"), {"language": "fa", "next": url})
+    assert b'lang="fa" dir="rtl"' in client.get(url).content
+    assert client.get(reverse("cart:page")).context["total"] == 200
+
+
+def test_explicit_language_survives_customer_session_changes(client, merchandise):
+    p, v = merchandise
+    client.post(reverse("storefront-language"), {"language": "en", "next": "/"})
+    act(client, "add", product=p.pk, variant=v.pk, quantity=1)
+    customer(client)
+    assert client.get(reverse("accounts:dashboard"))["Content-Language"] == "en"
+    client.post(reverse("accounts:sign_out"))
+    assert client.get(reverse("accounts:sign_in"))["Content-Language"] == "en"

@@ -185,7 +185,7 @@ def listing(request, slug=None, offers=False, department=None):
     for value in values.filter(pk__in=selected_ids).iterator() if selected_ids else ():
         remaining = params.copy()
         remaining.setlist("value", [str(pk) for pk in sorted(selected_ids - {value.pk})])
-        active_filters.append((str(value), request.path + "?" + remaining.urlencode()))
+        active_filters.append((value.display_label, request.path + "?" + remaining.urlencode()))
     for name, label in (
         ("min", gettext("Lowest price")),
         ("max", gettext("Highest price")),
@@ -225,7 +225,7 @@ def listing(request, slug=None, offers=False, department=None):
             "active_filters": active_filters,
             "heading": department.name
             if department
-            else category.name
+            else category.display_name
             if category
             else (
                 gettext("Special offers")
@@ -249,9 +249,9 @@ def suggestions(request):
             image = item["image"]
             results.append(
                 {
-                    "title": product.title,
+                    "title": product.display_title,
                     "url": reverse("catalog:detail", args=[product.slug]),
-                    "department": product.primary_category.name,
+                    "department": product.primary_category.display_name,
                     "image": image.file.url if image else "",
                     "price": toman(item["price"].effective)
                     if item["available"] and item["price"]
@@ -298,7 +298,7 @@ def recent_products(request):
     products = public_products().filter(slug__in=slugs)
     visible = {
         product.slug: {
-            "title": product.title,
+            "title": product.display_title,
             "url": reverse("catalog:detail", args=[product.slug]),
         }
         for product in products
@@ -331,11 +331,11 @@ def compare(request):
             )
             for spec in rows:
                 attribute = spec.value.attribute
-                cells = fields.setdefault(attribute.pk, (attribute.name, [[] for _ in selected]))[1]
-                cells[positions[spec.product_id]].append(spec.value.name)
+                cells = fields.setdefault(attribute.pk, (attribute, [[] for _ in selected]))[1]
+                cells[positions[spec.product_id]].append(spec.value.display_name)
             identity_labels = {"مدل", "برند", "برند یا تأمین‌کننده"}
             shared = any(
-                all(cells) and label not in identity_labels for label, cells in fields.values()
+                all(cells) and label.name not in identity_labels for label, cells in fields.values()
             )
             if len(selected) > 1 and not shared:
                 error = gettext("Products must have a shared recorded attribute to be compared.")
@@ -344,7 +344,9 @@ def compare(request):
                 for item in items:
                     remaining = [slug for slug in selected if slug != item["product"].slug]
                     item["remove_url"] = reverse("catalog:compare", query={"product": remaining})
-                specifications = list(fields.values())
+                specifications = [
+                    (attribute.display_name, cells) for attribute, cells in fields.values()
+                ]
     return render(
         request,
         "catalog/compare.html",
@@ -367,7 +369,7 @@ def variant_options(product, at):
             {
                 "id": variant.pk,
                 "sku": variant.sku,
-                "label": "، ".join(str(v) for v in variant.values.all())
+                "label": "، ".join(v.display_label for v in variant.values.all())
                 or gettext("Default variant"),
                 "price": price.effective,
                 "original": price.original,

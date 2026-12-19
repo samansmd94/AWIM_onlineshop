@@ -379,3 +379,9 @@ The [Phase 3 audit and closure record](docs/awim/phase-3.md) documents the appro
 ### AWIM Phase 3.3 internationalization
 
 AWIM uses Persian by default with English gettext source messages across the application UI. Central catalogs are in `locale/fa/LC_MESSAGES/`. Commit the reviewed PO and compiled MO files together. See [Phase 3.3](docs/awim/phase-3.3.md) for catalog maintenance, catalog statistics, metadata migration review, and owner-local verification. The original development database has not been migrated for this stage.
+
+### AWIM Phase 4 — launch readiness and bilingual storefront
+
+See [AWIM Phase 4](docs/awim/phase-4.md) for the accelerated single-vendor launch roadmap, optional English catalog content, language selection, verification and migration rollout instructions. Persian is the default, with English available through an explicit storefront choice. Commercial rules and Toman pricing are shared.
+
+Phase 4.4 closure: owner visual acceptance and all 505 complete-suite regression executions passed (419 PostgreSQL, 81 Chrome, five JavaScript). Catalog.0008 is applied and preservation verified. The owner-built production image is retained and isolated image runtime verification passed. Phase 4.5 has zero outstanding technical verification blockers and awaits scoped commit authorization. Full production deployment is a later phase. See the [final closure record](docs/awim/phase-4.md#phase-44--final-closure-and-commit-preparation). Phase 5 requires separate authorization.
