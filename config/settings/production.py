@@ -4,6 +4,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
 from .base import env_list, os, postgres_config, required_env
+from .sms import sms_config
 
 SECRET_KEY = required_env("DJANGO_SECRET_KEY")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
@@ -12,9 +13,11 @@ if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 DATABASES = postgres_config()
 SECURE_SSL_REDIRECT = True
+globals().update(sms_config())
 # Enable only in the isolated Unix-socket reverse-proxy deployment.
 if os.environ.get("DJANGO_TRUST_UNIX_PROXY") == "1":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    OTP_TRUST_UNIX_PROXY = True
 STATIC_ROOT = Path(os.environ.get("DJANGO_STATIC_ROOT", "/app/staticfiles"))
 MEDIA_ROOT = Path(os.environ.get("DJANGO_MEDIA_ROOT", "/app/media"))
 SESSION_COOKIE_SECURE = True
@@ -44,3 +47,13 @@ PUBLIC_SITE_ORIGIN = public_origin(os.environ.get("PUBLIC_SITE_ORIGIN", ""))
 PUBLIC_INDEXING_ENABLED = os.environ.get("PUBLIC_INDEXING_ENABLED") == "1"
 if PUBLIC_INDEXING_ENABLED and not PUBLIC_SITE_ORIGIN:
     raise ImproperlyConfigured("Configure PUBLIC_SITE_ORIGIN before enabling indexing")
+
+from .payment import production_payment_config  # noqa: E402
+
+globals().update(production_payment_config())
+
+
+def ZARINPAL_TRANSPORT(*args, **kwargs):
+    from apps.payments.transport import production_transport
+
+    return production_transport(*args, **kwargs)

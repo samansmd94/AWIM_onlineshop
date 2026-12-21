@@ -6,9 +6,10 @@ from ipaddress import ip_address
 from math import ceil
 
 from django.conf import settings
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
+from django.views.decorators.debug import sensitive_variables
 
 from apps.notifications import sms
 
@@ -76,6 +77,16 @@ def network_key(remote_address):
     return salted_hmac("accounts.otp.network", str(address), algorithm="sha256").hexdigest()
 
 
+def request_network_key(request):
+    remote = request.META.get("REMOTE_ADDR")
+    # Gunicorn leaves REMOTE_ADDR empty for the private Unix socket. Nginx
+    # overwrites X-Forwarded-For with a single client address on that link.
+    if settings.OTP_TRUST_UNIX_PROXY and remote == "":
+        remote = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    return network_key(remote)
+
+
+@sensitive_variables()
 def code_digest(challenge_id, code):
     return salted_hmac(
         "accounts.otp.code",
@@ -89,9 +100,9 @@ def lock_scope(key):
     OtpScope.objects.select_for_update().get_or_create(key=key)
 
 
+@sensitive_variables()
 def issue(mobile, network, previous_id=None):
-    if not (settings.DEBUG and settings.OTP_CONSOLE_SMS):
-        raise sms.SmsUnavailable
+    sms.ensure_available()
     with transaction.atomic():
         lock_scope(f"mobile:{mobile}")
         lock_scope(f"network:{network}")
@@ -117,14 +128,35 @@ def issue(mobile, network, previous_id=None):
             created_at=now,
             expires_at=now + timedelta(seconds=settings.OTP_TTL_SECONDS),
         )
+    failure = None
     try:
         sms.send_otp(mobile, code)
-    except (sms.SmsUnavailable, OSError) as exc:
-        OtpChallenge.objects.filter(pk=challenge.pk).update(closed=True)
-        raise sms.SmsUnavailable from exc
+    except sms.SmsUnavailable as exc:
+        failure = exc.category
+    except OSError:
+        failure = sms.DeliveryFailure.AMBIGUOUS
+    # Provider I/O is outside the issuance transaction. Recheck the challenge
+    # under the mobile lock before binding it to the caller's session.
+    try:
+        with transaction.atomic():
+            lock_scope(f"mobile:{mobile}")
+            challenge.refresh_from_db()
+            newer = OtpChallenge.objects.filter(
+                mobile=mobile, created_at__gt=challenge.created_at
+            ).exists()
+            if failure or newer or challenge.closed or challenge.expires_at <= timezone.now():
+                challenge.closed = True
+                challenge.save(update_fields=["closed"])
+                failure = failure or sms.DeliveryFailure.AMBIGUOUS
+    except (DatabaseError, OtpChallenge.DoesNotExist):
+        # The committed, rate-counted challenge remains unbound and expires.
+        failure = sms.DeliveryFailure.AMBIGUOUS
+    if failure:
+        raise sms.SmsUnavailable(failure)
     return challenge
 
 
+@sensitive_variables()
 @transaction.atomic
 def verify(challenge_id, mobile, code, *, detailed=False):
     lock_scope(f"mobile:{mobile}")

@@ -686,6 +686,7 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
         "description_en",
         "seo_title_en",
         "seo_description_en",
+        "merchant_fingerprint",  # Added in Phase 5.3, absent at historical baseline.
     }
 
     def snapshot():
@@ -732,3 +733,56 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
         migration_fingerprint(exclude_fields=english_fields)["media"]["sha256"]
         != before_fingerprint["media"]["sha256"]
     )
+
+
+@pytest.mark.django_db(transaction=True)
+def test_phase52_financial_schema_upgrade_preserves_evidence(delivered, settings, tmp_path):
+    from django.db.migrations.executor import MigrationExecutor
+
+    from apps.payments.models import PaymentAttempt
+    from scripts.verification.fingerprint import migration_fingerprint
+
+    user, order, product, actor = delivered
+    review = submit(user, product, 4)
+    moderate(actor, review.pk, "approve", review.revisions.first().pk)
+    variant = order.items.get().variant
+    # Representative historical sandbox and unresolved attempts, with no merchant binding.
+    sandbox = purchase_fixture(user, variant, provider="zarinpal", environment="sandbox")
+    unresolved = purchase_fixture(
+        user,
+        variant,
+        provider="zarinpal",
+        environment="sandbox",
+        state="unknown",
+        payment="pending",
+        fulfillment="pending",
+        reservation="active",
+    )
+    settings.MEDIA_ROOT = tmp_path
+    (tmp_path / "fixture.webp").write_bytes(b"historical fixture")
+    old_targets = [
+        ("payments", "0003_alter_paymentattempt_options_and_more"),
+        ("reviews", "0008_alter_review_options_and_more"),
+    ]
+    executor = MigrationExecutor(connection)
+    latest = executor.loader.graph.leaf_nodes()
+    projection = {"merchant_fingerprint"}
+    before = migration_fingerprint(exclude_fields=projection)
+    try:
+        executor.migrate(old_targets)
+        assert migration_fingerprint(exclude_fields=projection) == before
+    finally:
+        MigrationExecutor(connection).migrate(latest)
+    assert migration_fingerprint(exclude_fields=projection) == before
+    assert PaymentAttempt.objects.count() == 3
+    assert not PaymentAttempt.objects.exclude(merchant_fingerprint="").exists()
+    assert evidence_for(user, product) is not None
+    review.refresh_from_db()
+    assert review.published_id
+    assert verify(sandbox.order.payments.get()).state == "verified"
+    with pytest.raises(IntegrityError), transaction.atomic():
+        PaymentAttempt.objects.filter(order=unresolved.order).update(merchant_fingerprint="a" * 64)
+    # The DB guard rejects updates to the binding even on unresolved attempts.
+    settings.PAYMENT_ALLOW_MOCK = False
+    assert evidence_for(user, product) is None
+    assert not overview(product)["count"]

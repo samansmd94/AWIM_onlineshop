@@ -14,6 +14,10 @@ class Result:
     code: str = ""
 
 
+class RequestRejected(Exception):
+    """Authoritative gateway request rejection without an authority."""
+
+
 class Gateway(Protocol):
     def request(self, attempt) -> str: ...
     def verify(self, attempt) -> Result: ...
@@ -38,7 +42,30 @@ class MockGateway:
         return Result("unknown", code="mock_pending")
 
 
+def configured_provider():
+    if (
+        settings.PAYMENT_MODE == "production"
+        and not settings.PAYMENT_ALLOW_MOCK
+        and settings.ZARINPAL_NETWORK_ENABLED
+    ):
+        return "zarinpal", "production"
+    if settings.PAYMENT_MODE == "sandbox" and settings.PAYMENT_ALLOW_MOCK:
+        return "zarinpal", "sandbox"
+    if settings.PAYMENT_MODE == "mock" and settings.PAYMENT_ALLOW_MOCK:
+        return "mock", "test"
+    return None
+
+
 def gateway():
+    if configured_provider() == ("zarinpal", "production"):
+        from .zarinpal import ProductionAdapter
+
+        return ProductionAdapter(
+            settings.ZARINPAL_MERCHANT_ID,
+            settings.ZARINPAL_CALLBACK_URL,
+            settings.ZARINPAL_TRANSPORT,
+        )
+
     if settings.PAYMENT_MODE == "sandbox" and settings.PAYMENT_ALLOW_MOCK:
         from .zarinpal import SandboxAdapter
 

@@ -19,6 +19,7 @@ class PaymentAttempt(models.Model):
     identifier = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     provider = models.CharField(_("Gateway"), max_length=20, default="mock")
     environment = models.CharField(_("Environment"), max_length=20, default="test")
+    merchant_fingerprint = models.CharField(max_length=64, blank=True, default="", editable=False)
     amount = models.PositiveBigIntegerField(_("Amount (Toman)"))
     currency = models.CharField(_("Currency"), max_length=3, default="IRT")
     authority = models.CharField(_("Gateway identifier"), max_length=100, null=True, blank=True)

@@ -9,9 +9,9 @@ from apps.accounts.views import customer_required
 from apps.cart.services import ShoppingError
 from apps.orders.models import Order
 
-from .gateway import gateway
+from .gateway import configured_provider, gateway
 from .models import MockReceipt, PaymentAttempt
-from .services import initiate, verify
+from .services import initiate, matches_provider, verify
 
 
 @customer_required
@@ -23,9 +23,12 @@ def start(request, pk):
     except (ShoppingError, ValueError):
         messages.error(request, _("Payment is currently unavailable."))
         return redirect("orders:detail", pk=pk)
+    provider = gateway()
+    if not matches_provider(attempt, provider):
+        return redirect("orders:detail", pk=pk)
     if attempt.provider == "zarinpal":
-        if attempt.state == "ready" and attempt.authority:
-            return redirect(gateway().redirect_url(attempt.authority))
+        if attempt.state == "ready" and attempt.authority and matches_provider(attempt, provider):
+            return redirect(provider.redirect_url(attempt.authority))
         return redirect("orders:detail", pk=pk)
     return redirect("payments:mock", identifier=attempt.identifier)
 
@@ -55,16 +58,32 @@ def mock(request, identifier):
 
 @require_safe
 def callback(request):
-    if settings.PAYMENT_MODE not in ("mock", "sandbox") or not settings.PAYMENT_ALLOW_MOCK:
+    configured = configured_provider()
+    if configured is None:
         raise Http404
-    authority = request.GET.get("Authority")
+    authorities = request.GET.getlist("Authority")
+    statuses = request.GET.getlist("Status")
+    if len(authorities) != 1 or len(statuses) != 1 or statuses[0] not in {"OK", "NOK"}:
+        raise Http404
+    authority = authorities[0]
+    try:
+        provider = gateway()
+    except ValueError:
+        raise Http404 from None
+    if configured[0] == "zarinpal" and not provider.valid_authority(authority):
+        raise Http404
     if not authority or len(authority) > 100:
         raise Http404
     attempt = get_object_or_404(
-        PaymentAttempt,
-        authority=authority,
-        provider="zarinpal" if settings.PAYMENT_MODE == "sandbox" else "mock",
-        environment="sandbox" if settings.PAYMENT_MODE == "sandbox" else "test",
+        PaymentAttempt, authority=authority, provider=configured[0], environment=configured[1]
     )
-    verify(attempt)
-    return render(request, "payments/callback.html")
+    if not matches_provider(attempt, provider):
+        raise Http404
+    # NOK is an untrusted browser signal. Keep the durable obligation and
+    # allow authoritative reconciliation rather than marking it failed.
+    if statuses[0] == "OK":
+        try:
+            verify(attempt)
+        except ShoppingError:
+            raise Http404 from None
+    return render(request, "payments/callback.html", {"uncertain": statuses[0] == "NOK"})

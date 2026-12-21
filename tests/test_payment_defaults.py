@@ -39,8 +39,8 @@ def test_production_payment_isolation():
         OTP_DIGEST_SECRET="x" * 40,
         DJANGO_ALLOWED_HOSTS="example.test",
         POSTGRES_PASSWORD="test-only",
-        PAYMENT_MODE="mock",
-        ZARINPAL_NETWORK_ENABLED="1",
+        PAYMENT_MODE="disabled",
+        ZARINPAL_NETWORK_ENABLED="0",
     )
     command = (
         "from config.settings import production as s; "

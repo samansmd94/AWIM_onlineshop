@@ -780,7 +780,23 @@ def test_history_migration_reverse_reapply(merchandise):
         MigrationExecutor(connection).migrate([("orders", "0001_initial")])
         assert not objects()
         assert not function_exists()
-        assert catalog() == before_catalog - intended
+        # Reversing orders also reverses the dependent commercial-review SQL
+        # migration. Verify the exact restored Phase 3 function definition.
+        from importlib import import_module
+
+        previous_sql = import_module("apps.reviews.migrations.0006_test_payment_isolation").SQL
+        prior_body = previous_sql.split("$$", 2)[1]
+        current_function = next(
+            row
+            for row in before_catalog
+            if row[:2] == ("function", "gj_invalidate_review_eligibility()")
+        )
+        header, _, footer = current_function[2].split("$function$", 2)
+        restored_function = (
+            *current_function[:2],
+            f"{header}$function${prior_body}$function${footer}",
+        )
+        assert catalog() == (before_catalog - intended - {current_function}) | {restored_function}
         assert Order.objects.filter(pk=order.pk).exists()
         assert Variant.objects.filter(pk=variant.pk).exists()
     finally:
@@ -1514,3 +1530,100 @@ def test_checkout_navigation_eligibility(client, merchandise):
     order = Order.objects.get()
     assert client.get(review_url).url == reverse("orders:detail", args=[order.pk])
     assert not order.payments.exists()
+
+
+@pytest.mark.parametrize("language", ["fa", "en"])
+def test_shipping_destination_rules_and_localization(merchandise, language):
+    from django.utils.translation import gettext, override
+
+    _, city = merchandise
+    with override(language):
+        rate = ProvinceRate.objects.get(province=city.province)
+        city_rate = CityRate.objects.create(city=city, fee=7, free_threshold=None)
+        assert quote(city.pk, 200)["fee"] == 7
+        assert quote(city.pk, 200)["rate_type"] == "cityrate"
+        city_rate.delete()
+        assert quote(city.pk, 201)["fee"] == 0
+        rate.delete()
+        with pytest.raises(ShippingError) as error:
+            quote(city.pk, 200)
+        assert str(error.value) == gettext("Shipping to this destination is currently unavailable.")
+        ProvinceRate.objects.create(province=city.province, fee=7, free_threshold=0)
+        assert quote(city.pk, 0)["fee"] == 0
+        City.objects.filter(pk=city.pk).update(is_active=False)
+        with pytest.raises(ShippingError) as error:
+            quote(city.pk, 200)
+        assert str(error.value) == gettext("The shipping destination is invalid.")
+        City.objects.filter(pk=city.pk).update(is_active=True)
+        Province.objects.filter(pk=city.province_id).update(is_active=False)
+        with pytest.raises(ShippingError):
+            quote(city.pk, 200)
+
+
+@pytest.mark.parametrize("free", [False, True])
+def test_discounted_shipping_threshold_and_frozen_payment(client, merchandise, settings, free):
+    from apps.catalog.models import Discount
+    from apps.payments.models import MockReceipt
+    from apps.payments.services import initiate, verify
+    from apps.payments.zarinpal import ProductionAdapter
+
+    settings.PAYMENT_MODE = "mock"
+    variant, city = merchandise
+    user = customer(client)
+    address = setup_customer(user, variant, city)
+    Discount.objects.create(product=variant.product, kind="fixed", value=20)
+    rate = ProvinceRate.objects.get(province=city.province)
+    rate.free_threshold = 80 if free else 81
+    rate.save()
+    client.post(reverse("orders:checkout", args=["address"]), {"address": address.pk})
+    url = reverse("orders:checkout", args=["review"])
+    response = client.get(url)
+    expected_fee = 0 if free else 20
+    assert response.context["quote"]["shipping"]["fee"] == expected_fee
+    response = client.post(
+        url, {"token": response.context["token"], "shipping_fee": 9999, "total": 1}
+    )
+    assert response.status_code == 302
+    order = Order.objects.get()
+    assert (order.subtotal, order.discount, order.shipping_fee, order.total) == (
+        100,
+        20,
+        expected_fee,
+        80 + expected_fee,
+    )
+    snapshot = order.shipping_snapshot.copy()
+    rate.fee = 901
+    rate.free_threshold = None
+    rate.save()
+    attempt = initiate(order.pk, user)
+    assert attempt.amount == order.total
+    assert (
+        ProductionAdapter(
+            "11111111-1111-1111-1111-111111111111", "https://example.test/payments/callback/", None
+        ).amount(attempt)
+        == order.total * 10
+    )
+    MockReceipt.objects.create(attempt=attempt, outcome="failed")
+    assert verify(attempt).state == "failed"
+    retry = initiate(order.pk, user)
+    assert retry.amount == attempt.amount
+    order.refresh_from_db()
+    assert order.shipping_snapshot == snapshot and order.shipping_fee == expected_fee
+
+
+def test_shipping_admin_rule_guidance_and_validation(merchandise):
+    from django.contrib import admin
+    from django.test import RequestFactory
+    from django.utils.translation import override
+
+    _, city = merchandise
+    request = RequestFactory().get("/")
+    request.user = User.objects.create_superuser("09123456780", password="fixture-password")
+    with override("fa"):
+        form_class = admin.site._registry[CityRate].get_form(request)
+        form = form_class(data={"city": city.pk, "enabled": "on", "fee": -1, "free_threshold": -1})
+        assert not form.is_valid() and {"fee", "free_threshold"} <= form.errors.keys()
+        assert "تعرفه شهر" in str(form.fields["enabled"].help_text)
+        assert "پس از تخفیف" in str(form.fields["free_threshold"].help_text)
+        form = form_class(data={"city": city.pk, "enabled": "on", "fee": 0, "free_threshold": ""})
+        assert form.is_valid(), form.errors

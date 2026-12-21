@@ -3866,3 +3866,12 @@ msgstr "هنوز محصولی به علاقه‌مندی‌ها اضافه نش�
 
 #~ msgid "enter."
 #~ msgstr "را وارد کنید."
+
+msgid "Online payment"
+msgstr "پرداخت آنلاین"
+
+msgid "Leave blank to disable free shipping by subtotal. The threshold is based on the discounted items subtotal in Toman, before shipping. Zero makes shipping free."
+msgstr "برای غیرفعال کردن ارسال رایگان بر اساس مبلغ خرید، این فیلد را خالی بگذارید. حدنصاب بر اساس مبلغ کالاها پس از تخفیف و پیش از هزینه ارسال، به تومان است. مقدار صفر ارسال را رایگان می‌کند."
+
+msgid "A city rate overrides the province rate. Disable it to block shipping to this city. Delete the override to use the province rate again."
+msgstr "تعرفه شهر جایگزین تعرفه استان می‌شود. برای مسدود کردن ارسال به این شهر، آن را غیرفعال کنید. برای استفاده دوباره از تعرفه استان، تعرفه اختصاصی شهر را حذف کنید."

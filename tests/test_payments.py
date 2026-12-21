@@ -280,9 +280,10 @@ def test_payment_guard_migration_reversal(purchase):
     attempt = initiate(order.pk, user)
     try:
         MigrationExecutor(connection).migrate([("payments", "0001_initial")])
-        assert order.payments.get().pk == attempt.pk
+        assert order.payments.values_list("pk", flat=True).get() == attempt.pk
     finally:
-        MigrationExecutor(connection).migrate([("payments", "0002_financial_guard")])
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
     with pytest.raises(IntegrityError), transaction.atomic():
         order.payments.update(amount=1)
     assert order.payments.get().amount == order.total
@@ -322,7 +323,12 @@ def test_sandbox_shared_lifecycle(purchase, settings, client):
     attempt = order.payments.get()
     assert attempt.provider == "zarinpal" and attempt.environment == "sandbox"
     for _ in range(2):
-        assert client.get(reverse("payments:callback"), {"Authority": authority}).status_code == 200
+        assert (
+            client.get(
+                reverse("payments:callback"), {"Authority": authority, "Status": "OK"}
+            ).status_code
+            == 200
+        )
     order.refresh_from_db()
     variant.refresh_from_db()
     assert order.payment == "paid" and variant.stock == 0

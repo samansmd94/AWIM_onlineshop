@@ -21,6 +21,14 @@ class CityAdmin(admin.ModelAdmin):
 class RateAdmin(admin.ModelAdmin):
     list_filter = ("enabled",)
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "free_threshold":
+            kwargs["help_text"] = gettext_lazy(
+                "Leave blank to disable free shipping by subtotal. The threshold is based on the "
+                "discounted items subtotal in Toman, before shipping. Zero makes shipping free."
+            )
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
 
 @admin.register(ProvinceRate)
 class ProvinceRateAdmin(RateAdmin):
@@ -34,6 +42,14 @@ class CityRateAdmin(RateAdmin):
     list_display = ("city_name", "enabled", "fee", "free_threshold")
     list_select_related = ("city__province",)
     search_fields = ("city__name", "city__province__name")
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "enabled":
+            kwargs["help_text"] = gettext_lazy(
+                "A city rate overrides the province rate. Disable it to block shipping to this "
+                "city. Delete the override to use the province rate again."
+            )
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
 
     @admin.display(description=gettext_lazy("City"), ordering="city__name")
     def city_name(self, obj):

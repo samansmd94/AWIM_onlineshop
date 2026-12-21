@@ -1,2 +1,2 @@
 {% extends "base.html" %}{% load i18n %}
-{% block content %}<p>{% translate "The payment result was checked. Sign in to view your order status." %}</p>{% endblock %}
+{% block content %}<p>{% if uncertain %}{% translate "The payment result is uncertain. Do not start a new payment." %}{% else %}{% translate "The payment result was checked. Sign in to view your order status." %}{% endif %}</p>{% endblock %}

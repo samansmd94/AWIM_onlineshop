@@ -15,6 +15,7 @@ from apps.accounts.mobile import ascii_digits
 from apps.accounts.views import customer_required
 from apps.cart.services import ShoppingError
 from apps.catalog.models import Product, ProductImage
+from apps.payments.gateway import configured_provider
 from apps.payments.models import PaymentAttempt
 from apps.shipping.services import ShippingError
 
@@ -269,8 +270,7 @@ def history(request):
     now = timezone.now()
     for order in page:
         order.can_continue = (
-            settings.PAYMENT_ALLOW_MOCK
-            and settings.PAYMENT_MODE == "mock"
+            configured_provider() is not None
             and order.payment == "pending"
             and order.fulfillment == "pending"
             and order.expires_at > now
@@ -319,10 +319,8 @@ def detail(request, pk):
             review_products=review_products,
             display_lines=presentation_lines([item.snapshot for item in order.items.all()]),
             expired=order.expires_at <= timezone.now(),
-            payment_mode=settings.PAYMENT_MODE if settings.PAYMENT_ALLOW_MOCK else "disabled",
-            payment_attempt=order.payments.order_by("-pk").first()
-            if settings.PAYMENT_ALLOW_MOCK and settings.PAYMENT_MODE == "mock"
-            else None,
+            payment_mode=settings.PAYMENT_MODE if configured_provider() else "disabled",
+            payment_attempt=order.payments.order_by("-pk").first(),
         ),
     )
 

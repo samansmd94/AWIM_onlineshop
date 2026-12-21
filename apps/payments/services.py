@@ -1,5 +1,4 @@
-from django.conf import settings
-from django.db import transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -7,7 +6,7 @@ from apps.cart.services import ShoppingError
 from apps.catalog.models import Product, Variant
 from apps.orders.models import InventoryReservation, Order, OrderStatusHistory
 
-from .gateway import Result, gateway
+from .gateway import RequestRejected, Result, configured_provider, gateway
 from .models import PaymentAttempt
 
 BLOCKING = ("requesting", "ready", "unknown", "verified", "reconcile")
@@ -34,45 +33,86 @@ def initiate(order_id, customer):
             ).exists()
         ):
             raise ShoppingError(_("The reservation is invalid."))
-        sandbox = settings.PAYMENT_MODE == "sandbox"
-        if sandbox and order.total < 1000:
+        provider_name, environment = configured_provider()
+        if environment == "sandbox" and order.total < 1000:
             raise ShoppingError(_("The amount is below the test minimum."))
+        if provider_name == "zarinpal" and order.total > 100_000_000:
+            raise ShoppingError(_("Payment is currently unavailable."))
         attempt = PaymentAttempt.objects.create(
             order=order,
             amount=order.total,
-            provider="zarinpal" if sandbox else "mock",
-            environment="sandbox" if sandbox else "test",
+            provider=provider_name,
+            environment=environment,
+            merchant_fingerprint=getattr(provider, "merchant_fingerprint", ""),
         )
     try:
         authority = provider.request(attempt)
-    except TimeoutError:
+    except RequestRejected:
+        PaymentAttempt.objects.filter(pk=attempt.pk, state="requesting").update(
+            state="failed", response_code="request_rejected"
+        )
+    except (TimeoutError, OSError, ValueError):
         PaymentAttempt.objects.filter(pk=attempt.pk, state="requesting").update(
             state="unknown", failure="پاسخ درخواست نامشخص است."
         )
     else:
         if not (
-            provider.valid_authority(authority) if sandbox else authority == str(attempt.identifier)
+            provider.valid_authority(authority)
+            if provider_name == "zarinpal"
+            else authority == str(attempt.identifier)
         ):
             PaymentAttempt.objects.filter(pk=attempt.pk, state="requesting").update(
                 state="unknown", failure="شناسه درگاه نامعتبر است."
             )
         else:
-            PaymentAttempt.objects.filter(pk=attempt.pk, state="requesting").update(
-                authority=authority, state="ready"
-            )
+            try:
+                with transaction.atomic():
+                    PaymentAttempt.objects.filter(pk=attempt.pk, state="requesting").update(
+                        authority=authority, state="ready"
+                    )
+            except DatabaseError:
+                PaymentAttempt.objects.filter(pk=attempt.pk, state="requesting").update(
+                    state="unknown", failure="request_persistence_unresolved"
+                )
     attempt.refresh_from_db()
     return attempt
 
 
+def matches_provider(attempt, provider):
+    if (attempt.provider, attempt.environment) != configured_provider():
+        return False
+    if attempt.provider == "zarinpal":
+        # Historical sandbox rows lack a merchant binding; do not reinterpret them.
+        return (
+            bool(attempt.merchant_fingerprint)
+            and attempt.merchant_fingerprint == provider.merchant_fingerprint
+        )
+    return True
+
+
 def verify(attempt):
+    attempt.refresh_from_db()
+    if attempt.state in ("verified", "reconcile", "failed", "cancelled"):
+        return attempt
     provider = gateway()
-    expected = ("zarinpal", "sandbox") if settings.PAYMENT_MODE == "sandbox" else ("mock", "test")
-    if (attempt.provider, attempt.environment) != expected or not attempt.authority:
+    if not matches_provider(attempt, provider) or not attempt.authority:
         raise ShoppingError(_("The payment identifier is invalid."))
     try:
         result = provider.verify(attempt)
-    except TimeoutError:
+    except (OSError, ValueError):
         result = Result("unknown", code="verification_timeout")
+    try:
+        return _finalize(attempt, result)
+    except IntegrityError as exc:
+        if (
+            getattr(getattr(exc.__cause__, "diag", None), "constraint_name", None)
+            != "payment_reference_unique"
+        ):
+            raise
+        return _finalize(attempt, Result("unknown", code="reference_conflict"))
+
+
+def _finalize(attempt, result):
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=attempt.order_id)
         attempt = PaymentAttempt.objects.select_for_update().get(pk=attempt.pk)
@@ -119,6 +159,7 @@ def verify(attempt):
                     and reservations[i.pk].expires_at > now
                     and reservations[i.pk].quantity == i.quantity
                     and reservations[i.pk].variant_id == i.variant_id
+                    and i.variant_id in variants
                     and variants[i.variant_id].stock >= i.quantity
                     for i in items
                 )
@@ -137,7 +178,7 @@ def verify(attempt):
                     order=order,
                     previous=order.fulfillment,
                     current=order.fulfillment,
-                    reason="تأیید پرداخت آزمایشی",
+                    reason=_("Payment was confirmed and the order was placed successfully."),
                 )
             else:
                 attempt.state = "reconcile"

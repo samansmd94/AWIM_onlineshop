@@ -15,6 +15,7 @@ from django.utils.encoding import iri_to_uri
 from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.catalog.templatetags.storefront import fa_number
@@ -62,7 +63,7 @@ def safe_next(target):
 
 
 def send(request, mobile, target, previous_id=None):
-    challenge = otp.issue(mobile, otp.network_key(request.META.get("REMOTE_ADDR")), previous_id)
+    challenge = otp.issue(mobile, otp.request_network_key(request), previous_id)
     request.session[OTP_SESSION] = {
         "id": str(challenge.pk),
         "mobile": mobile,
@@ -126,6 +127,8 @@ def verification_page(request, pending, form, notice=None):
     )
 
 
+@sensitive_post_parameters("code")
+@sensitive_variables()
 @never_cache
 @require_http_methods(["GET", "POST"])
 def verify(request):
