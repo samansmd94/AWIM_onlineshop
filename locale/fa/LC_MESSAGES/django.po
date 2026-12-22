@@ -3947,3 +3947,90 @@ msgstr "قیمت پایه را وارد کنید یا یک تنوع با قیم�
 
 msgid "Check the missing item code in the variant section."
 msgstr "کد خالی کالا را در بخش تنوع‌ها بررسی کنید."
+
+msgid "Can restore archived products to draft"
+msgstr "اجازهٔ بازیابی محصولات بایگانی‌شده به پیش‌نویس"
+
+msgid "Restore to draft"
+msgstr "بازیابی به پیش‌نویس"
+
+msgid "Publish product"
+msgstr "انتشار محصول"
+
+msgid "Product changed. Reload before restoring."
+msgstr "محصول تغییر کرده است. پیش از بازیابی، صفحه را دوباره بارگیری کنید."
+
+msgid "Check product codes, image links and preview stock before restoration."
+msgstr "پیش از بازیابی، کدها، ارتباط تصاویر و موجودی پیش‌نمایش را بررسی کنید."
+
+msgid "%(source)s · %(old)s → %(new)s"
+msgstr "%(source)s · از %(old)s به %(new)s"
+
+msgid "Invalid or expired confirmation. Reload the product list."
+msgstr "تأیید نامعتبر یا منقضی شده است. فهرست محصولات را دوباره باز کنید."
+
+msgid "Product page"
+msgstr "صفحهٔ محصول"
+
+msgid "Product list"
+msgstr "فهرست محصولات"
+
+msgid "Deletion page"
+msgstr "صفحهٔ حذف"
+
+msgid "Product form"
+msgstr "فرم محصول"
+
+msgid "Already in requested state"
+msgstr "وضعیت از قبل همین بوده و تغییری انجام نشد"
+
+msgid "Ineligible product"
+msgstr "محصول واجد شرایط نیست"
+
+#, python-format
+msgid "%(action)s · Total %(total)s · Changed %(changed)s · Unchanged %(unchanged)s · Ineligible %(ineligible)s · Denied %(denied)s · Invalid %(invalid)s · Missing or stale %(conflict)s"
+msgstr "%(action)s · انتخاب‌شده %(total)s · تغییرکرده %(changed)s · بدون تغییر %(unchanged)s · فاقد شرایط %(ineligible)s · بدون مجوز %(denied)s · نیازمند اصلاح %(invalid)s · حذف‌شده یا تغییر هم‌زمان %(conflict)s"
+
+msgid "Only archived products can be restored."
+msgstr "فقط محصولات بایگانی‌شده قابل بازیابی هستند."
+
+msgid "Archived products require separate authorized restoration before editing or publishing."
+msgstr "ویرایش یا انتشار مستقیم محصول بایگانی‌شده ممکن نیست. ابتدا باید با مجوز جداگانه به پیش‌نویس بازیابی شود."
+
+msgid "Restore archived products to draft"
+msgstr "بازیابی محصولات بایگانی‌شده به پیش‌نویس"
+
+msgid "Manage product status"
+msgstr "مدیریت وضعیت محصول"
+
+msgid "Use saved data and discard unsaved edits. To keep edits, save and continue editing first."
+msgstr "از اطلاعات ذخیره‌شده استفاده شود و تغییرات ذخیره‌نشده کنار گذاشته شود. برای حفظ تغییرات، ابتدا «ذخیره و ادامهٔ ویرایش» را بزنید."
+
+msgid "Restore the selected archived products to draft? Selling will be off. Content, images, codes and history will be preserved. Other products will be skipped."
+msgstr "آیا محصولات بایگانی‌شدهٔ انتخابی به پیش‌نویس بازیابی شوند؟ در فروشگاه نمایش داده نمی‌شوند و فروش غیرفعال خواهد بود. اطلاعات، تصاویر، کدها و سوابق حفظ می‌شوند. سایر محصولات تغییری نمی‌کنند."
+
+msgid "Confirm restoration"
+msgstr "تأیید بازیابی"
+
+msgid "Saved data only. This archive is read-only."
+msgstr "فقط اطلاعات ذخیره‌شده نمایش داده می‌شود. محصول بایگانی‌شده قابل ویرایش نیست."
+
+msgid "Confirm returning products to draft"
+msgstr "تأیید بازگشت محصولات به پیش‌نویس"
+
+msgid "Confirm operation"
+msgstr "تأیید عملیات"
+
+msgid "Published products return to draft without changing the selling switch. Archived products are restored with selling disabled. Existing drafts, unauthorized and ineligible products stay unchanged."
+msgstr "محصولات منتشرشده بدون تغییر کلید فروش به پیش‌نویس بازمی‌گردند. محصولات بایگانی‌شده با فروش غیرفعال به پیش‌نویس بازیابی می‌شوند. پیش‌نویس‌های فعلی و محصولاتی که مجوز یا شرایط لازم را ندارند، تغییری نمی‌کنند."
+
+#, python-format
+msgid "Published %(published)s · Archived %(archived)s · Draft %(draft)s · Denied %(denied)s"
+msgstr "منتشرشده %(published)s · بایگانی‌شده %(archived)s · پیش‌نویس %(draft)s · بدون مجوز %(denied)s"
+
+#, python-format
+msgid "Selected %(total)s · Returned %(changed)s · Restored %(restored)s · Already draft %(unchanged)s · Denied %(denied)s · Ineligible %(ineligible)s · Invalid %(invalid)s · Missing or stale %(conflict)s"
+msgstr "انتخاب‌شده %(total)s · بازگشت به پیش‌نویس %(changed)s · بازیابی از بایگانی %(restored)s · از قبل پیش‌نویس %(unchanged)s · بدون مجوز %(denied)s · فاقد شرایط %(ineligible)s · نیازمند اصلاح %(invalid)s · حذف‌شده یا تغییر هم‌زمان %(conflict)s"
+
+msgid "Returning archived items requires both change and restoration permissions."
+msgstr "برای بازگرداندن محصولات بایگانی‌شده، هر دو مجوز ویرایش و بازیابی لازم است."

@@ -262,3 +262,7 @@ see [CI browser regression diagnosis](ci-browser-regression.md).
 ## AWIM Phase 6 — operator management
 
 The owner accepted the Phase 6.1 audit and selected enhanced Django Admin with targeted operational views sharing existing permissions and domain services. Complete technical development before commercial sourcing. Phase 6.2.1 uses saved-state diagnostics so form validation remains authoritative. See [scope and evidence](awim/phase-6.md).
+
+## AWIM 6.2.2 — controlled recovery
+
+Keep archived products outside ordinary edit and publication transitions. Use a dedicated change-plus-restore permission and signed confirmations with row-version checks. A restored record returns only to a selling-disabled draft. Each selected product and its Django history entry share one transaction. See the [operator and consistency notes](awim/phase-6.md).

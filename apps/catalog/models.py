@@ -248,6 +248,7 @@ class Product(Timestamped):
     class Meta:
         verbose_name = _("Product")
         verbose_name_plural = _("Products")
+        permissions = [("restore_archived_product", _("Can restore archived products to draft"))]
         indexes = [models.Index(fields=["status", "-published_at", "id"])]
 
     @property

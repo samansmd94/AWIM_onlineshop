@@ -36,3 +36,8 @@
 .readiness dl div { padding: .65rem; background: var(--darkened-bg); border-radius: .4rem; }
 .readiness dd { margin: .35rem 0 0; font-weight: bold; }
 .readiness .blocker { border-inline-start: .25rem solid var(--error-fg); padding-inline-start: .6rem; }
+
+.lifecycle form { display: flex; flex-wrap: wrap; gap: .75rem; padding: 1rem; }
+.lifecycle label { flex-basis: 100%; line-height: 1.8; }
+.lifecycle button.button { white-space: normal; min-height: 44px; padding: .65rem 1rem; font-size: 1rem; font-family: inherit; cursor: pointer; }
+.lifecycle button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }

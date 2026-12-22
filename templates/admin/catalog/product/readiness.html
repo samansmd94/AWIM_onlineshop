@@ -3,7 +3,9 @@
   <h2 id="readiness-heading">{% if add %}{% translate "Product setup" %}{% else %}{% translate "Product readiness" %}{% endif %}</h2>
   <div>
   {% if readiness %}
+    {% if readiness.product.status == "archived" %}<p>{% translate "Saved data only. This archive is read-only." %}</p>{% else %}
     <p>{% translate "Saved data only. Save and continue editing to refresh this assessment." %}</p>
+    {% endif %}
     <dl>
       <div><dt>{% translate "Product state" %}</dt><dd>{{ readiness.product.get_status_display }} · {{ readiness.product.get_kind_display }}</dd></div>
       <div><dt>{% translate "Product code" %}</dt><dd><bdi>{{ readiness.sku|default:"—" }}</bdi></dd></div>

@@ -36,6 +36,18 @@
   </ul>
 {% endif %}
 {% endblock %}
+{% if controls %}
+<section class="module lifecycle" aria-labelledby="lifecycle-title">
+  <h2 id="lifecycle-title">{% translate "Manage product status" %}</h2>
+  <form method="post" action="{% url 'admin:catalog_product_lifecycle' %}">
+    {% csrf_token %}
+    {% if has_change_permission %}
+      <label><input type="checkbox" name="discard" value="yes" required> {% translate "Use saved data and discard unsaved edits. To keep edits, save and continue editing first." %}</label>
+    {% endif %}
+    {% for label, token in controls.items %}<button type="submit" class="button" name="ticket" value="{{ token }}">{{ label }}</button>{% endfor %}
+  </form>
+</section>
+{% endif %}
 <form {% if has_file_field %}enctype="multipart/form-data" {% endif %}{% if form_url %}action="{{ form_url }}" {% endif %}method="post" id="{{ opts.model_name }}_form" novalidate>{% csrf_token %}{% block form_top %}{% endblock %}
 <div>
 {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}

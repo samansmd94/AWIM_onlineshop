@@ -1,6 +1,8 @@
+from django import forms
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.admin import GroupAdmin, UserAdmin
 from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
+from django.contrib.auth.models import Group, Permission
 from django.utils.translation import gettext_lazy as _
 
 from .forms import MobileFormField
@@ -20,8 +22,30 @@ class AccountChangeForm(UserChangeForm):
         model = User
 
 
+class PermissionChoices(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, obj):
+        if obj.codename == "restore_archived_product" and obj.content_type.app_label == "catalog":
+            return _("Can restore archived products to draft")
+        return super().label_from_instance(obj)
+
+
+class PermissionLabels:
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.remote_field.model is Permission:
+            kwargs["form_class"] = PermissionChoices
+        return super().formfield_for_manytomany(db_field, request, **kwargs)
+
+
+admin.site.unregister(Group)
+
+
+@admin.register(Group)
+class LocalizedGroupAdmin(PermissionLabels, GroupAdmin):
+    pass
+
+
 @admin.register(User)
-class AccountAdmin(UserAdmin):
+class AccountAdmin(PermissionLabels, UserAdmin):
     add_form = AccountCreationForm
     form = AccountChangeForm
     ordering = ("mobile",)

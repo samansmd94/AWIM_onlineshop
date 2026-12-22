@@ -314,6 +314,11 @@ def test_archive_requires_confirmation_and_preserves_sku(staff):
     assert staff.post(url, {**data, "confirm_archive": "on"}).status_code == 302
     product.refresh_from_db()
     assert product.status == Product.Status.ARCHIVED and product.catalog_sku == variant.sku
+    from django.contrib.admin.models import LogEntry
+
+    entry = LogEntry.objects.get(object_id=str(product.pk))
+    assert "فرم محصول" in entry.get_change_message()
+    assert "پیش‌نویس" in entry.get_change_message()
 
 
 def test_catalog_navigation_and_storefront_permission_boundary(staff):

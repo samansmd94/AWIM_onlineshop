@@ -2906,3 +2906,123 @@ def test_product_readiness(page, site, orm):
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth")
     page.goto(site + reverse("admin:catalog_product_change", args=[variable]))
     expect(panel).to_contain_text(str(Product.Kind.VARIABLE.label))
+
+
+@pytest.mark.parametrize("width", [390, 1366])
+def test_product_lifecycle(page, site, orm, width, tmp_path):
+    from django.contrib.auth.models import Permission
+
+    from apps.accounts.models import User
+    from apps.catalog.models import Category, Product
+    from apps.catalog.services import set_status
+    from tests.test_storefront import make_product
+
+    def seed():
+        user = User.objects.create_superuser("09123456777", password="test-password")
+        category = Category.objects.create(name="دسته", slug="sample")
+        p, _ = make_product(category, "first", title="کالای آزمایشی")
+        other, _ = make_product(category, "second", publish=False)
+        set_status(p.pk, "archived")
+        return user.pk, p.pk, other.pk
+
+    uid, pk, other = orm(seed)
+    page.set_viewport_size({"width": width, "height": 900})
+    _staff_login(page, site, "09123456777")
+    url = site + reverse("admin:catalog_product_change", args=[pk])
+    page.goto(url)
+    panel = page.locator(".lifecycle")
+
+    def button(label):
+        return panel.get_by_role("button", name=label, exact=True)
+
+    expect(page.locator("html")).to_have_attribute("dir", "rtl")
+    expect(button("بازیابی به پیش‌نویس")).to_be_visible()
+    expect(page.locator("#id_publication")).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.screenshot(path=tmp_path / f"archived-{width}.png")
+    button("بازیابی به پیش‌نویس").click()
+    page.get_by_role("link", name="انصراف", exact=True).click()
+    expect(page).to_have_url(url)
+    button("بازیابی به پیش‌نویس").click()
+    page.locator('button[name="confirm"]').click()
+    expect(page.locator(".readiness")).to_contain_text("پیش‌نویس")
+    expect(page.locator("#id_selling_enabled")).not_to_be_checked()
+    title = page.locator("#id_title")
+    title.fill("ویرایش")
+    button("انتشار محصول").click()
+    expect(title).to_have_value("ویرایش")
+    expect(page.locator("#id_publication")).to_have_value("draft")
+    panel.locator("input[name=discard]").check()
+    button("انتشار محصول").click()
+    expect(page.locator("#id_publication")).to_have_value("published")
+    expect(title).to_have_value("کالای آزمایشی")
+    panel.locator("input[name=discard]").check()
+    button("بازگشت به پیش‌نویس").click()
+    expect(page.locator("#id_publication")).to_have_value("draft")
+    panel.locator("input[name=discard]").check()
+    button("بایگانی محصول").click()
+    page.locator('button[name="confirm"]').click()
+    expect(button("بازیابی به پیش‌نویس")).to_be_visible()
+    page.goto(site + reverse("admin:catalog_product_changelist"))
+    menu = page.locator("select[name=action]").first
+    expect(menu.locator("option:not([value=''])")).to_have_text(
+        ["انتشار محصولات", "بازگشت به پیش‌نویس", "بایگانی محصولات", "حذف محصولات انتخاب‌شده"]
+    )
+
+    def draft(*keys):
+        for key in keys:
+            page.locator(f'input.action-select[value="{key}"]').check()
+        menu.select_option("draft")
+        page.locator("button[name=index]").first.click()
+
+    draft(pk)
+    expect(page.get_by_text("تأیید بازگشت محصولات به پیش‌نویس", exact=True)).to_be_visible()
+    page.get_by_role("button", name="تأیید عملیات").click()
+    feedback = page.locator(".messagelist")
+    expect(feedback).to_contain_text("بازیابی از بایگانی ۱")
+    orm(lambda: set_status(other, "published").pk)
+    draft(other)
+    expect(feedback).to_contain_text("بازگشت به پیش‌نویس ۱")
+
+    def prepare():
+        set_status(pk, "archived")
+        set_status(other, "published")
+
+    orm(prepare)
+    draft(pk, other)
+    expect(page.locator("#content")).to_contain_text("منتشرشده ۱")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.get_by_role("link", name="انصراف", exact=True).click()
+    assert orm(lambda: list(Product.objects.order_by("pk").values_list("status", flat=True))) == [
+        "archived",
+        "published",
+    ]
+    draft(pk, other)
+    page.get_by_role("button", name="تأیید عملیات").click()
+    expect(feedback).to_contain_text("بازگشت به پیش‌نویس ۱")
+    expect(feedback).to_contain_text("بازیابی از بایگانی ۱")
+
+    def restrict():
+        assert Product.objects.get(pk=pk).status == "draft"
+        set_status(pk, "archived")
+        user = User.objects.get(pk=uid)
+        user.is_superuser = False
+        user.save()
+        user.user_permissions.add(Permission.objects.get(codename="view_product"))
+
+    orm(restrict)
+    page.goto(url)
+    expect(page.locator(".readiness")).to_be_visible()
+    expect(panel).to_have_count(0)
+
+    def ordinary_staff():
+        User.objects.get(pk=uid).user_permissions.add(
+            Permission.objects.get(codename="change_product")
+        )
+        set_status(other, "published")
+
+    orm(ordinary_staff)
+    page.goto(site + reverse("admin:catalog_product_changelist"))
+    draft(pk, other)
+    expect(feedback).to_contain_text("بدون مجوز ۱")
+    expect(feedback).to_contain_text("بازگشت به پیش‌نویس ۱")

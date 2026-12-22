@@ -361,3 +361,31 @@ def test_language_switch_checkout_and_mock_purchase(client, merchandise, setting
     order.refresh_from_db()
     assert order.payment == "paid"
     assert client.get(reverse("orders:detail", args=[order.pk]))["Content-Language"] == language
+
+
+@pytest.mark.parametrize("paid", [True, False])
+def test_restore_preserves_purchase(purchase, paid):
+    from apps.accounts.models import User
+    from apps.catalog.services import restore_archived_product, set_status
+    from apps.orders.models import InventoryReservation, Order, OrderItem
+    from apps.payments.models import PaymentAttempt
+
+    user, order, variant = purchase
+    attempt = initiate(order.pk, user)
+    if paid:
+        MockReceipt.objects.create(attempt=attempt, outcome="success")
+        verify(attempt)
+    actor = User.objects.create_superuser("09123456777", password="test-password")
+    archived = set_status(variant.product_id, "archived")
+
+    def snapshot():
+        return [
+            list(model.objects.order_by("pk").values())
+            for model in (InventoryReservation, Order, OrderItem, PaymentAttempt, type(variant))
+        ]
+
+    before = snapshot()
+    restore_archived_product(
+        archived.pk, actor=actor, expected_version=archived.updated_at.isoformat()
+    )
+    assert snapshot() == before

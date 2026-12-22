@@ -268,7 +268,8 @@ def test_admin_publication_and_archival(client, product):
     response = client.post(url, {"action": "archive", "_selected_action": product.pk})
     assert "تأیید بایگانی" in response.content.decode()
     client.post(
-        url, {"action": "archive", "_selected_action": product.pk, "confirm_archive": "yes"}
+        reverse("admin:catalog_product_lifecycle"),
+        {"ticket": response.context["ticket"], "confirm": "yes"},
     )
     product.refresh_from_db()
     assert product.status == Product.Status.ARCHIVED

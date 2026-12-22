@@ -16,6 +16,7 @@ from apps.orders.services import available, with_reserved
 
 from .departments import FORMER_JEWELRY_ROOT, JEWELRY_ROOT, obsolete_jewelry_ids
 from .images import optimized_image
+from .lifecycle import LifecycleAdmin, history
 from .models import (
     Attribute,
     AttributeValue,
@@ -270,7 +271,7 @@ class ProductStockFilter(admin.SimpleListFilter):
 
 
 @admin.register(Product)
-class ProductAdmin(ProtectedAdmin):
+class ProductAdmin(LifecycleAdmin, ProtectedAdmin):
     form = ProductForm
     readonly_fields = (
         "published_at",
@@ -414,7 +415,11 @@ class ProductAdmin(ProtectedAdmin):
             if not can_archive:
                 raise PermissionDenied
             set_status(product.pk, Product.Status.ARCHIVED)
-            self.log_change(request, product, "محصول بایگانی شد.")
+            self.log_change(
+                request,
+                product,
+                history(product.status, Product.Status.ARCHIVED, gettext("Deletion page")),
+            )
             self.message_user(request, gettext_lazy("Product archived."), messages.SUCCESS)
             return redirect("admin:catalog_product_changelist")
         if request.method == "POST" and request.POST.get("post") == "yes":
@@ -446,6 +451,11 @@ class ProductAdmin(ProtectedAdmin):
 
     def get_urls(self):
         return [
+            path(
+                "lifecycle/",
+                self.admin_site.admin_view(self.lifecycle_view),
+                name="catalog_product_lifecycle",
+            ),
             path(
                 "<path:object_id>/reconfigure/",
                 self.admin_site.admin_view(self.reconfigure_view),
@@ -570,7 +580,9 @@ class ProductAdmin(ProtectedAdmin):
                 if request.method == "POST" and object_id:
                     product = self.get_object(request, object_id)
                     if product:
-                        Product.objects.select_for_update().get(pk=product.pk)
+                        request.previous_product_status = (
+                            Product.objects.select_for_update().get(pk=product.pk).status
+                        )
                 return super().changeform_view(request, object_id, form_url, extra_context)
         except ValidationError as error:
             request.catalog_save_error = error
@@ -613,6 +625,7 @@ class ProductAdmin(ProtectedAdmin):
 
     def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
         if change and obj and self.has_view_or_change_permission(request, obj):
+            context["controls"] = self.lifecycle_controls(request, obj)
             context["readiness"] = assess_product(
                 obj.pk,
                 show_inventory=request.user.has_perm("catalog.view_variant")
@@ -676,6 +689,24 @@ class ProductAdmin(ProtectedAdmin):
             "reserved": sum(v.reserved_count for v in variants),
             "available": sum(available(v) for v in variants if v.active),
         }
+
+    def log_change(self, request, obj, message):
+        # Augment Django's existing form event rather than writing a second entry.
+        if isinstance(message, list) and hasattr(request, "previous_product_status"):
+            new = request.POST.get("publication") or request.previous_product_status
+            if new != request.previous_product_status:
+                message.append(
+                    {
+                        "changed": {
+                            "fields": [
+                                history(
+                                    request.previous_product_status, new, gettext("Product form")
+                                )
+                            ]
+                        }
+                    }
+                )
+        return super().log_change(request, obj, message)
 
     def save_related(self, request, form, formsets, change):
         form.save_m2m()
@@ -781,42 +812,6 @@ class ProductAdmin(ProtectedAdmin):
 
     def save_formset(self, request, form, formset, change):
         save_product_formset(formset, form.instance)
-
-    def update_status(self, request, queryset, status):
-        for product in queryset:
-            if not self.has_change_permission(request, product):
-                continue
-            try:
-                set_status(product.pk, status)
-            except ValidationError as error:
-                self.message_user(request, f"{product}: {' '.join(error.messages)}", messages.ERROR)
-            else:
-                self.message_user(
-                    request, gettext("%(product)s: status changed.") % {"product": product}
-                )
-
-    @admin.action(description=gettext_lazy("Publish products"), permissions=["change"])
-    def publish(self, request, queryset):
-        self.update_status(request, queryset, Product.Status.PUBLISHED)
-
-    @admin.action(description=gettext_lazy("Return to draft"), permissions=["change"])
-    def draft(self, request, queryset):
-        self.update_status(request, queryset, Product.Status.DRAFT)
-
-    @admin.action(description=gettext_lazy("Archive products"), permissions=["change"])
-    def archive(self, request, queryset):
-        if request.POST.get("confirm_archive") == "yes":
-            self.update_status(request, queryset, Product.Status.ARCHIVED)
-            return None
-        return TemplateResponse(
-            request,
-            "admin/catalog/archive.html",
-            {
-                **self.admin_site.each_context(request),
-                "title": gettext_lazy("Confirm archival"),
-                "products": queryset,
-            },
-        )
 
 
 class RelatedAdmin(admin.ModelAdmin):

@@ -483,3 +483,47 @@ def available_quantity(variant):
     from apps.orders.services import available
 
     return available(variant)
+
+
+def can_restore(actor):
+    return (
+        actor.is_active
+        and actor.is_staff
+        and actor.has_perms(("catalog.change_product", "catalog.restore_archived_product"))
+    )
+
+
+@transaction.atomic
+def restore_archived_product(product_id, *, actor, expected_version):
+    """Restore a confirmed snapshot. Caller scopes object access and logs the operation."""
+    from django.core.exceptions import PermissionDenied
+
+    if not can_restore(actor):
+        raise PermissionDenied
+    product = Product.objects.select_for_update().get(pk=product_id)
+    if (
+        product.status != Product.Status.ARCHIVED
+        or product.updated_at.isoformat() != expected_version
+    ):
+        raise ValidationError(gettext("Product changed. Reload before restoring."))
+    # Incomplete drafts are allowed. Never allocate or resurrect an identifier.
+    variants = list(product.variants.values_list("sku", "stock"))
+    codes = [sku for sku, _ in variants]
+    if product.reserved_sku:
+        codes.append(product.reserved_sku)
+    if (
+        not all(codes)
+        or len(codes) != len(set(codes))
+        or RetiredSKU.objects.filter(code__in=codes).exists()
+        or Variant.objects.filter(sku__in=codes).exclude(product=product).exists()
+        or Product.objects.filter(reserved_sku__in=codes).exclude(pk=product.pk).exists()
+        or product.images.exclude(variant=None).exclude(variant__product=product).exists()
+        or (product.development_preview and any(stock for _, stock in variants))
+    ):
+        raise ValidationError(
+            gettext("Check product codes, image links and preview stock before restoration.")
+        )
+    product.status = Product.Status.DRAFT
+    product.selling_enabled = False
+    product.save(update_fields=["status", "selling_enabled", "updated_at"])
+    return product
