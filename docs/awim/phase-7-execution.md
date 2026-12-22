@@ -25,3 +25,9 @@ Owner accepted 7A.1. Added compose.awim.yaml, deploy/release/{Dockerfile,init.sq
 ## 7A.3 security configuration
 
 Updated compose.awim.yaml, deploy/release/nginx.conf.in, production-configuration.md and this log. Added deploy/release/{preflight.py,environment.example,proxy.sh}. docker compose config -q and up -d --wait succeeded. Separate awimstage357d53e staging.test stack on loopback 19443 with independent ephemeral credentials and volumes returned 401 for anonymous root, Admin, media, static and payment callback via curl, 200 for authenticated readiness. Staging stopped. Local invalid Host 421, Admin login HEAD 200 with DENY, nosniff, same-origin and noindex. Seven rapid tokenless POSTs returned six 403 and one 429. Three validate runs rejected live profile, local host mismatch and weak secret. uv run --locked ruff check and format --check deploy/release passed. In-container manage.py check --deploy reported security.W004 (HSTS pending hosted TLS). Full security regression remains open for 7A.10. Baseline digests unchanged. Next 7A.4 isolated verification fixtures.
+
+7A.3 checkpoint 102a1a581ea62a45661dd94cfb61bb1458787685.
+
+## 7A.4 isolated verification
+
+Added deploy/release/fixtures.py and updated production-configuration.md and this log. See guide for command. First guard encountered 43 migration categories, then checkout rejected an incomplete synthetic customer. Corrected baseline guard and fixture verification timestamp. Two orphan test images retained on isolated uploads volume after rollback. Final seed succeeded, rerun rejected populated storage. SQL verified test-only ready and verified attempts, stock 5 and 4, three simulated events. Four files on rehearsal volume. HTTPS root passed. Ruff check and formatting passed. No provider network calls. Development baseline rechecked. Next 7A.5 official documentation and isolated SMS tests.

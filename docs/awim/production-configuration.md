@@ -23,3 +23,13 @@ Start with deploy/release/environment.example. AWIM_PROFILE is mandatory. Local 
 Public raster artwork, including draft and archived assets, can remain reachable under known URLs on an unrestricted site. HTML preview permissions do not extend to files. Restrict all staging paths, use only non-confidential product artwork, and require separate private storage and authorized delivery before handling sensitive uploads. Admin login throttling uses the socket peer seen by Nginx (shared NAT can group users). Django retains CSRF, secure cookies and OTP controls. HSTS awaits verified hosted TLS. Limit Docker and filesystem access. Rotate secrets through an operator-managed store, coordinate database role changes with service restarts, invalidate sessions and outstanding OTPs when appropriate. Keep provider, backup and monitoring secrets separate and absent until authorized.
 
 For a future approved host, verify ownership and A/AAAA routing, issue and renew certificates for each served name and test renewal before enabling HSTS. Candidate canonical awim.ir and aliases www.awim.ir, awim.shop and www.awim.shop require owner confirmation. Use explicit TLS alias servers returning 308 to the fixed canonical HTTPS origin plus $request_uri. Never redirect canonical HTTPS to itself or forward unrecognized Host values. Keep staging.awim.ir separate. This loopback template supports one selected host per project and rejects other hosts.
+
+## Local commercial fixtures
+
+Only in a new localhost rehearsal project after the readiness probe, run:
+
+~~~sh
+dc exec -T -e AWIM_FIXTURE=isolated app python manage.py shell < deploy/release/fixtures.py
+~~~
+
+Existing catalog migrations 0005 and 0006 initialize 43 categories. The fixture checks that count and awim- prefix, empty product/order/user/province tables, isolated connection, local host, media path and disabled providers. It serializes concurrent attempts. Keep every rehearsal project and backup separate from commercial reporting. Only the fixture process temporarily uses the mock gateway. The serving process retains disabled providers. Never import these records into another environment. Storage writes survive a database rollback. Use a fresh project for a pristine retry and retain failed volumes for review.
