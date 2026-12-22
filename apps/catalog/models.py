@@ -500,3 +500,42 @@ class DepartmentPresentation(models.Model):
             content = optimized_image(self.artwork)
             content.name = f"{uuid4().hex}.webp"
             self.artwork = content
+
+
+class CommercialChange(models.Model):
+    """Stable identity snapshots survive controlled SKU retirement and product deletion."""
+
+    class Kind(models.TextChoices):
+        INITIAL = "initial", _("Initial inventory")
+        STOCK = "stock", _("Inventory correction")
+        SALE = "sale", _("Paid order deduction")
+        PRICE = "price", _("Regular price change")
+
+    kind = models.CharField(_("Operation"), choices=Kind, max_length=12)
+    variant_id = models.PositiveBigIntegerField(_("Item"), db_index=True)
+    product_id = models.PositiveBigIntegerField(_("Product"), db_index=True)
+    sku = models.CharField(_("Item identifier"), max_length=64, db_index=True)
+    before = models.PositiveBigIntegerField(_("Previous value"))
+    after = models.PositiveBigIntegerField(_("New value"))
+    delta = models.BigIntegerField(_("Difference"))
+    reason = models.CharField(_("Reason"), max_length=250)
+    source = models.CharField(_("Operation source"), max_length=32)
+    actor_id = models.PositiveBigIntegerField(_("Staff identifier"), null=True)
+    order_id = models.PositiveBigIntegerField(_("Order"), null=True)
+    operation = models.CharField(_("Operation identifier"), max_length=120, unique=True, null=True)
+    created_at = models.DateTimeField(_("Time created"), auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = _("Stock and price entry")
+        verbose_name_plural = _("Stock and price history")
+        ordering = ("-pk",)
+        default_permissions = ("view",)
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(after=F("before") + F("delta")) & ~Q(delta=0) & ~Q(reason=""),
+                name="valid_commercial_delta",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.sku} · {self.get_kind_display()}"

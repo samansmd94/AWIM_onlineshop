@@ -692,7 +692,8 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
 
     def historical_fingerprint():
         return migration_fingerprint(
-            exclude_fields=english_fields, exclude_models={"catalog.DepartmentPresentation"}
+            exclude_fields=english_fields,
+            exclude_models={"catalog.DepartmentPresentation", "catalog.CommercialChange"},
         )
 
     def snapshot():

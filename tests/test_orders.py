@@ -1194,7 +1194,8 @@ def test_fingerprint_readonly_and_media(monkeypatch, settings, tmp_path):
     assert first == fingerprint()
     assert first["demo_products"] == 1
     assert first["missing_media"] == 0
-    assert len(first["groups"]) == 23
+    assert len(first["groups"]) == 24
+    assert "catalog.CommercialChange" in first["groups"]
     assert "catalog.DepartmentPresentation" in first["groups"]
     assert all(len(group["sha256"]) == 64 for group in first["groups"].values())
     path.write_bytes(b"changed")

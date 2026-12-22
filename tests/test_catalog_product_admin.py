@@ -326,6 +326,7 @@ def test_catalog_navigation_and_storefront_permission_boundary(staff):
     catalog = next(a for a in response.context["app_list"] if a["app_label"] == "catalog")
     assert {item["object_name"] for item in catalog["models"]} == {
         "DepartmentPresentation",
+        "CommercialChange",
         "Product",
         "Attribute",
         "Category",
@@ -549,6 +550,7 @@ def test_product_admin_empty_image_discount_forms_and_menu(staff):
     catalog = next(app for app in menu if app["app_label"] == "catalog")
     assert {model["name"] for model in catalog["models"]} == {
         "تنظیمات نمایش بخش‌ها",
+        "تاریخچه موجودی و قیمت",
         "محصولات",
         "دسته‌بندی‌ها",
         "ویژگی‌ها",

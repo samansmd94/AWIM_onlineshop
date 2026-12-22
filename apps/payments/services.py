@@ -165,8 +165,20 @@ def _finalize(attempt, result):
                 )
             )
             if valid:
+                from apps.catalog.ledger import record
+
                 for item in items:
                     variant = variants[item.variant_id]
+                    record(
+                        variant,
+                        "sale",
+                        variant.stock,
+                        variant.stock - item.quantity,
+                        source="payment",
+                        reason=_("Paid order deduction"),
+                        order_id=order.pk,
+                        operation=f"order-item:{item.pk}",
+                    )
                     variant.stock -= item.quantity
                     variant.save(update_fields=["stock"])
                     reservation = reservations[item.pk]

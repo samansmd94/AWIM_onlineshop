@@ -102,6 +102,8 @@ def test_payment_forged_callback_and_timeout(client, purchase, settings):
 
 @pytest.mark.django_db(transaction=True)
 def test_concurrent_payment_callbacks(purchase):
+    from apps.catalog.models import CommercialChange
+
     user, order, variant = purchase
     attempt = initiate(order.pk, user)
     MockReceipt.objects.create(attempt=attempt, outcome="success")
@@ -118,6 +120,8 @@ def test_concurrent_payment_callbacks(purchase):
     variant.refresh_from_db()
     assert variant.stock == 0
     assert order.history.count() == 2
+    movement = CommercialChange.objects.get(kind="sale", order_id=order.pk)
+    assert movement.after == 0 and movement.variant_id == variant.pk
 
 
 def test_financial_history_guard(purchase):

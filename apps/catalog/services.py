@@ -6,6 +6,7 @@ from django.db import IntegrityError, OperationalError, connection, transaction
 from django.utils import timezone
 from django.utils.translation import gettext
 
+from .ledger import record
 from .models import Discount, Product, RetiredSKU, Variant, VariantValue, normalized
 
 
@@ -54,7 +55,9 @@ def assign_parent_sku(product, manual=""):
 
 
 @transaction.atomic
-def save_variant(variant, values):
+def save_variant(
+    variant, values, *, actor=None, reason="service", source="service", operation=None
+):
     product = Product.objects.select_for_update().get(pk=variant.product_id)
     if product.status == Product.Status.ARCHIVED:
         raise ValidationError(gettext("An archived product cannot be edited."))
@@ -106,11 +109,42 @@ def save_variant(variant, values):
         )
         if shared:
             Product.objects.filter(pk=product.pk).update(reserved_sku=None)
+    if editing:
+        record(
+            variant,
+            "price",
+            existing.price,
+            variant.price,
+            actor=actor,
+            reason=reason,
+            source=source,
+            operation=operation,
+        )
+    elif variant.stock:
+        record(
+            variant,
+            "initial",
+            0,
+            variant.stock,
+            actor=actor,
+            reason=gettext("Initial inventory"),
+            source=source,
+        )
     return variant
 
 
 @transaction.atomic
-def adjust_stock(variant_id, *, delta=None, quantity=None):
+def adjust_stock(
+    variant_id,
+    *,
+    delta=None,
+    quantity=None,
+    actor=None,
+    reason="service",
+    source="service",
+    operation=None,
+    initial=False,
+):
     if (delta is None) == (quantity is None):
         raise ValidationError(gettext("Enter either a quantity adjustment or the final stock."))
     value = quantity if delta is None else delta
@@ -126,6 +160,18 @@ def adjust_stock(variant_id, *, delta=None, quantity=None):
 
     if stock < reserved(variant.pk):
         raise ValidationError(gettext("Stock is below the active reservation quantity."))
+    if stock == variant.stock:
+        return variant
+    record(
+        variant,
+        "initial" if initial else "stock",
+        variant.stock,
+        stock,
+        actor=actor,
+        reason=reason,
+        source=source,
+        operation=operation,
+    )
     variant.stock = stock
     variant.save(update_fields=["stock", "updated_at"])
     return variant

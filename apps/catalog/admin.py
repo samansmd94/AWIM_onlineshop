@@ -23,6 +23,7 @@ from .models import (
     Attribute,
     AttributeValue,
     Category,
+    CommercialChange,
     DepartmentPresentation,
     Discount,
     Product,
@@ -141,7 +142,52 @@ class AttributeValueAdmin(BilingualFields, admin.ModelAdmin):
     search_fields = ("name", "attribute__name")
 
 
-class ProductForm(forms.ModelForm):
+class AdjustmentForm(forms.ModelForm):
+    adjustment_reason = forms.CharField(
+        label=gettext_lazy("Adjustment reason"), required=False, max_length=250
+    )
+    confirm_price = forms.BooleanField(
+        label=gettext_lazy("Confirm regular price change"), required=False
+    )
+
+    def clean(self):
+        data = super().clean()
+        if not self.instance.pk:
+            return data
+        if isinstance(self.instance, Product):
+            if self.instance.kind != "simple":
+                return data
+            variant = self.instance.variants.first()
+            price, quantity = data.get("simple_price"), data.get("simple_stock")
+        else:
+            variant = self.instance
+            price, quantity = data.get("price"), data.get("quantity")
+        if variant:
+            changed = price is not None and price != variant.price
+            if changed and not data.get("confirm_price"):
+                self.add_error("confirm_price", gettext_lazy("Confirm regular price change"))
+            if (changed or quantity is not None and quantity != variant.stock) and not data.get(
+                "adjustment_reason"
+            ):
+                self.add_error(
+                    "adjustment_reason", gettext_lazy("Enter a reason for the adjustment.")
+                )
+        return data
+
+
+def save_commercial_item(variant, values, data, quantity, actor):
+    initial = not variant.pk
+    metadata = dict(
+        actor=actor,
+        reason=gettext("Initial inventory") if initial else data.get("adjustment_reason", ""),
+        source="admin",
+    )
+    save_variant(variant, values, **metadata)
+    if quantity is not None:
+        adjust_stock(variant.pk, quantity=quantity, initial=initial, **metadata)
+
+
+class ProductForm(AdjustmentForm):
     descriptive_values = forms.ModelMultipleChoiceField(
         label=gettext_lazy("Saved descriptive specifications"),
         queryset=AttributeValue.objects.select_related("attribute"),
@@ -567,6 +613,8 @@ class ProductAdmin(BilingualFields, AuthoringAdmin, LifecycleAdmin, ProtectedAdm
                 "fields": (
                     "simple_price",
                     "simple_stock",
+                    "adjustment_reason",
+                    "confirm_price",
                     "simple_threshold",
                     "prices",
                     "inventory",
@@ -816,9 +864,7 @@ class ProductAdmin(BilingualFields, AuthoringAdmin, LifecycleAdmin, ProtectedAdm
             variant.price = data["simple_price"]
             if data["simple_threshold"] is not None:
                 variant.low_stock_threshold = data["simple_threshold"]
-            save_variant(variant, [])
-            if data["simple_stock"] is not None:
-                adjust_stock(variant.pk, quantity=data["simple_stock"])
+            save_commercial_item(variant, [], data, data["simple_stock"], request.user)
         for formset in formsets:
             self.save_formset(request, form, formset, change)
         set_status(product.pk, final_status)
@@ -827,7 +873,7 @@ class ProductAdmin(BilingualFields, AuthoringAdmin, LifecycleAdmin, ProtectedAdm
         return (PriceInline, ImageInline, DiscountInline)
 
     def save_formset(self, request, form, formset, change):
-        save_product_formset(formset, form.instance)
+        save_product_formset(formset, form.instance, request.user)
 
 
 class RelatedAdmin(admin.ModelAdmin):
@@ -849,7 +895,7 @@ class RelatedAdmin(admin.ModelAdmin):
         )
 
 
-class VariantForm(forms.ModelForm):
+class VariantForm(AdjustmentForm):
     selected_values = forms.ModelMultipleChoiceField(
         label=gettext_lazy("Variant values"),
         queryset=AttributeValue.objects.select_related("attribute"),
@@ -979,9 +1025,13 @@ class VariantAdmin(RelatedAdmin, ProtectedAdmin):
         return LABELS[stock_status(variant)]
 
     def save_model(self, request, obj, form, change):
-        save_variant(obj, form.cleaned_data["selected_values"])
-        if form.cleaned_data["quantity"] is not None:
-            adjust_stock(obj.pk, quantity=form.cleaned_data["quantity"])
+        save_commercial_item(
+            obj,
+            form.cleaned_data["selected_values"],
+            form.cleaned_data,
+            form.cleaned_data["quantity"],
+            request.user,
+        )
 
 
 class ImageForm(forms.ModelForm):
@@ -1087,7 +1137,7 @@ class DiscountAdmin(RelatedAdmin, ProtectedAdmin):
         )
 
 
-class InlineVariantForm(forms.ModelForm):
+class InlineVariantForm(AdjustmentForm):
     selected_values = forms.ModelMultipleChoiceField(
         label=gettext_lazy("Attribute values"),
         queryset=AttributeValue.objects.select_related("attribute"),
@@ -1153,6 +1203,8 @@ class PriceInline(admin.StackedInline):
         "sku",
         "price",
         "quantity",
+        "adjustment_reason",
+        "confirm_price",
         "low_stock_threshold",
         "current_price",
     )
@@ -1260,7 +1312,7 @@ class DiscountInline(admin.StackedInline):
         return gettext_lazy("All product items")
 
 
-def save_product_formset(formset, product):
+def save_product_formset(formset, product, actor):
     instances = formset.save(commit=False)
     if formset.model is Variant:
         if product.kind != Product.Kind.VARIABLE and instances:
@@ -1278,10 +1330,13 @@ def save_product_formset(formset, product):
                     .first()
                 )
                 variant.position = 0 if last is None else last + 1
-            save_variant(variant, row.cleaned_data["selected_values"])
-            quantity = row.cleaned_data["quantity"]
-            if quantity is not None:
-                adjust_stock(variant.pk, quantity=quantity)
+            save_commercial_item(
+                variant,
+                row.cleaned_data["selected_values"],
+                row.cleaned_data,
+                row.cleaned_data["quantity"],
+                actor,
+            )
         return
     for instance in formset.deleted_objects:
         instance.delete()
@@ -1354,3 +1409,26 @@ class DepartmentAdmin(BilingualFields, ProtectedAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         return ("key",) if obj else ()
+
+
+@admin.register(CommercialChange)
+class CommercialChangeAdmin(ProtectedAdmin):
+    list_display = (
+        "sku",
+        "kind",
+        "before",
+        "delta",
+        "after",
+        "reason",
+        "actor_id",
+        "order_id",
+        "created_at",
+    )
+    list_filter = ("kind", "created_at")
+    search_fields = ("sku", "=variant_id", "=product_id", "=order_id", "operation")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

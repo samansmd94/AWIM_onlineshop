@@ -4121,3 +4121,54 @@ msgstr "نیازمند ترجمه"
 
 msgid "Translated"
 msgstr "ترجمه شده"
+
+msgid "Initial inventory"
+msgstr "موجودی اولیه"
+
+msgid "Inventory correction"
+msgstr "اصلاح موجودی"
+
+msgid "Paid order deduction"
+msgstr "کسر موجودی سفارش پرداخت‌شده"
+
+msgid "Regular price change"
+msgstr "تغییر قیمت عادی"
+
+msgid "Operation"
+msgstr "عملیات"
+
+msgid "Previous value"
+msgstr "مقدار پیشین"
+
+msgid "New value"
+msgstr "مقدار جدید"
+
+msgid "Difference"
+msgstr "تفاوت"
+
+msgid "Reason"
+msgstr "دلیل"
+
+msgid "Operation source"
+msgstr "مبدأ عملیات"
+
+msgid "Staff identifier"
+msgstr "شناسه کارمند"
+
+msgid "Operation identifier"
+msgstr "شناسه عملیات"
+
+msgid "Stock and price entry"
+msgstr "رکورد موجودی و قیمت"
+
+msgid "Stock and price history"
+msgstr "تاریخچه موجودی و قیمت"
+
+msgid "Adjustment reason"
+msgstr "دلیل تغییر"
+
+msgid "Confirm regular price change"
+msgstr "تغییر قیمت عادی را تأیید می‌کنم"
+
+msgid "Enter a reason for the adjustment."
+msgstr "دلیل تغییر را وارد کنید."
