@@ -1,7 +1,7 @@
 {% load i18n %}{% load storefront %}
 <section>
   <h2>{{ item.product.display_title }}</h2>
-  {% if item.image %}<img src="{{ selected.image|default:item.image.file.url }}" alt="{{ item.image.alt }}" width="240" height="240">{% endif %}
+  {% if item.image %}<img src="{{ selected.image|default:item.image.file.url }}" alt="{{ item.image.display_alt }}" width="240" height="240">{% endif %}
   <p>{{ item.product.display_summary }}</p>
   {% if item.product.development_preview %}
   <p>{% if item.price %}{% blocktranslate with price=item.price.effective|toman %}Reference price: {{ price }} Toman{% endblocktranslate %}{% else %}{% translate "Price pending verification" %}{% endif %}</p>

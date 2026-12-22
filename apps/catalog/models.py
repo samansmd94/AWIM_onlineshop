@@ -373,6 +373,12 @@ class ProductImage(Timestamped):
         Variant, models.PROTECT, null=True, blank=True, verbose_name=_("Item")
     )
     file = models.ImageField(_("Image"), upload_to=image_path, max_length=180)
+    alt_en = models.CharField(_("English alternative text"), max_length=180, blank=True)
+
+    @property
+    def display_alt(self):
+        return localized_content(self, "alt")
+
     alt = models.CharField(_("Alternative text"), max_length=180)
     cover = models.BooleanField(_("Primary image"), default=False)
     position = models.PositiveIntegerField(_("Order position"), default=0)
@@ -441,3 +447,56 @@ class RetiredSKU(models.Model):
     class Meta:
         verbose_name = _("Retired identifier")
         verbose_name_plural = _("Retired identifiers")
+
+
+class DepartmentPresentation(models.Model):
+    key = models.SlugField(_("Department key"), unique=True)
+    root = models.OneToOneField(
+        Category,
+        verbose_name=_("Root category"),
+        on_delete=models.PROTECT,
+        limit_choices_to={"parent__isnull": True},
+    )
+    title = models.CharField(_("Persian title"), max_length=150)
+    title_en = models.CharField(_("English title"), max_length=150, blank=True)
+    caption = models.CharField(_("Persian caption"), max_length=240, blank=True)
+    caption_en = models.CharField(_("English caption"), max_length=240, blank=True)
+    active = models.BooleanField(_("Active"), default=False)
+    homepage = models.BooleanField(_("Show on homepage"), default=True)
+    navigation = models.BooleanField(_("Show in navigation"), default=True)
+    position = models.PositiveIntegerField(_("Position"), default=100)
+    artwork = models.ImageField(_("Department artwork"), upload_to="departments/", blank=True)
+    style = models.CharField(
+        _("Presentation style"),
+        choices=[("cover", _("Still cover")), ("motion", _("Original motion"))],
+        default="cover",
+        max_length=10,
+    )
+
+    class Meta:
+        verbose_name = _("Department presentation")
+        verbose_name_plural = _("Department presentations")
+        ordering = ("position", "key")
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        from .departments import DEPARTMENT_KEYS_BY_SLUG
+
+        if self.key == "brand" or self.key != self.key.lower():
+            raise ValidationError({"key": _("Choose a lowercase department key other than brand.")})
+        if self.style == "motion" and self.key not in DEPARTMENT_KEYS_BY_SLUG.values():
+            raise ValidationError(
+                {"style": _("Original motion requires an existing animated department.")}
+            )
+        if self.root_id and (
+            self.root.parent_id or DEPARTMENT_KEYS_BY_SLUG.get(self.root.slug, self.key) != self.key
+        ):
+            raise ValidationError({"root": _("Select a compatible root category.")})
+        if self.artwork and not self.artwork._committed:
+            from .images import optimized_image
+
+            content = optimized_image(self.artwork)
+            content.name = f"{uuid4().hex}.webp"
+            self.artwork = content

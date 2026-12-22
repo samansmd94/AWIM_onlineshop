@@ -69,7 +69,7 @@ def fingerprint():
     return report
 
 
-def migration_fingerprint(*, exclude_fields=()):
+def migration_fingerprint(*, exclude_fields=(), exclude_models=()):
     """Hash business tables and the complete local media tree for migration comparison."""
     report = {"format": "awim-migration-preservation-v1", "groups": {}}
     app_labels = (
@@ -88,6 +88,8 @@ def migration_fingerprint(*, exclude_fields=()):
         for label in app_labels:
             # Include implicit many-to-many tables as well as explicitly declared models.
             for model in apps.get_app_config(label).get_models(include_auto_created=True):
+                if model._meta.label in exclude_models:
+                    continue
                 if model._meta.proxy or not model._meta.managed:
                     continue
                 fields = [
@@ -125,7 +127,7 @@ def migration_fingerprint(*, exclude_fields=()):
         report["media"] = {"files": files, "symlinks": symlinks, "sha256": media.hexdigest()}
         report["missing_product_media"] = sum(
             not image.file.name or not image.file.storage.exists(image.file.name)
-            for image in apps.get_model("catalog.ProductImage").objects.order_by("pk")
+            for image in apps.get_model("catalog.ProductImage").objects.only("file").order_by("pk")
         )
     return report
 

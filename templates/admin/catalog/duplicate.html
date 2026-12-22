@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}{% load i18n %}
+{% block content %}
+<p>{{ source }} · <bdi>{{ source.catalog_sku }}</bdi></p>
+<p>{% translate "Copy saved details and images to a new draft? Stock will be zero and selling disabled. Discounts and customer activity are excluded." %}</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="ticket" value="{{ ticket }}">
+<button class="button" name="confirm" value="yes">{% translate "Duplicate product" %}</button>
+<a href="{% url 'admin:catalog_product_change' source.pk %}">{% translate "Cancel" %}</a></form>
+{% endblock %}

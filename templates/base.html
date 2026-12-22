@@ -33,12 +33,12 @@
 </head>
 <body hx-history="false" class="flex min-h-screen flex-col bg-canvas font-sans text-ink">
   <a class="sr-only focus:not-sr-only" href="#main">{% translate "Skip to main content" %}</a>
-  {% include "components/header.html" %}
+  {% if not private_preview %}{% include "components/header.html" %}{% endif %}
   <main id="main" tabindex="-1" class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-8 {% block main_class %}{% endblock %}">
     {% include "components/toasts.html" %}
     {% block content %}{% endblock %}
   </main>
-  {% include "components/footer.html" %}
+  {% if not private_preview %}{% include "components/footer.html" %}{% endif %}
   <script defer src="{% static 'accounts/feedback.js' %}?v=6"></script>
   <script defer src="{% static 'generated/htmx.min.js' %}"></script>
   <script defer src="{% static 'storefront/store.js' %}?v=432"></script>

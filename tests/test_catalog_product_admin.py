@@ -325,6 +325,7 @@ def test_catalog_navigation_and_storefront_permission_boundary(staff):
     response = staff.get(reverse("admin:index"))
     catalog = next(a for a in response.context["app_list"] if a["app_label"] == "catalog")
     assert {item["object_name"] for item in catalog["models"]} == {
+        "DepartmentPresentation",
         "Product",
         "Attribute",
         "Category",
@@ -546,7 +547,12 @@ def test_product_admin_empty_image_discount_forms_and_menu(staff):
     assert "data-attribute" not in html  # no values configured in this test
     menu = staff.get(reverse("admin:index")).context["app_list"]
     catalog = next(app for app in menu if app["app_label"] == "catalog")
-    assert {model["name"] for model in catalog["models"]} == {"محصولات", "دسته‌بندی‌ها", "ویژگی‌ها"}
+    assert {model["name"] for model in catalog["models"]} == {
+        "تنظیمات نمایش بخش‌ها",
+        "محصولات",
+        "دسته‌بندی‌ها",
+        "ویژگی‌ها",
+    }
 
 
 def test_legacy_additional_category_excluded_from_public_selector(staff, settings, tmp_path):
@@ -895,6 +901,7 @@ def test_product_changelist_hides_kind_only(staff):
     columns = (
         "title",
         "parent_sku",
+        "translation_status",
         "status",
         "cover_preview",
         "prices",

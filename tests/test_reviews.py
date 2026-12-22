@@ -680,6 +680,7 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
     ]
 
     english_fields = {
+        "alt_en",
         "name_en",
         "title_en",
         "summary_en",
@@ -688,6 +689,11 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
         "seo_description_en",
         "merchant_fingerprint",  # Added in Phase 5.3, absent at historical baseline.
     }
+
+    def historical_fingerprint():
+        return migration_fingerprint(
+            exclude_fields=english_fields, exclude_models={"catalog.DepartmentPresentation"}
+        )
 
     def snapshot():
         return [
@@ -704,8 +710,8 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
         ]
 
     before = snapshot()
-    before_fingerprint = migration_fingerprint(exclude_fields=english_fields)
-    assert before_fingerprint == migration_fingerprint(exclude_fields=english_fields)
+    before_fingerprint = historical_fingerprint()
+    assert before_fingerprint == historical_fingerprint()
     assert before_fingerprint["groups"]["reviews.ReviewReply"]["count"] == 1
     assert before_fingerprint["media"]["files"] == 1
     baseline = [
@@ -719,20 +725,17 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
     try:
         MigrationExecutor(connection).migrate(baseline)
         assert snapshot() == before
-        assert migration_fingerprint(exclude_fields=english_fields) == before_fingerprint
+        assert historical_fingerprint() == before_fingerprint
     finally:
         executor = MigrationExecutor(connection)
         executor.migrate(executor.loader.graph.leaf_nodes())
     assert snapshot() == before
-    assert migration_fingerprint(exclude_fields=english_fields) == before_fingerprint
+    assert historical_fingerprint() == before_fingerprint
     product.refresh_from_db()
     assert product.title_en == product.summary_en == product.description_en == ""
     assert product.primary_category.name_en == ""
     media.write_bytes(b"changed fixture")
-    assert (
-        migration_fingerprint(exclude_fields=english_fields)["media"]["sha256"]
-        != before_fingerprint["media"]["sha256"]
-    )
+    assert historical_fingerprint()["media"]["sha256"] != before_fingerprint["media"]["sha256"]
 
 
 @pytest.mark.django_db(transaction=True)

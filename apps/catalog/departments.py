@@ -15,16 +15,29 @@ class Department:
     key: str
     name: str
     caption: str
+    root_id: int | None = None
+    artwork: str = ""
+    style: str = "motion"
 
     @property
     def art(self):
-        return f"awim/storefront/covers/{self.key}.webp"
+        return (
+            f"awim/storefront/covers/{self.key}.webp"
+            if self.key in DEPARTMENT_KEYS_BY_SLUG.values()
+            else ""
+        )
 
     def roots(self, categories):
+        if self.root_id and self.key != "jewelry":
+            return [c for c in categories if c.pk == self.root_id]
         slugs = (f"awim-{self.key}", f"awim-demo-{self.key}")
         if self.key == "jewelry":
             slugs = (JEWELRY_ROOT, FORMER_JEWELRY_ROOT, *LEGACY_JEWELRY)
-        return [category for category in categories if category.slug in slugs]
+        return [
+            category
+            for category in categories
+            if category.slug in slugs or category.pk == self.root_id
+        ]
 
 
 DEPARTMENTS = (
@@ -97,3 +110,43 @@ def category_url(category):
     if key and (category.slug.startswith("awim-") or not category.active):
         return reverse("catalog:department", args=[key])
     return reverse("catalog:category", args=[category.slug])
+
+
+def presentations(request, surface=None):
+    from .models import DepartmentPresentation, localized_content
+
+    if not hasattr(request, "_presentations"):
+        request._presentations = {
+            r.key: r for r in DepartmentPresentation.objects.select_related("root")
+        }
+    rows = request._presentations
+    defaults = DISCOVERY_DEPARTMENTS if surface == "discovery" else DEPARTMENTS
+    items = [(i * 10, d) for i, d in enumerate(defaults) if d.key not in rows]
+    for r in rows.values():
+        if not r.active or not r.root.active or r.root.parent_id:
+            continue
+        if surface in ("home", "discovery") and not r.homepage:
+            continue
+        if surface == "navigation" and not r.navigation:
+            continue
+        url = ""
+        if r.artwork:
+            try:
+                if r.artwork.storage.exists(r.artwork.name):
+                    url = r.artwork.url
+            except OSError:
+                pass
+        items.append(
+            (
+                r.position,
+                Department(
+                    r.key,
+                    localized_content(r, "title"),
+                    localized_content(r, "caption"),
+                    r.root_id,
+                    url,
+                    r.style,
+                ),
+            )
+        )
+    return [item for _, item in sorted(items, key=lambda pair: (pair[0], pair[1].key))]

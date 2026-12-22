@@ -14,6 +14,8 @@ from django.utils.translation import gettext, gettext_lazy
 
 from apps.orders.services import available, with_reserved
 
+from .authoring import AuthoringAdmin
+from .bilingual import BilingualFields, TranslationFilter, missing_english
 from .departments import FORMER_JEWELRY_ROOT, JEWELRY_ROOT, obsolete_jewelry_ids
 from .images import optimized_image
 from .lifecycle import LifecycleAdmin, history
@@ -21,6 +23,7 @@ from .models import (
     Attribute,
     AttributeValue,
     Category,
+    DepartmentPresentation,
     Discount,
     Product,
     ProductImage,
@@ -84,7 +87,7 @@ class CategoryForm(forms.ModelForm):
 
 
 @admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
+class CategoryAdmin(BilingualFields, admin.ModelAdmin):
     form = CategoryForm
     list_display = ("name", "parent", "active", "position")
     list_select_related = ("parent",)
@@ -114,7 +117,7 @@ class AttributeValueFormSet(forms.BaseInlineFormSet):
             raise ValidationError(gettext_lazy("Attribute values must not be duplicated."))
 
 
-class AttributeValueInline(admin.TabularInline):
+class AttributeValueInline(BilingualFields, admin.TabularInline):
     formset = AttributeValueFormSet
     model = AttributeValue
     extra = 1
@@ -122,13 +125,13 @@ class AttributeValueInline(admin.TabularInline):
 
 
 @admin.register(Attribute)
-class AttributeAdmin(admin.ModelAdmin):
+class AttributeAdmin(BilingualFields, admin.ModelAdmin):
     inlines = (AttributeValueInline,)
     search_fields = ("name",)
 
 
 @admin.register(AttributeValue)
-class AttributeValueAdmin(admin.ModelAdmin):
+class AttributeValueAdmin(BilingualFields, admin.ModelAdmin):
     def get_model_perms(self, request):
         return {}
 
@@ -271,7 +274,7 @@ class ProductStockFilter(admin.SimpleListFilter):
 
 
 @admin.register(Product)
-class ProductAdmin(LifecycleAdmin, ProtectedAdmin):
+class ProductAdmin(BilingualFields, AuthoringAdmin, LifecycleAdmin, ProtectedAdmin):
     form = ProductForm
     readonly_fields = (
         "published_at",
@@ -320,6 +323,10 @@ class ProductAdmin(LifecycleAdmin, ProtectedAdmin):
             reverse("admin:catalog_product_delete", args=[product.pk]),
             gettext("Delete product"),
         )
+
+    @admin.display(description=gettext_lazy("English catalog content"))
+    def translation_status(self, obj):
+        return gettext("Translation needed") if obj.translation_missing else gettext("Translated")
 
     def get_list_display(self, request):
         fields = super().get_list_display(request)
@@ -509,14 +516,22 @@ class ProductAdmin(LifecycleAdmin, ProtectedAdmin):
     list_display = (
         "title",
         "parent_sku",
+        "translation_status",
         "status",
         "cover_preview",
         "prices",
         "inventory",
         "availability",
     )
-    list_filter = ("status", "selling_enabled", "kind", "primary_category", ProductStockFilter)
-    search_fields = ("title", "slug", "reserved_sku", "variants__sku")
+    list_filter = (
+        "status",
+        "selling_enabled",
+        "kind",
+        "primary_category",
+        ProductStockFilter,
+        TranslationFilter,
+    )
+    search_fields = ("title", "title_en", "slug", "reserved_sku", "variants__sku")
     actions = ("publish", "draft", "archive", "delete_selected_products")
     fieldsets = (
         (
@@ -616,6 +631,7 @@ class ProductAdmin(LifecycleAdmin, ProtectedAdmin):
             super()
             .get_queryset(request)
             .select_related("primary_category")
+            .annotate(translation_missing=missing_english())
             .prefetch_related(
                 Prefetch("variants", queryset=with_reserved(Variant.objects.all())),
                 "discounts__variants",
@@ -999,7 +1015,7 @@ class ImageForm(forms.ModelForm):
 
 
 @admin.register(ProductImage)
-class ProductImageAdmin(RelatedAdmin):
+class ProductImageAdmin(BilingualFields, RelatedAdmin):
     form = ImageForm
     list_display = ("product", "variant", "alt", "cover", "position")
     list_select_related = ("product", "variant")
@@ -1197,7 +1213,7 @@ class ProductScopedFormSet(forms.BaseInlineFormSet):
         super().clean()
 
 
-class ImageInline(admin.StackedInline):
+class ImageInline(BilingualFields, admin.StackedInline):
     model = ProductImage
     form = InlineImageForm
     formset = ProductScopedFormSet
@@ -1208,7 +1224,7 @@ class ImageInline(admin.StackedInline):
     def get_extra(self, request, obj=None, **kwargs):
         return 1 if request.GET.get("add_image") == "1" else 0
 
-    fields = ("preview", "file", "alt", "cover", "position", "variant", "confirm_remove")
+    fields = ("preview", "file", "alt", "alt_en", "cover", "position", "variant", "confirm_remove")
     readonly_fields = ("preview",)
 
     @admin.display(description=gettext_lazy("Image preview and role"))
@@ -1327,3 +1343,14 @@ class ReconfigureForm(forms.Form):
     def __init__(self, *args, product, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["variant"].queryset = product.variants.all()
+
+
+@admin.register(DepartmentPresentation)
+class DepartmentAdmin(BilingualFields, ProtectedAdmin):
+    list_display = ("title", "key", "root", "position", "active", "homepage", "navigation")
+    list_select_related = ("root",)
+    list_filter = ("active", "homepage", "navigation")
+    search_fields = ("title", "title_en", "key")
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("key",) if obj else ()

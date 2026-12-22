@@ -169,14 +169,14 @@ function initializeGallery(root) {
         if (!main || !links.length) return;
         index = (indexToShow + links.length) % links.length;
         const link = links[index];
-        main.src = link.href;
+        main.src = link.dataset.detail || link.href;
         main.alt = link.querySelector("img").alt;
         main.closest("a").href = link.href;
         links.forEach((item, i) => {
             if (i === index) item.setAttribute("aria-current", "true");
             else item.removeAttribute("aria-current");
         });
-        zoom.querySelector("img").src = main.src;
+        zoom.querySelector("img").src = link.href;
         zoom.querySelector("img").alt = main.alt;
         controls.forEach(control => {
             control.hidden = links.length < 2;

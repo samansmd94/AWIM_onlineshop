@@ -7,7 +7,7 @@
 <a href="{% url 'catalog:compare' %}" data-clear-comparison>{% translate "Clear comparison" %}</a>
 <div class="comparison-table" tabindex="0" aria-label="{% translate "Comparison table" %}">
 <table>
-<thead><tr><th scope="col">{% translate "Attribute" %}</th>{% for item in items %}<th scope="col"><a href="{% url 'catalog:detail' item.product.slug %}">{{ item.product.display_title }}</a>{% if item.image %}<img src="{{ item.image.file.url }}" alt="{{ item.image.alt }}" width="90" height="90">{% endif %}<a href="{{ item.remove_url }}" data-remove-comparison="{{ item.product.slug }}">{% translate "Remove from comparison" %}</a></th>{% endfor %}</tr></thead>
+<thead><tr><th scope="col">{% translate "Attribute" %}</th>{% for item in items %}<th scope="col"><a href="{% url 'catalog:detail' item.product.slug %}">{{ item.product.display_title }}</a>{% if item.image %}<img src="{{ item.image.file.url }}" alt="{{ item.image.display_alt }}" width="90" height="90">{% endif %}<a href="{{ item.remove_url }}" data-remove-comparison="{{ item.product.slug }}">{% translate "Remove from comparison" %}</a></th>{% endfor %}</tr></thead>
 <tbody>
 <tr><th scope="row">{% translate "Rating" %}</th>{% for item in items %}<td>{% if item.product.rating_count %}{{ item.product.rating_average|floatformat:1|fa_number }}{% else %}{% translate "No rating" %}{% endif %}</td>{% endfor %}</tr>
 <tr><th scope="row">{% translate "Price" %}</th>{% for item in items %}<td>{% if item.price %}{% if item.product.development_preview %}{% translate "Reference price:" %} {% endif %}{% blocktranslate with price=item.price.effective|toman %}{{ price }} Toman{% endblocktranslate %}{% else %}{% translate "Pending confirmation" %}{% endif %}</td>{% endfor %}</tr>

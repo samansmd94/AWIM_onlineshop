@@ -4,7 +4,7 @@
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 <ul>{% for row in rows %}
 <li class="mini-cart-row">
-  {% if row.image %}<img src="{{ row.image.file.url }}" alt="{{ row.image.alt }}" width="48" height="48">{% endif %}
+  {% if row.image %}<img src="{{ row.image.file.url }}" alt="{{ row.image.display_alt }}" width="48" height="48">{% endif %}
   <div>
     {% if row.detail_url %}<a href="{{ row.detail_url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}
     {% if row.label %}<p>{{ row.label }}</p>{% endif %}

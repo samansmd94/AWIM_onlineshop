@@ -16,11 +16,10 @@ from .demo_photos import demo_preview
 from .department_stories import department_story
 from .departments import (
     DEPARTMENT_KEYS_BY_SLUG,
-    DEPARTMENTS,
-    DISCOVERY_DEPARTMENTS,
     LEGACY_DEPARTMENT_KEYS,
     LEGACY_JEWELRY_URLS,
     obsolete_jewelry_category,
+    presentations,
 )
 from .models import AttributeValue, Category, Specification, Variant, normalized
 from .queries import public_products
@@ -75,13 +74,17 @@ def categories():
 
 @require_safe
 def home(request):
-    stories = [department_story(item) for item in DEPARTMENTS]
-    return render(request, "home.html", {"departments": DISCOVERY_DEPARTMENTS, "stories": stories})
+    stories = [department_story(item) for item in presentations(request, "home")]
+    return render(
+        request,
+        "home.html",
+        {"departments": presentations(request, "discovery"), "stories": stories},
+    )
 
 
 @require_safe
 def department_landing(request, key):
-    department = next((item for item in DEPARTMENTS if item.key == key), None)
+    department = next((item for item in presentations(request) if item.key == key), None)
     if department is None:
         raise Http404
     return listing(request, department=department)
@@ -96,7 +99,7 @@ def bounded_number(raw):
 def listing(request, slug=None, offers=False, department=None):
     selected_department = request.GET.get("department", "")
     catalog_department = department or (
-        next((item for item in DEPARTMENTS if item.key == selected_department), None)
+        next((item for item in presentations(request) if item.key == selected_department), None)
         if not slug and not request.GET.get("category")
         else None
     )
@@ -207,7 +210,7 @@ def listing(request, slug=None, offers=False, department=None):
             "category": category,
             "department": department,
             "story": department_story(department) if department else None,
-            "departments": DEPARTMENTS,
+            "departments": presentations(request),
             "selected_department": selected_department,
             "q": query,
             "offers": offers,
@@ -453,7 +456,6 @@ def detail(request, slug):
         "catalog/detail.html",
         {
             "product": product,
-            "categories": categories(),
             "variants": variants,
             "selected": selected,
             "quantity": quantity or 1,

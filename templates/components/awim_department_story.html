@@ -2,6 +2,9 @@
 <section class="awim-story{% if home_scene %} awim-story-home{% endif %}" data-motion-scene="story" data-story="{{ story.department.key }}" aria-labelledby="story-{{ story.department.key }}-title">
   <div class="awim-story-frame">
     <div class="awim-story-art" role="img" aria-label="{{ story.description }}">
+      {% if story.department.style == "cover" %}
+        {% if story.department.artwork %}<img src="{{ story.department.artwork }}" alt="">{% elif story.department.art %}<img src="{% static story.department.art %}" alt="">{% endif %}
+      {% endif %}
       {% for frame in story.frames %}
         <picture class="awim-story-frame-image" data-experience-at="{{ frame.start|unlocalize }}">
           <source media="(max-width: 680px)" srcset="{% static frame.mobile %}">

@@ -4034,3 +4034,90 @@ msgstr "انتخاب‌شده %(total)s · بازگشت به پیش‌نویس %
 
 msgid "Returning archived items requires both change and restoration permissions."
 msgstr "برای بازگرداندن محصولات بایگانی‌شده، هر دو مجوز ویرایش و بازیابی لازم است."
+
+msgid "Product preview"
+msgstr "پیش‌نمایش محصول"
+
+msgid "Duplicate product"
+msgstr "ایجاد نسخه مشابه"
+
+msgid "Already copied or changed. Reload the source."
+msgstr "قبلاً کپی شده یا تغییر کرده است. صفحهٔ محصول اصلی را دوباره باز کنید."
+
+msgid "Copied saved product to draft."
+msgstr "نسخهٔ مشابه به‌صورت پیش‌نویس ذخیره شد."
+
+msgid "Copy failed. Check the product and its images."
+msgstr "ایجاد نسخه مشابه انجام نشد. محصول و تصاویر آن را بررسی کنید."
+
+msgid "Copy saved details and images to a new draft? Stock will be zero and selling disabled. Discounts and customer activity are excluded."
+msgstr "اطلاعات و تصاویر ذخیره‌شده در یک پیش‌نویس جدید کپی شوند؟ موجودی صفر و فروش غیرفعال خواهد بود. تخفیف‌ها و فعالیت مشتریان منتقل نمی‌شوند."
+
+msgid "Private preview of saved details. Purchasing is disabled."
+msgstr "پیش‌نمایش خصوصی اطلاعات ذخیره‌شده؛ خرید غیرفعال است."
+
+msgid "Department key"
+msgstr "شناسه بخش"
+
+msgid "Root category"
+msgstr "دسته ریشه"
+
+msgid "Persian title"
+msgstr "عنوان فارسی"
+
+msgid "English title"
+msgstr "عنوان انگلیسی"
+
+msgid "Persian caption"
+msgstr "متن تبلیغاتی فارسی"
+
+msgid "English caption"
+msgstr "متن تبلیغاتی انگلیسی"
+
+msgid "Show on homepage"
+msgstr "نمایش در صفحه اصلی"
+
+msgid "Show in navigation"
+msgstr "نمایش در منو"
+
+msgid "Position"
+msgstr "ترتیب"
+
+msgid "Department artwork"
+msgstr "تصویر بخش"
+
+msgid "Presentation style"
+msgstr "سبک نمایش"
+
+msgid "Still cover"
+msgstr "تصویر ثابت"
+
+msgid "Original motion"
+msgstr "پویانمایی اصلی"
+
+msgid "Department presentation"
+msgstr "نمایش بخش"
+
+msgid "Department presentations"
+msgstr "تنظیمات نمایش بخش‌ها"
+
+msgid "Choose a lowercase department key other than brand."
+msgstr "شناسه بخش را با حروف کوچک و غیر از brand وارد کنید."
+
+msgid "Original motion requires an existing animated department."
+msgstr "پویانمایی اصلی فقط برای بخش‌های دارای پویانمایی در دسترس است."
+
+msgid "Select a compatible root category."
+msgstr "یک دسته ریشه سازگار انتخاب کنید."
+
+msgid "English alternative text"
+msgstr "متن جایگزین انگلیسی"
+
+msgid "English catalog content"
+msgstr "محتوای انگلیسی کاتالوگ"
+
+msgid "Translation needed"
+msgstr "نیازمند ترجمه"
+
+msgid "Translated"
+msgstr "ترجمه شده"

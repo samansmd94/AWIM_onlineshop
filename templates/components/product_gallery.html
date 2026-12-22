@@ -1,13 +1,13 @@
-{% load i18n %}<section class="detail-gallery" aria-label="{% translate "Product images (display)" %}" data-product-gallery>
+{% load i18n storefront %}<section class="detail-gallery" aria-label="{% translate "Product images (display)" %}" data-product-gallery>
   <div class="gallery-stage">
     {% if cover and cover.file %}
-    <a class="detail-photo" href="{{ preview|default:cover.file.url }}" data-zoom><img id="main-photo" src="{{ preview|default:cover.file.url }}" alt="{% if preview %}{% translate "Illustrative category image" %}{% else %}{{ cover.alt }}{% endif %}" width="600" height="600"></a>
+    <a class="detail-photo" href="{{ preview|default:cover.file.url }}" data-zoom><img id="main-photo" src="{% if preview %}{{ preview }}{% else %}{{ cover|sized_image:800 }}{% endif %}" alt="{% if preview %}{% translate "Illustrative category image" %}{% else %}{{ cover.display_alt }}{% endif %}" width="600" height="600"></a>
     {% else %}<div class="detail-photo gallery-empty">{% translate "No image available." %}</div>{% endif %}
     {% include "components/gallery_controls.html" %}
   </div>
   <div class="gallery">
     {% if gallery_preview %}<a href="{{ gallery_preview }}" data-gallery {% if preview %}aria-current="true"{% endif %}><img src="{{ gallery_preview }}" alt="{% translate "Illustrative category image" %}" width="80" height="80"></a>{% endif %}
-    {% for image in gallery %}{% if image.file %}<a href="{{ image.file.url }}" data-gallery {% if not preview and image.pk == cover.pk %}aria-current="true"{% endif %}><img src="{{ image.file.url }}" alt="{{ image.alt }}" width="80" height="80" loading="lazy"></a>{% endif %}{% endfor %}
+    {% for image in gallery %}{% if image.file %}<a href="{{ image.file.url }}" data-detail="{{ image|sized_image:800 }}" data-gallery {% if not preview and image.pk == cover.pk %}aria-current="true"{% endif %}><img src="{{ image|sized_image:96 }}" alt="{{ image.display_alt }}" width="80" height="80" loading="lazy"></a>{% endif %}{% endfor %}
   </div>
   <p class="muted text-sm gallery-help">{% if product.development_preview and "تصویر نمایشی" in cover.alt %}{% translate "The image is illustrative and may differ from the actual model." %} {% elif product.demo_key and not product.development_preview %}{% translate "The category preview images are not actual product or variant photos; original sample images remain in the thumbnails." %} {% endif %}{% translate "Select an image to enlarge it." %}</p>
   <dialog id="image-zoom" class="zoom-dialog" aria-label="{% translate "Enlarged image view" %}"><button type="button" data-close-zoom aria-label="{% translate "Close image" %}">{% include "components/icon.html" with icon="close" %}</button><img alt="">{% include "components/gallery_controls.html" %}</dialog>

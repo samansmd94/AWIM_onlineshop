@@ -3026,3 +3026,32 @@ def test_product_lifecycle(page, site, orm, width, tmp_path):
     draft(pk, other)
     expect(feedback).to_contain_text("بدون مجوز ۱")
     expect(feedback).to_contain_text("بازگشت به پیش‌نویس ۱")
+
+
+@pytest.mark.parametrize("width", [390, 1366])
+def test_authoring(page, site, orm, width):
+    from apps.accounts.models import User
+    from apps.catalog.models import Category
+    from tests.test_storefront import make_product
+
+    def setup():
+        User.objects.create_superuser("09123456777", password="test-password")
+        return make_product(
+            Category.objects.create(name="گروه", slug="sample"), "example", publish=False
+        )[0].pk
+
+    pk = orm(setup)
+    page.set_viewport_size({"width": width, "height": 900})
+    _staff_login(page, site, "09123456777")
+    page.goto(site + reverse("admin:catalog_product_change", args=[pk]))
+    duplicate = page.get_by_text("ایجاد نسخه مشابه", exact=True).get_attribute("href")
+    page.goto(site + page.get_by_text("پیش‌نمایش محصول", exact=True).get_attribute("href"))
+    expect(page.locator("html")).to_have_attribute("dir", "rtl")
+    expect(page.locator("[data-product-gallery]")).to_be_visible()
+    page.get_by_text("English", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("dir", "ltr")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.goto(site + duplicate)
+    page.locator('button[name="confirm"]').click()
+    expect(page.locator("#id_publication")).to_have_value("draft")
+    expect(page.locator("#id_selling_enabled")).not_to_be_checked()

@@ -26,11 +26,11 @@
   <div class="motion-departments">
     {% for item in departments %}
     <a class="motion-department" href="{% url 'catalog:department' item.key %}" data-department="{{ item.key }}" data-motion-scene="tile">
-      <img src="{% static item.art %}"
+      {% if item.artwork %}<img src="{{ item.artwork }}" alt="" loading="lazy">{% elif item.art %}<img src="{% static item.art %}"
            srcset="{% static item.art|cut:'.webp' %}-mobile.webp 480w, {% static item.art %} 960w"
            sizes="{% if item.key == 'home' or item.key == 'gifts' %}(max-width: 680px) 90vw, {% endif %}(max-width: 680px) 46vw, 45vw"
            alt="" width="960" height="{% if item.key == 'home' or item.key == 'gifts' %}540{% else %}720{% endif %}"
-           loading="{% if forloop.counter <= 2 %}eager{% else %}lazy{% endif %}" decoding="async">
+           loading="{% if forloop.counter <= 2 %}eager{% else %}lazy{% endif %}" decoding="async">{% endif %}
       <span class="motion-department-copy"><strong>{{ item.name }}</strong><small>{{ item.caption }}</small></span><span class="motion-department-arrow" aria-hidden="true">↖</span>
     </a>
     {% endfor %}

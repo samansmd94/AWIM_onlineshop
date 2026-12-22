@@ -49,6 +49,13 @@ STORIES = {
 
 
 def department_story(department):
+    if department.style == "cover":
+        return {
+            "department": department,
+            "landing": reverse("catalog:department", args=[department.key]),
+            "description": department.name,
+            "frames": [],
+        }
     experience = STORIES[department.key]
     assets = f"awim/storefront/experiences/{department.key}"
     return {

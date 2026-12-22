@@ -36,11 +36,13 @@ def product_preview(product, image):
     return demo_preview(product, image)
 
 
-@register.simple_tag
-def navigation_departments():
-    from apps.catalog.departments import DEPARTMENTS
+@register.simple_tag(takes_context=True)
+def navigation_departments(context):
+    if not getattr(context, "request", None):
+        return ()
+    from apps.catalog.departments import presentations
 
-    return DEPARTMENTS
+    return presentations(context.request, "navigation")
 
 
 @register.simple_tag(takes_context=True)
@@ -48,3 +50,17 @@ def page_seo(context):
     from apps.catalog.seo import metadata
 
     return metadata(context)
+
+
+@register.filter
+def sized_image(image, width):
+    from apps.catalog.renditions import rendition
+
+    return rendition(image.file, width) or image.file.url
+
+
+@register.filter
+def card_sources(image):
+    from apps.catalog.renditions import rendition
+
+    return ", ".join(f"{url} {w}w" for w in (400, 800) if (url := rendition(image.file, w)))
