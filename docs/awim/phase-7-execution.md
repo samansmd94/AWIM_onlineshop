@@ -31,3 +31,9 @@ Updated compose.awim.yaml, deploy/release/nginx.conf.in, production-configuratio
 ## 7A.4 isolated verification
 
 Added deploy/release/fixtures.py and updated production-configuration.md and this log. See guide for command. First guard encountered 43 migration categories, then checkout rejected an incomplete synthetic customer. Corrected baseline guard and fixture verification timestamp. Two orphan test images retained on isolated uploads volume after rollback. Final seed succeeded, rerun rejected populated storage. SQL verified test-only ready and verified attempts, stock 5 and 4, three simulated events. Four files on rehearsal volume. HTTPS root passed. Ruff check and formatting passed. No provider network calls. Development baseline rechecked. Next 7A.5 official documentation and isolated SMS tests.
+
+7A.4 checkpoint 5878608b5864948fabf05a668f696382456ac71f.
+
+## 7A.5 Kavenegar
+
+Reviewed official REST reference, apps/notifications/sms.py, config/settings/sms.py and apps/accounts/otp.py. Added provider-verification.md and tests/test_kavenegar.py cases for HTTP 429 and template errors 424/432. Isolated PostgreSQL 17 container awim7atest357d53e loopback 15487, temporary isolated_settings importing testing with temporary MEDIA_ROOT. uv run --locked pytest -q tests/test_kavenegar.py tests/test_customer_accounts.py tests/test_mobile.py --tb=short passed 139 in 2.90s, no failures or skips. Simulations only. Live account/template approval and actual delivery pending. Baseline preserved. Next 7A.6.

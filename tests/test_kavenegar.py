@@ -80,6 +80,7 @@ def test_accepted_request(provider, state):
         (401, "rejected"),
         (404, "rejected"),
         (408, "ambiguous"),
+        (429, "rejected"),
         (409, "ambiguous"),
         (503, "ambiguous"),
     ],
@@ -106,7 +107,14 @@ def test_provider_rejection(provider, state):
 
 @pytest.mark.parametrize(
     "status,category",
-    [(401, "rejected"), (404, "rejected"), (409, "ambiguous"), (503, "ambiguous")],
+    [
+        (401, "rejected"),
+        (404, "rejected"),
+        (409, "ambiguous"),
+        (424, "rejected"),
+        (432, "rejected"),
+        (503, "ambiguous"),
+    ],
 )
 def test_provider_status(provider, status, category):
     provider[2].read.return_value = json.dumps(
