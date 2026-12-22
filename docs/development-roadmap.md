@@ -229,3 +229,7 @@ Final regression, owner acceptance and commercial activation remain gated.
 The seven local checkpoints cover the accepted lifecycle closure through integrated operational verification. The owner accepted all 42 Phase 6.8 checks. Phase 7 requires separate authorization. The approved sequence remains technical readiness before sourcing. Phase 7 requires deployment approval and live provider evidence, Phase 8 covers Torob and technical launch preparation, and Phase 9 covers real merchandise, commercial policies and public launch.
 
 See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).
+
+## Phase 7A local engineering handoff
+
+The [7A matrix](awim/phase-7a-acceptance.md) separates local results, owner review and remaining external gates. Phase 7B requires separate authorization for procurement, restricted staging, DNS, TLS, hosted verification and operator-approved integrations. Keep Phase 8 Torob preparation and Phase 9 merchandise and public launch separate.

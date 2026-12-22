@@ -258,3 +258,7 @@ browser and Linux CI acceptance remain pending; no Git checkpoint executed.
 Integrated technical checks passed on the feature branch. Final isolated runs passed 568 non-browser PostgreSQL tests, 90 Chrome tests and 5 JavaScript tests. All 39 original business table projections, 507 media entries and four untracked audits matched the checkpoint. The owner accepted all 42 manual checks without corrections. Live providers were not exercised.
 
 See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).
+
+## Phase 7A
+
+Local implementation and verification recorded in [execution history](awim/phase-7-execution.md). See [acceptance and handoff](awim/phase-7a-acceptance.md) for limits and outstanding owner, sandbox, merchant and hosted gates. No public activation.

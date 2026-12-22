@@ -272,3 +272,7 @@ Keep archived products outside ordinary edit and publication transitions. Use a 
 Keep Django Admin for record editing and add focused staff views. Department defaults preserve historical assets. Duplicate files independently and keep public storage semantics explicit. Use CSV with a bounded signed preview and a superuser gate for initial imports. Preserve atomic history and use internal refund decisions only. Retain current cookie-selected English and Persian URLs pending approval of a separate route migration. Do not advertise equivalent hreflang pages without distinct URLs.
 
 See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).
+
+## Phase 7A deployment decisions
+
+Retain the Stage 3 stack for reproducibility. Use an independent Compose project per environment and a schema-owner job to limit runtime privileges. Keep PostgreSQL private, route HTTPS through an unprivileged proxy and keep staging authentication on every route including media and callbacks. Local test transports establish application behavior only. Protect recovery by restoring to new projects and retaining immutable snapshots. Keep hosting and provider decisions portable. See [evidence](awim/phase-7-execution.md).

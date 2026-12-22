@@ -93,3 +93,42 @@ After the backup optimization, PostgreSQL rerun 573 passed in 80.10s. Parallel C
 Serial Chrome rerun passed the OTP case but failed test_awim_department_hero_direction_and_brand[chromium-False-en] at image.decode after viewport resize (89 passed, 1 failed, 155.61s). The picture switches sources at 680px. Added synchronization in tests/browser/test_controlled.py without weakening decoding or responsive checks. The first page.wait_for_function experiment timed out in both JS-disabled cases (2 passed, 2 failed in 69.81s). Replaced it with Playwright currentSrc and complete assertions. uv run --locked pytest -q tests/browser/test_controlled.py::test_awim_department_hero_direction_and_brand --browser chromium --browser-channel chrome --tb=short passed 4 in 11.36s. No storefront changes.
 
 Next full Chrome run passed all hero cases but Chrome displayed ERR_NETWORK_IO_SUSPENDED (computer asleep) in test_product_lifecycle[chromium-1366], 89 passed, 1 failed in 165.51s. Final caffeinate -i uv run --locked pytest -q tests/browser --browser chromium --browser-channel chrome --tb=short passed 90 in 161.42s. Ruff check and format --check passed after test synchronization. Final three suites total 668 executions (573 PostgreSQL, 90 Chrome, 5 JS), zero final failures, skips or deselections. Earlier runs and targeted tests excluded. No new application changes after those checks. Stopped the verification projects and test PostgreSQL, retained local volumes. Original business and media digests, audit hashes and identity rechecked. Next 7A.11 documentation and handoff.
+
+### Reproducing regression isolation
+
+Run from the root using a distinct loopback port if 15487 is already occupied. Never point pytest at development. The example uses a new private work directory, temporary environment and fresh PostgreSQL 17 instance. Keep the environment available until the container is stopped. PostgreSQL must be ready before executing the verification commands. Run suites sequentially to minimize timing interference.
+
+~~~sh
+umask 077
+trial=$(mktemp -d)
+mkdir "$trial/testmedia"
+export POSTGRES_PASSWORD=$(openssl rand -hex 48)
+export POSTGRES_DB=awim_tests POSTGRES_USER=postgres POSTGRES_PORT=15487 POSTGRES_HOST=127.0.0.1
+trial_db="awimtest$(openssl rand -hex 6)"
+docker run -d --name "$trial_db" -e POSTGRES_PASSWORD -e POSTGRES_DB -p 127.0.0.1:15487:5432 postgres:17
+docker exec "$trial_db" pg_isready -U postgres -d awim_tests
+printf '%s\n' 'from config.settings.testing import *' 'from pathlib import Path' \
+  'MEDIA_ROOT=Path(__file__).parent / "testmedia"' > "$trial/isolated_settings.py"
+export PYTHONPATH="$trial:$PWD" DJANGO_SETTINGS_MODULE=isolated_settings
+~~~
+
+For production-settings pytest invocations only, use a subshell with temporary values. Run the benchmark with the earlier explicit POSTGRES_DB override.
+
+~~~sh
+(
+  export DJANGO_SECRET_KEY=$(openssl rand -hex 48) OTP_DIGEST_SECRET=$(openssl rand -hex 48)
+  export DJANGO_ALLOWED_HOSTS=testserver DJANGO_CSRF_TRUSTED_ORIGINS=https://testserver
+  export DJANGO_TRUST_UNIX_PROXY=1 DJANGO_MEDIA_ROOT="$trial/testmedia"
+  uv run --locked pytest --ds=config.settings.production -q tests/test_commercial_purchase.py::test_connected_commercial_purchase --tb=short
+)
+~~~
+
+Run the main suites with the commands above. Stop only the newly created test database using docker stop "$trial_db" afterwards and exit the temporary shell. The earlier manage.py check and migration consistency commands were run in the ordinary locked project environment, outside this test shell.
+
+7A.10 checkpoint e5a917129bcae33950ed574f9fda2e9803f1f041.
+
+## 7A.11 pre-deployment handoff
+
+Documentation manifest includes architecture, requirements, decisions, progress, development-roadmap, deployment-runbook, awim/phase-7, awim/phase-7-execution, awim/phase-7a-acceptance and awim/production-configuration (all under docs, Markdown). No executable changes in this checkpoint. Resolve the handoff commit itself with git log -1 --format=%H -- docs/awim/phase-7a-acceptance.md and list every manifest with git log --reverse --format=%H --name-only afaf3710cd304410110d9ace092064a41fe65444..HEAD.
+
+Local evidence complete. Review the matrix, limitations and operator gates in phase-7a-acceptance.md. No live verification, hosting, public exposure, remote Git operations or 7B work. Next action is owner review of local results and separate approval before external operations or Phase 7B. Recheck baseline before any future change.

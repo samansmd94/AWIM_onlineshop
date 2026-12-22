@@ -39,3 +39,33 @@ Existing catalog migrations 0005 and 0006 initialize 43 categories. The fixture 
 Export PRIVATE_ENV, UNIQUE_PROJECT, CERT_FILE and BACKUP_ROOT as in the recovery guide. Run `bash deploy/release/monitor.sh` from the repository root. Inspect dc ps, dc logs --since 15m app and dc logs --since 15m proxy in a restricted terminal. Do not copy raw logs to tickets. Gunicorn on startup checks migrations first. /health/live/ tests HTTP handling, /health/ready/ probes PostgreSQL. Use GET with certificate validation through the proxy. The health payload never includes connection details. Check for HTTP 200, expected JSON and no redirects. Monitor actual HTTPS separately from nginx -t. Docker health failures need intervention even with restart policies.
 
 In 7B schedule authenticated staging checks and restricted aggregate log collection. Alert on repeated probe failures, 5xx bursts, Django errors, OTP delivery warnings, payment unknown/reconcile or stale requesting states, resource saturation, disk pressure, backups older than 24h, nonzero recovery jobs, failed restore drills and TLS expiry within 14 days. Assign primary and escalation owners and test alerts. Check host and database free space, CPU, RSS and service restarts. Confirm signed backup integrity independently of the freshness check. Request IDs are generated server-side. Application events include status, area and payment state. Admin history remains authoritative. Nginx access logs are off, error threshold critical. Restrict infrastructure diagnostics that can still contain URLs. Never log provider payloads. Real order notification delivery is unavailable. Use simulated OperationalEvent counts for local verification only.
+
+## Fresh local setup example
+
+For a new test project only, start at the repository root with OpenSSL supporting -addext. The private parent directory must remain accessible only to its owner. The disposable certificate is for localhost. On a Linux host give the proxy UID access to the mounted files through appropriate group permissions or ACLs. Never use these local certificate permissions for real private keys.
+
+~~~sh
+umask 077
+work=$(mktemp -d)
+mkdir "$work/certs" "$work/backups"
+export PRIVATE_ENV="$work/env" BACKUP_ROOT="$work/backups" CERT_FILE="$work/certs/cert.pem"
+export UNIQUE_PROJECT="awimlocal$(openssl rand -hex 6)"
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \
+  -addext subjectAltName=DNS:localhost -keyout "$work/certs/key.pem" -out "$CERT_FILE"
+chmod 755 "$work/certs"
+chmod 644 "$work/certs/"*.pem
+{
+  for key in SECRET OTP BOOTSTRAP OWNER RUNTIME; do
+    printf 'AWIM_%s=%s\n' "$key" "$(openssl rand -hex 48)"
+  done
+  printf 'AWIM_PROFILE=local\nAWIM_HOST=localhost\nAWIM_IMAGE=awim-local:7a9\n'
+  printf 'AWIM_CERTS=%s\nAWIM_PORT=19444\nAWIM_HTTP=19081\n' "$work/certs"
+} > "$PRIVATE_ENV"
+docker build -f deploy/release/Dockerfile -t awim-local:7a9 .
+dc() { docker compose --env-file "$PRIVATE_ENV" -p "$UNIQUE_PROJECT" -f compose.awim.yaml "$@"; }
+dc config -q
+dc up -d --wait --wait-timeout 120
+curl --cacert "$CERT_FILE" -fsS https://localhost:19444/health/ready/
+~~~
+
+Verify free ports first. This example uses 19444 instead of 9443. Preserve the environment file location and unique project name in private operator storage. Keep live provider variables absent. Use the fixture command once only on the fresh project. Stop with dc stop. Generated private files and volumes remain local and require separate lifecycle management.

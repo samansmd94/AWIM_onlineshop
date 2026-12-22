@@ -12,3 +12,7 @@ Local engineering only. Production is not activated. Retain the earlier compose.
 | 2 Medium | Direct image URLs survive archival. Raster allowlist and CSP exist. | Keep catalog artwork non-confidential. Protect staging as a whole. Separate any future sensitive uploads. |
 | 2 Medium | OTP limits and transaction locks in accounts/otp.py, Kavenegar transport in notifications/sms.py, simulated order events, Zarinpal adapters and signed merchant evidence exist. No live evidence. | Test isolated responses and authoritative callbacks. Preserve exactly-once payment and stock processing. |
 | 3 Informational | Production hosting, certificate issuance, remote monitoring, off-site storage and recovery capacity not verified. | Separate 7B approval. No provider-specific host coupling. |
+
+## 7A disposition
+
+The audit above describes the original baseline. The new compose.awim.yaml package addresses local role separation, non-root deployment, staging authentication, host validation, startup, logging and recovery without changing Stage 3 Compose. See [execution](phase-7-execution.md), [performance and security](phase-7a-performance.md) and [owner review](phase-7a-acceptance.md). External provider eligibility, approved callback, hosted TLS, off-site recovery, vulnerability scanning, alert delivery and final owner review remain outstanding.

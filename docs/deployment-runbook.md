@@ -151,3 +151,7 @@ Phase 6 owner acceptance grants no deployment authority. Obtain a separate decis
 Restore encrypted database and media backups into isolation and verify consistency before cutover. Agree on rollback, escalation and recovery procedures. Monitor availability, response latency, database health, storage, certificate expiry, failed authentication, SMS failures, pending payment ages, duplicate callbacks and inventory errors. Recheck security and realistic concurrent search, checkout and admin performance on target infrastructure.
 
 Under separate authorization, verify live Kavenegar template approval, delivery, expiry, throttling and failure handling. Verify live Zarinpal merchant binding, amount conversion, HTTPS callback, retries, timeouts, reconciliation and exactly-once stock consumption. Obtain evidence before commercial activation. Torob integration remains Phase 8. Actual suppliers, product data, prices, inventory, final customer policies and public launch remain Phase 9.
+
+## Phase 7A operator entry point
+
+Use the [isolated release guide](awim/production-configuration.md) with [recovery procedures](awim/backup-restoration.md) and [approval gates](awim/provider-verification.md). The earlier Stage 3 rehearsal is separate. Never reuse development credentials, business data, volumes or media. The local profile rejects live activation. Follow the [owner checklist](awim/phase-7a-acceptance.md) before considering 7B.

@@ -178,3 +178,7 @@ Final regression, owner acceptance and commercial activation remain gated.
 Operators use Persian Django Admin and a permission-gated operations dashboard. Preserve selling-disabled restoration and duplication, separate stock reservations from physical history, require confirmed CSV dry runs, and keep simulated orders outside production totals. Business policies require controlled publication. Temporary suspension must preserve existing payment verification.
 
 See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).
+
+## Phase 7A release gates
+
+See the [local acceptance matrix](awim/phase-7a-acceptance.md). Require a restricted runtime role, isolated storage and deterministic test-only orders, guarded credentials and hostnames, authenticated staging, recovery rehearsal, migration and readiness checks and sanitized operational evidence. Keep all external activation separate. Verify current provider conditions, protected hosted TLS, off-site restoration, alerting, capacity and security before hosted acceptance.

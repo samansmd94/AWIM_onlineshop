@@ -192,3 +192,7 @@ Final regression, owner acceptance and commercial activation remain gated.
 The Django SSR monolith now includes apps.store and staff-only order operations. Explicit catalog services own SKU allocation, pricing and stock changes. Payment verification writes sale history under existing locks. A single operational event per history key records simulated notifications. The CSV path uses signed 15-minute plans, locked revalidation and all-or-nothing writes. No external workers or new dependencies were introduced.
 
 See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).
+
+## Phase 7A local release
+
+[Release configuration](awim/production-configuration.md) preserves Stage 3 while separating an isolated PostgreSQL 17 network and schema-owner job from the runtime service. A non-root TLS proxy reaches Gunicorn only over a shared socket. Rehearsal static and media mounts are read-only to Nginx. Build, migration, startup and provider gates have separate responsibilities. Production Django settings are exercised locally without enabling provider egress.
