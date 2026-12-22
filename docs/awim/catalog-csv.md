@@ -1,0 +1,9 @@
+# Catalog CSV
+
+Open Catalog CSV in the product list as a password-authenticated superuser. Download the header or export non-archived items by category slug. Use UTF-8 CSV with comma separators and normal CSV quoting. Import identifiers as text in spreadsheets to preserve digits. A leading apostrophe escapes formula-like values and literal apostrophes. Do not strip that escape. Maximum 500 rows and 512000 bytes per upload. Split larger exports by parent. Products without sellable items are outside this item export.
+
+Use one row per variant. Repeat the same parent fields for all its rows. Leave both product_id and variant_id empty only for creation. Keep both numeric IDs from export for edits. Use unique uppercase SKU codes. A simple product uses identical parent_sku and sku. A variable product has distinct variant SKUs, each with a unique set of option IDs from the same attributes. Supply slug, kind (simple or variable), category (active slug), title and optional title_en, description, summary, seo_title and seo_description with corresponding _en values. Empty optional cells clear those texts.
+
+Use vertical bars between numeric attribute value IDs in specifications and options. Images are existing image IDs for identity validation only. Leave images empty on creation and attach through the gallery. Preserve category, options, specifications, images, kind, slug and identifiers on update. Price is positive integer Toman and stock is absolute physical units including reservations. New products stay unpublished and selling-disabled.
+
+Give a reason and check every proposed row before confirming within 15 minutes. Return to the upload screen to cancel. A conflict rolls back the whole batch. Re-export after edits and retain Admin logs for replay protection. No remote media fetching or native XLSX.

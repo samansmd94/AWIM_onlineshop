@@ -16,6 +16,7 @@ from apps.orders.services import available, with_reserved
 
 from .authoring import AuthoringAdmin
 from .bilingual import BilingualFields, TranslationFilter, missing_english
+from .csv_admin import CsvAdmin
 from .departments import FORMER_JEWELRY_ROOT, JEWELRY_ROOT, obsolete_jewelry_ids
 from .images import optimized_image
 from .lifecycle import LifecycleAdmin, history
@@ -320,7 +321,7 @@ class ProductStockFilter(admin.SimpleListFilter):
 
 
 @admin.register(Product)
-class ProductAdmin(BilingualFields, AuthoringAdmin, LifecycleAdmin, ProtectedAdmin):
+class ProductAdmin(CsvAdmin, BilingualFields, AuthoringAdmin, LifecycleAdmin, ProtectedAdmin):
     form = ProductForm
     readonly_fields = (
         "published_at",

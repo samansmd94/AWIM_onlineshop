@@ -4172,3 +4172,60 @@ msgstr "تغییر قیمت عادی را تأیید می‌کنم"
 
 msgid "Enter a reason for the adjustment."
 msgstr "دلیل تغییر را وارد کنید."
+
+msgid "Catalog CSV"
+msgstr "فایل CSV کاتالوگ"
+
+msgid "Invalid CSV size or content."
+msgstr "حجم یا محتوای فایل CSV معتبر نیست."
+
+msgid "Use the exact CSV template header."
+msgstr "از سرستون‌های الگوی CSV بدون تغییر استفاده کنید."
+
+msgid "Check the column count and 500 row limit at row %(row)s."
+msgstr "تعداد ستون‌ها و محدودیت ۵۰۰ ردیف را در ردیف %(row)s بررسی کنید."
+
+msgid "Invalid UTF-8 CSV file."
+msgstr "فایل CSV با کدگذاری UTF-8 معتبر نیست."
+
+msgid "The file contains no data rows."
+msgstr "فایل هیچ ردیف داده‌ای ندارد."
+
+msgid "Invalid or conflicting field %(field)s."
+msgstr "فیلد %(field)s نامعتبر یا ناسازگار است."
+
+msgid "Row %(row)s — %(error)s"
+msgstr "ردیف %(row)s — %(error)s"
+
+msgid "Catalog changed. Run a new preview."
+msgstr "کاتالوگ تغییر کرده یا درخواست معتبر نیست. دوباره پیش‌نمایش بگیرید."
+
+msgid "Imported %(count)s rows."
+msgstr "%(count)s ردیف وارد شد."
+
+msgid "Review all changes. New products will be drafts with selling disabled."
+msgstr "همه تغییرات را بررسی کنید. محصولات جدید پیش‌نویس و با فروش غیرفعال خواهند بود."
+
+msgid "Previous price"
+msgstr "قیمت پیشین"
+
+msgid "Previous stock"
+msgstr "موجودی پیشین"
+
+msgid "Submitted content"
+msgstr "محتوای ارسالی"
+
+msgid "Confirm import"
+msgstr "تأیید ورود اطلاعات"
+
+msgid "Download CSV template"
+msgstr "دریافت الگوی CSV"
+
+msgid "Category slug"
+msgstr "نامک دسته"
+
+msgid "Export catalog"
+msgstr "دریافت کاتالوگ"
+
+msgid "Preview import"
+msgstr "پیش‌نمایش ورود اطلاعات"

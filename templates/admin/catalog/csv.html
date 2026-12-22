@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}{% load i18n %}
+{% block content %}
+{% if ticket %}
+<p>{% translate "Review all changes. New products will be drafts with selling disabled." %} {{ reason }}</p>
+<table><thead><tr><th>SKU</th><th>{% translate "Previous price" %}</th><th>{% translate "Previous stock" %}</th><th>{% translate "Price (Toman)" %}</th><th>{% translate "Stock" %}</th><th>{% translate "Product" %}</th></tr></thead>
+<tbody>{% for line in summary %}<tr>{% for cell in line %}<td>{{ cell|default_if_none:"—" }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<details><summary>{% translate "Submitted content" %}</summary>{% for row in rows %}<dl>{% for field,value in row.items %}<dt dir="ltr">{{ field }}</dt><dd dir="auto">{{ value }}</dd>{% endfor %}</dl>{% endfor %}</details>
+<form method="post">{% csrf_token %}<input type="hidden" name="ticket" value="{{ ticket }}"><button name="confirm" value="yes">{% translate "Confirm import" %}</button> <a href=".">{% translate "Cancel" %}</a></form>
+{% else %}
+<a href="?download=template">{% translate "Download CSV template" %}</a>
+<form method="get"><label>{% translate "Category slug" %} <input name="category" dir="ltr"></label><button name="download" value="export">{% translate "Export catalog" %}</button></form>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<label>{% translate "Catalog CSV" %} <input name="catalog" type="file" accept=".csv" required></label><label>{% translate "Adjustment reason" %} <input required maxlength="250" name="reason"></label><button>{% translate "Preview import" %}</button></form>
+{% endif %}{% endblock %}
