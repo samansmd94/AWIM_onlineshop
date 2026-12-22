@@ -57,3 +57,21 @@ def ZARINPAL_TRANSPORT(*args, **kwargs):
     from apps.payments.transport import production_transport
 
     return production_transport(*args, **kwargs)
+
+
+MIDDLEWARE = ["config.operations.request_events", *MIDDLEWARE]  # noqa: F405
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "safe": {"()": "config.operations.SafeFormatter"},
+        "events": {"()": "config.operations.EventFormatter"},
+    },
+    "handlers": {
+        name: {"class": "logging.StreamHandler", "formatter": name} for name in ("safe", "events")
+    },
+    "loggers": {
+        "django": {"handlers": ["safe"], "level": "WARNING", "propagate": False},
+        "awim.events": {"handlers": ["events"], "level": "INFO", "propagate": False},
+    },
+}

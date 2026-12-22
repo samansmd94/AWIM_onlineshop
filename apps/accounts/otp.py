@@ -12,6 +12,7 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 from django.views.decorators.debug import sensitive_variables
 
 from apps.notifications import sms
+from config.operations import logger
 
 from .models import OtpChallenge, OtpFailure, OtpScope, User
 
@@ -152,6 +153,7 @@ def issue(mobile, network, previous_id=None):
         # The committed, rate-counted challenge remains unbound and expires.
         failure = sms.DeliveryFailure.AMBIGUOUS
     if failure:
+        logger.warning("otp delivery unavailable")
         raise sms.SmsUnavailable(failure)
     return challenge
 

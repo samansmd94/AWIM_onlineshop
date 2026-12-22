@@ -74,6 +74,7 @@ services:
         python manage.py shell -c "from django.db import connection; connection.cursor().execute(open('/grants.sql').read())"
         python manage.py collectstatic --noinput
   app:
+    command: ["sh", "-ec", "python manage.py migrate --check && exec gunicorn -c deploy/gunicorn.conf.py config.wsgi:application"]
     <<: *server
     environment:
       <<: *env

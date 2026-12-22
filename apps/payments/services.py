@@ -6,6 +6,7 @@ from apps.cart.services import ShoppingError
 from apps.catalog.models import Product, Variant
 from apps.notifications.orders import notify
 from apps.orders.models import InventoryReservation, Order, OrderStatusHistory
+from config.operations import payment_event
 
 from .gateway import RequestRejected, Result, configured_provider, gateway
 from .models import PaymentAttempt
@@ -79,6 +80,7 @@ def initiate(order_id, customer):
                     state="unknown", failure="request_persistence_unresolved"
                 )
     attempt.refresh_from_db()
+    payment_event(attempt.state)
     return attempt
 
 
@@ -201,4 +203,5 @@ def _finalize(attempt, result):
                 attempt.state = "reconcile"
                 attempt.failure = "پرداخت تأیید شد؛ تکمیل موجودی امکان‌پذیر نیست."
         attempt.save()
+        payment_event(attempt.state)
         return attempt

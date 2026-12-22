@@ -55,3 +55,9 @@ Extended tests/test_commercial_purchase.py for HTTPS forwarding, both sale movem
 ## 7A.8 recovery
 
 Added deploy/release/recovery.sh, retention.py and backup-restoration.md. See guide for commands. Isolated backup 20261222T180859Z completed in 1.457s. Restored to new awimrestore357d53ea in 25.308s. SHA256SUMS, inventory comparison, migration check, runtime verification, validated FKs, linked verified payment, sale movement, both linked images and HTTPS readiness passed. Four isolated files including two earlier orphan candidates. Applied one-worker override, confirmed value 1, removed override by running base Compose up -d --wait --no-deps app, HTTPS readiness passed. Retention reported keep. Ruff passed. Full local snapshots, external deduplication and off-site encryption unverified. No development writes. Next 7A.9.
+
+7A.8 checkpoint 4bd32d8581c96485e4bf992692d65f2cf73218cd.
+
+## 7A.9 operations
+
+Updated compose.awim.yaml, config/settings/production.py, apps/accounts/otp.py, apps/payments/services.py, deploy/release/nginx.conf.in and production-configuration.md. Added config/operations.py, deploy/release/monitor.sh and tests/test_release_events.py. uv run --locked pytest -q tests/test_release_events.py tests/test_stage3.py tests/test_payments.py tests/test_kavenegar.py --tb=short passed 98 in 4.43s. Built awim-local:7a9 with same Dockerfile and restarted rehearsal with startup migration gate. CERT_WARNING_SECONDS=3600 bash deploy/release/monitor.sh passed with short-lived local certificate, no outstanding payment states. HTTPS HEAD readiness 200, correlation matched logs without query marker. Gunicorn dropped HEAD body with a notice. Prefer GET for probes. Hosted alerts pending. Development preservation rechecked. Next 7A.10.
