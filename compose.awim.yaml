@@ -5,6 +5,10 @@ x-env: &env
   DJANGO_ALLOWED_HOSTS: ${AWIM_HOST:?required}
   DJANGO_CSRF_TRUSTED_ORIGINS: https://${AWIM_HOST}:${AWIM_PORT:-9443}
   DJANGO_TRUST_UNIX_PROXY: "1"
+  PAYMENT_MODE: disabled
+  SMS_MODE: disabled
+  ZARINPAL_NETWORK_ENABLED: "0"
+  KAVENEGAR_NETWORK_ENABLED: "0"
   PUBLIC_INDEXING_ENABLED: "0"
   POSTGRES_DB: awim
   POSTGRES_HOST: db
@@ -16,7 +20,25 @@ x-server: &server
   cap_drop: [ALL]
   security_opt: [no-new-privileges:true]
 services:
+  validate:
+    image: ${AWIM_IMAGE}
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    volumes: ["./deploy/release/preflight.py:/preflight.py:ro"]
+    command: ["python", "/preflight.py"]
+    environment:
+      AWIM_PROFILE: ${AWIM_PROFILE:?required}
+      AWIM_HOST: ${AWIM_HOST}
+      AWIM_PORT: ${AWIM_PORT:-9443}
+      AWIM_SECRET: ${AWIM_SECRET}
+      AWIM_OTP: ${AWIM_OTP}
+      AWIM_OWNER: ${AWIM_OWNER}
+      AWIM_BOOTSTRAP: ${AWIM_BOOTSTRAP}
+      AWIM_RUNTIME: ${AWIM_RUNTIME}
   db:
+    depends_on:
+      validate: {condition: service_completed_successfully}
     image: postgres:17
     restart: unless-stopped
     networks: [private]
@@ -85,9 +107,11 @@ services:
       - "127.0.0.1:${AWIM_PORT:-9443}:8443"
       - "127.0.0.1:${AWIM_HTTP:-9080}:8080"
     environment:
+      AWIM_PROFILE: ${AWIM_PROFILE}
       AWIM_HOST: ${AWIM_HOST}
       AWIM_PORT: ${AWIM_PORT:-9443}
     volumes:
+      - ./deploy/release/proxy.sh:/proxy.sh:ro
       - ./deploy/release/nginx.conf.in:/template:ro
       - ${AWIM_CERTS:?required}:/certs:ro
       - socket:/run/gj:ro
@@ -95,12 +119,7 @@ services:
       - assets:/app/staticfiles:ro
     depends_on:
       app: {condition: service_healthy}
-    entrypoint:
-      - sh
-      - -ec
-      - |
-        envsubst '$$AWIM_HOST $$AWIM_PORT' < /template > /tmp/nginx.conf
-        exec nginx -c /tmp/nginx.conf -g 'daemon off;'
+    entrypoint: ["sh", "/proxy.sh"]
     healthcheck:
       test: ["CMD", "nginx", "-t", "-c", "/tmp/nginx.conf"]
       interval: 10s
