@@ -186,3 +186,9 @@ above are retained as history.
 See `docs/phase-9-stage-3.md` for verification status and blockers and
 `docs/deployment-runbook.md` for the isolated production-like rehearsal.
 Final regression, owner acceptance and commercial activation remain gated.
+
+## AWIM Phase 6 accepted scope
+
+The Django SSR monolith now includes apps.store and staff-only order operations. Explicit catalog services own SKU allocation, pricing and stock changes. Payment verification writes sale history under existing locks. A single operational event per history key records simulated notifications. The CSV path uses signed 15-minute plans, locked revalidation and all-or-nothing writes. No external workers or new dependencies were introduced.
+
+See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).

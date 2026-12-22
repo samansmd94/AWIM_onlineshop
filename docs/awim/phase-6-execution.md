@@ -97,3 +97,196 @@ AWIM_PHASE6_SCREENSHOTS=/private/tmp/awim-phase6-evidence POSTGRES_DB=gj_phase6_
 All passed. Ruff 226 files formatted. No pending migrations. JS 5 in 63.32 ms. PostgreSQL 568 in 81.12s. Chrome 90 in 155.94s. No skips, failures or deselections in final suites. Benchmark separate. No live calls.
 
 Read-only green_jewelry cluster 7714222304223326245 rechecked after final suites. Original 39-table SHA256 and 507-file SHA256 match the initial hashes above. Six added tables empty. Existing image English field empty. Expected migration metadata and permissions are separate. Eight active roots, 44 parents, 39 published, five archived, no drafts or selling-enabled items, 27 variants and 45 image rows. #303 AWIM-REAL-PRANCE-MUG921K published disabled preview with one image. #305 absent. Orders/items/reservations/history/attempts/mock receipts remain 17/18/18/41/16/13. Audit SHA1 d10 3afeb68b6b50a4162d8afcde5c370b4734af1b24, d7 85873d460af53f9d89217fafd2b0bf9877d46e95, d8 and d9 a0e35db0cd510da3e70442f30c711dd2bc157459. Next 6.8 documentation for owner review.
+
+## 6.8 owner review
+
+6.7 checkpoint 1ff82abb3bd8c3a0c2b42d9f7ed1d452950aed7c. Acceptance matrix, workflow guide and project document addenda prepared for owner review and deliberately unstaged. No next implementation stage authorized. Next action is owner review of the consolidated checklist in phase-6-operational-guide.md. Any final closure commit needs explicit approval.
+
+### Commit manifests
+
+Generated from actual Git history in chronological order. M means modified and A means added.
+
+#### e0c56ce2e6caea7f025a8d2665952301db59db8d
+
+Implement controlled archive restoration and unified AWIM product lifecycle management
+
+
+- M apps/accounts/admin.py
+- M apps/catalog/admin.py
+- A apps/catalog/lifecycle.py
+- A apps/catalog/migrations/0009_product_restore_permission.py
+- M apps/catalog/models.py
+- M apps/catalog/services.py
+- A docs/awim/phase-6-execution.md
+- M docs/awim/phase-6.md
+- M docs/decisions.md
+- M locale/fa/LC_MESSAGES/django.mo
+- M locale/fa/LC_MESSAGES/django.po
+- M static/catalog/admin.css
+- A templates/admin/base_site.html
+- M templates/admin/catalog/archive.html
+- M templates/admin/catalog/product/change_form.html
+- M templates/admin/catalog/product/readiness.html
+- M tests/browser/test_controlled.py
+- M tests/test_catalog.py
+- M tests/test_catalog_product_admin.py
+- M tests/test_payments.py
+- A tests/test_product_lifecycle.py
+#### f5666d1089e9e390b56936e3f065e8cb253ccc14
+
+Implement AWIM catalog duplication, private previews, configurable departments and bilingual media management
+
+
+- M apps/catalog/admin.py
+- A apps/catalog/authoring.py
+- A apps/catalog/bilingual.py
+- A apps/catalog/copies.py
+- M apps/catalog/department_stories.py
+- M apps/catalog/departments.py
+- A apps/catalog/management/commands/catalog_media.py
+- A apps/catalog/migrations/0010_department_presentation.py
+- A apps/catalog/migrations/0011_english_image_text.py
+- M apps/catalog/models.py
+- A apps/catalog/renditions.py
+- M apps/catalog/templatetags/storefront.py
+- M apps/catalog/views.py
+- M docs/awim/phase-6-execution.md
+- A docs/awim/phase-6-master-remaining.md
+- M locale/fa/LC_MESSAGES/django.mo
+- M locale/fa/LC_MESSAGES/django.po
+- M scripts/verification/fingerprint.py
+- M static/storefront/store.js
+- A templates/admin/catalog/duplicate.html
+- M templates/admin/catalog/product/change_form.html
+- M templates/base.html
+- M templates/catalog/compare.html
+- M templates/catalog/detail.html
+- M templates/catalog/quick_panel.html
+- M templates/components/awim_department_story.html
+- M templates/components/product_card.html
+- M templates/components/product_gallery.html
+- M templates/home.html
+- M templates/shopping/cart_summary.html
+- M templates/shopping/row.html
+- M tests/browser/test_controlled.py
+- A tests/test_catalog_authoring.py
+- M tests/test_catalog_product_admin.py
+- M tests/test_orders.py
+- A tests/test_presentations.py
+- M tests/test_reviews.py
+#### 41d431b34d064c33b64088dbea199ef484c82c67
+
+Record atomic AWIM inventory movements and regular price changes
+
+
+- M apps/catalog/admin.py
+- A apps/catalog/ledger.py
+- A apps/catalog/migrations/0012_commercial_history.py
+- M apps/catalog/models.py
+- M apps/catalog/services.py
+- M apps/payments/services.py
+- M docs/awim/phase-6-execution.md
+- M locale/fa/LC_MESSAGES/django.mo
+- M locale/fa/LC_MESSAGES/django.po
+- M tests/test_catalog_product_admin.py
+- A tests/test_commercial_history.py
+- M tests/test_orders.py
+- M tests/test_payments.py
+- M tests/test_reviews.py
+#### 53d5c6d0907f6e3689c69ddf7dcab389cde6edd0
+
+Add controlled AWIM CSV catalog imports, exports and confirmed bulk updates
+
+
+- M apps/catalog/admin.py
+- A apps/catalog/csv_admin.py
+- A apps/catalog/portability.py
+- A docs/awim/catalog-csv.md
+- M docs/awim/phase-6-execution.md
+- M locale/fa/LC_MESSAGES/django.mo
+- M locale/fa/LC_MESSAGES/django.po
+- A templates/admin/catalog/csv.html
+- A templates/admin/catalog/product/change_list.html
+- A tests/test_portability.py
+#### b35d6019d43f48606929053aa380b95f3cecee2b
+
+Add AWIM operations reporting, guarded order reviews and simulated event history
+
+
+- A apps/notifications/orders.py
+- A apps/orders/migrations/0005_operational_event.py
+- M apps/orders/models.py
+- A apps/orders/operations.py
+- M apps/orders/services.py
+- M apps/payments/services.py
+- M config/urls.py
+- M docs/awim/phase-6-execution.md
+- M locale/fa/LC_MESSAGES/django.mo
+- M locale/fa/LC_MESSAGES/django.po
+- M templates/admin/base_site.html
+- A templates/admin/orders/desk.html
+- A templates/admin/orders/operations.html
+- A templates/admin/orders/order/change_form.html
+- M tests/browser/test_controlled.py
+- A tests/test_operations.py
+- M tests/test_orders.py
+- M tests/test_reviews.py
+#### ee79966479c768adc3d718bb6f5b5e28a01b81ad
+
+Manage AWIM store settings, policy revisions, suspension and product redirects
+
+
+- M apps/catalog/admin.py
+- M apps/catalog/seo.py
+- M apps/catalog/templatetags/storefront.py
+- M apps/catalog/views.py
+- M apps/orders/services.py
+- M apps/payments/services.py
+- A apps/store/__init__.py
+- A apps/store/admin.py
+- A apps/store/apps.py
+- A apps/store/migrations/0001_initial.py
+- A apps/store/migrations/__init__.py
+- A apps/store/models.py
+- A apps/store/services.py
+- M config/settings/base.py
+- M docs/awim/phase-6-execution.md
+- M locale/fa/LC_MESSAGES/django.mo
+- M locale/fa/LC_MESSAGES/django.po
+- M templates/base.html
+- M templates/catalog/info.html
+- A tests/test_store_settings.py
+#### 1ff82abb3bd8c3a0c2b42d9f7ed1d452950aed7c
+
+Verify AWIM Phase 6 workflows and improve catalog performance and operational usability
+
+
+- M apps/catalog/admin.py
+- M apps/catalog/authoring.py
+- M apps/catalog/listing.py
+- M apps/catalog/portability.py
+- M docs/awim/phase-6-execution.md
+- A docs/awim/phase-6-performance.md
+- A docs/awim/phase-6-security.md
+- A scripts/verification/phase6_performance.py
+- A static/catalog/operations.css
+- M templates/admin/catalog/csv.html
+- M templates/admin/orders/desk.html
+- M templates/admin/orders/operations.html
+- M templates/catalog/detail.html
+- M tests/browser/test_controlled.py
+- M tests/test_portability.py
+
+## Final Phase 6.8 owner acceptance and closure verification
+
+The earlier pending-review state is historical. The owner reported 42/42 PASS in eight groups, with no feedback or functional corrections. The [acceptance record](phase-6-acceptance.md) lists every check and the master scope dispositions. No general manual environment or resulting catalog changes were specified. The accepted historical regression remains 568 PostgreSQL in 81.12 s, 90 Chrome in 155.94 s and 5 JavaScript in 63.32 ms, totaling 663 successful executions with no failures, skips or deselections. No regression suite rerun was necessary for documentation-only closure.
+
+Verified the repository and origin, branch feature/v2-motion-marketplace, seven direct-parent checkpoints listed above ending at 1ff82abb3bd8c3a0c2b42d9f7ed1d452950aed7c, initially empty index and expected nine modified documents, two new documents and four historical audits. No uncommitted executable changes. The full closure hash must be read from Git after committing.
+
+Read-only repeatable-read inspection on green_jewelry, PostgreSQL 17 cluster 7714222304223326245, found the same original 39-table projection SHA256 2fe439c8570b83268e23c6797375265bc3028e2820ce7572f9bf9922f5b20230 and 507 media paths and bytes SHA256 99f5b5832cbcb0a4d7bbbee498b420e90bb3b293fe1aa536c2157f6bdf9f477e. An initial trigger lookup had a quoting error. The corrected parameterized read passed. All four untracked audit hashes matched the 6.7 record.
+
+Eight active root categories use default presentations. Of 44 products, 39 are published, five archived, zero drafts and zero selling-enabled. There are 27 variants, 45 image records, 52 physical units and regular prices from 282,900 to 63,000,000 Toman in development data. #303 AWIM-REAL-PRANCE-MUG921K remains a published selling-disabled development preview with one image in هدایا و سبک زندگی. #305 remains absent. Orders 17, items 18, reservations 18, history rows 41, payment attempts 16 and mock receipts 13. The six latest Admin entries concern #303 and align with the earlier lifecycle review. No subsequent business-record changes attributable to manual checks were identified. No unexplained differences or remediation.
+
+Catalog 0010, 0011, 0012, orders 0005 and store 0001 remain applied. The six added tables for presentations, commercial changes, operational events, settings, former slugs and policy revisions are empty. English image alt text remains blank. Migration metadata and permission additions are separate from business data. No model column discrepancies, PostgreSQL history guard present. No migrations applied during closure.
+
+Fresh lightweight checks passed with docker compose ps, uv lock --check, npm ci --dry-run --offline --ignore-scripts --no-audit, uv run --locked manage.py check, makemigrations --check --dry-run, migrate --check, showmigrations, Ruff check and format verification, msgfmt --check and binary comparisons of both Persian catalogs, and git diff --check. No dependency manifest or lock changes. No pending migrations. Next stage is separately authorized Phase 7 planning under the [deployment runbook](../deployment-runbook.md). No live provider, deployment or production acceptance is implied.

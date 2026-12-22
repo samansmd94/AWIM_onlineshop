@@ -266,3 +266,9 @@ The owner accepted the Phase 6.1 audit and selected enhanced Django Admin with t
 ## AWIM 6.2.2 — controlled recovery
 
 Keep archived products outside ordinary edit and publication transitions. Use a dedicated change-plus-restore permission and signed confirmations with row-version checks. A restored record returns only to a selling-disabled draft. Each selected product and its Django history entry share one transaction. See the [operator and consistency notes](awim/phase-6.md).
+
+## AWIM Phase 6 accepted scope
+
+Keep Django Admin for record editing and add focused staff views. Department defaults preserve historical assets. Duplicate files independently and keep public storage semantics explicit. Use CSV with a bounded signed preview and a superuser gate for initial imports. Preserve atomic history and use internal refund decisions only. Retain current cookie-selected English and Persian URLs pending approval of a separate route migration. Do not advertise equivalent hreflang pages without distinct URLs.
+
+See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).

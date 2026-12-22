@@ -172,3 +172,9 @@ above are retained as history.
 See `docs/phase-9-stage-3.md` for verification status and blockers and
 `docs/deployment-runbook.md` for the isolated production-like rehearsal.
 Final regression, owner acceptance and commercial activation remain gated.
+
+## AWIM Phase 6 accepted scope
+
+Operators use Persian Django Admin and a permission-gated operations dashboard. Preserve selling-disabled restoration and duplication, separate stock reservations from physical history, require confirmed CSV dry runs, and keep simulated orders outside production totals. Business policies require controlled publication. Temporary suspension must preserve existing payment verification.
+
+See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).

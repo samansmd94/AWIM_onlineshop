@@ -223,3 +223,9 @@ above are retained as history.
 See `docs/phase-9-stage-3.md` for verification status and blockers and
 `docs/deployment-runbook.md` for the isolated production-like rehearsal.
 Final regression, owner acceptance and commercial activation remain gated.
+
+## AWIM Phase 6 accepted scope
+
+The seven local checkpoints cover the accepted lifecycle closure through integrated operational verification. The owner accepted all 42 Phase 6.8 checks. Phase 7 requires separate authorization. The approved sequence remains technical readiness before sourcing. Phase 7 requires deployment approval and live provider evidence, Phase 8 covers Torob and technical launch preparation, and Phase 9 covers real merchandise, commercial policies and public launch.
+
+See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).

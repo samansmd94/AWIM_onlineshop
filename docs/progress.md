@@ -252,3 +252,9 @@ clipboard correction, and actual verification. PostgreSQL 385 distinct cases
 passed across the original suite and new static HTTP test; JavaScript 3 passed.
 Browser collection is 53; managed browser launch remains blocked. Owner-local
 browser and Linux CI acceptance remain pending; no Git checkpoint executed.
+
+## AWIM Phase 6 accepted scope
+
+Integrated technical checks passed on the feature branch. Final isolated runs passed 568 non-browser PostgreSQL tests, 90 Chrome tests and 5 JavaScript tests. All 39 original business table projections, 507 media entries and four untracked audits matched the checkpoint. The owner accepted all 42 manual checks without corrections. Live providers were not exercised.
+
+See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).
