@@ -258,3 +258,7 @@ in-flight and uncertain-response protection and ordinary no-JS form. The
 browser suite uses platform-neutral paste and checks enhancement readiness.
 CI discovers the tracked script and captures sanitized static/JS diagnostics;
 see [CI browser regression diagnosis](ci-browser-regression.md).
+
+## AWIM Phase 6 — operator management
+
+The owner accepted the Phase 6.1 audit and selected enhanced Django Admin with targeted operational views sharing existing permissions and domain services. Complete technical development before commercial sourcing. Phase 6.2.1 uses saved-state diagnostics so form validation remains authoritative. See [scope and evidence](awim/phase-6.md).

@@ -917,3 +917,120 @@ def test_product_changelist_hides_kind_only(staff):
             staff.get(reverse("admin:catalog_product_reconfigure", args=[product.pk])).status_code
             == 200
         )
+
+
+def test_saved_readiness(staff):
+    from django.core.exceptions import ValidationError
+    from django.test.utils import CaptureQueriesContext
+
+    from apps.catalog.readiness import assess_product
+    from apps.catalog.services import validate_publication
+
+    category = Category.objects.create(name="دسته", slug="group")
+    product = Product.objects.create(title="محصول", slug="sample", primary_category=category)
+    url = reverse("admin:catalog_product_change", args=[product.pk])
+
+    def assess():
+        with CaptureQueriesContext(connection) as queries:
+            result = assess_product(product.pk, show_inventory=True)
+        assert all(q["sql"].startswith("SELECT") and "nextval" not in q["sql"] for q in queries)
+        try:
+            validate_publication(Product.objects.get(pk=product.pk))
+        except ValidationError as error:
+            assert result["blockers"] == error.messages
+        else:
+            assert not result["blockers"]
+        return result, len(queries)
+
+    assert assess()[0]["blockers"]
+    ProductImage.objects.create(product=product, cover=True, file="test.webp", alt="تصویر")
+    assert assess()[0]["blockers"]
+    item = Variant(product=product, price=100)
+    save_variant(item, [])
+    result, _ = assess()
+    assert not result["blockers"] and result["can_enable"] and result["warnings"]
+    assert "آمادگی محصول" in staff.get(url).content.decode()
+    category.active = False
+    category.save()
+    assert assess()[0]["blockers"]
+    category.active = True
+    category.save()
+    Product.objects.filter(pk=product.pk).update(title="")
+    assert assess()[0]["blockers"]
+    Product.objects.filter(pk=product.pk).update(
+        title="محصول", status="archived", selling_enabled=False
+    )
+    archived = assess_product(product.pk)
+    assert not archived["can_enable"] and archived["blockers"]
+    assert "physical" not in archived
+    staff.logout()
+    assert staff.get(url).status_code == 302
+
+
+def test_variable_and_preview_readiness():
+    from django.test.utils import CaptureQueriesContext
+
+    from apps.catalog.readiness import assess_product
+
+    category = Category.objects.create(name="دسته", slug="group")
+    product = Product.objects.create(
+        title="نمونه", slug="sample", primary_category=category, kind="variable", reserved_sku="P-1"
+    )
+    ProductImage.objects.create(product=product, cover=True, file="test.webp", alt="تصویر")
+    attr = Attribute.objects.create(name="رنگ")
+    product.variation_attributes.add(attr)
+    counts = []
+    for i in range(4):
+        value = AttributeValue.objects.create(attribute=attr, name=str(i))
+        save_variant(Variant(product=product, price=100, stock=1), [value])
+        ProductImage.objects.create(product=product, file=f"{i}.webp", alt="تصویر")
+        with CaptureQueriesContext(connection) as queries:
+            result = assess_product(product.pk, show_inventory=True)
+        assert not result["blockers"] and result["count"] == i + 1
+        counts.append(len(queries))
+    assert len(set(counts)) == 1
+    product.variation_attributes.clear()
+    assert assess_product(product.pk)["blockers"]
+    preview = Product.objects.create(
+        title="نمونه",
+        slug="preview",
+        primary_category=category,
+        reserved_sku="P-2",
+        selling_enabled=False,
+        demo_key="awim-preview-test",
+    )
+    ProductImage.objects.create(product=preview, cover=True, file="test.webp", alt="تصویر")
+    result = assess_product(preview.pk, show_inventory=True)
+    assert not result["blockers"] and not result["can_enable"] and not result["warnings"]
+
+
+def test_readiness_permissions_and_invalid_price(staff):
+    from django.contrib.auth.models import Permission
+
+    from apps.catalog.readiness import assess_product
+
+    category = Category.objects.create(name="دسته", slug="group")
+    product = Product.objects.create(title="محصول", slug="item", primary_category=category)
+    url = reverse("admin:catalog_product_change", args=[product.pk])
+    assert "قیمت پایه" in assess_product(product.pk, show_inventory=True)["warnings"][0]
+    response = staff.post(
+        url,
+        {
+            **management(),
+            "title": "ویرایش",
+            "slug": "item",
+            "primary_category": category.pk,
+            "simple_price": 0,
+            "publication": "draft",
+        },
+    )
+    assert response.context["adminform"].form.errors["simple_price"]
+    assert response.context["readiness"]["product"].title == product.title
+    user = User.objects.get(mobile="09123456789")
+    user.is_superuser = False
+    user.save(update_fields=["is_superuser"])
+    assert staff.get(url).status_code == 403
+    user.user_permissions.add(Permission.objects.get(codename="view_product"))
+    response = staff.get(url)
+    assert response.status_code == 200
+    assert "physical" not in response.context["readiness"]

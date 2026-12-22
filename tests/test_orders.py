@@ -1627,3 +1627,26 @@ def test_shipping_admin_rule_guidance_and_validation(merchandise):
         assert "پس از تخفیف" in str(form.fields["free_threshold"].help_text)
         form = form_class(data={"city": city.pk, "enabled": "on", "fee": 0, "free_threshold": ""})
         assert form.is_valid(), form.errors
+
+
+def test_reserved_product_readiness(client, merchandise):
+    from apps.catalog.models import Product, ProductImage, Variant
+    from apps.catalog.readiness import assess_product
+
+    variant, city = merchandise
+    user = customer(client)
+    address = setup_customer(user, variant, city)
+    create_order(user, address.pk, uuid.uuid4(), digest(review(user, address.pk)))
+
+    def snapshot():
+        return [
+            list(model.objects.order_by("pk").values())
+            for model in (Product, Variant, ProductImage, InventoryReservation)
+        ]
+
+    before = snapshot()
+    result = assess_product(variant.product_id, show_inventory=True)
+    assert result["product"].status == "published"
+    assert result["physical"] == result["reserved"] == 1
+    assert result["units"] == 0 and result["warnings"] and not result["blockers"]
+    assert before == snapshot()

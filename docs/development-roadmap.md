@@ -1,6 +1,6 @@
 # Development roadmap
 
-## Current AWIM commercial roadmap — 2026-12-21
+## Current AWIM commercial roadmap — technical platform first
 
 This owner-approved AWIM launch sequence supersedes the older Green Jewelry MVP phase numbering for future work. The original milestone table and reports below retain their historical numbering and acceptance evidence. The revised sequence follows [AWIM Phase 4](awim/phase-4.md) and [Phase 5](awim/phase-5.md). In particular, historical MVP Phase 5 meant cart/wishlist, Phase 6 checkout/shipping, Phase 7 simulated payments, Phase 8 reviews, Phase 9 isolated deployment preparation and Phase 10 launch; these are not the current AWIM Phase 5–8 titles. Existing capabilities remain part of the accepted foundation.
 
@@ -11,10 +11,11 @@ This owner-approved AWIM launch sequence supersedes the older Green Jewelry MVP 
 | 2 | Core e-commerce functionality — complete |
 | 3 | Advanced storefront and customer experience — complete (including 3.3 internationalization) |
 | 4 | Bilingual functionality and commercial readiness — accepted, committed at ace3ffb |
-| 5 | Commercial integrations and integrated verification — Phase 5.6 technical closure, commit approval pending |
-| 6 | Real product and catalog preparation — not authorized/started |
+| 5 | Commercial integrations and integrated verification — accepted and committed at 1af1f13 |
+| 6 | Technical catalog and store management readiness — [6.1 accepted, 6.2.1 accepted](awim/phase-6.md) |
 | 7 | Production deployment and live integration verification — not authorized/started |
-| 8 | Torob integration and commercial launch — not authorized/started |
+| 8 | Torob integration and technical launch preparation — pending |
+| 9 | Real commercial catalog preparation and public launch — pending |
 
 ### Mandatory Phase 7 gates
 
@@ -31,7 +32,7 @@ This owner-approved AWIM launch sequence supersedes the older Green Jewelry MVP 
 
 Phase 7.3 requires authorized account setup, real OTP delivery and successful use, incorrect/expired OTP rejection, resend behavior, provider error handling and successful continuation to checkout. Phase 7.4 requires authorized merchant configuration, provider connectivity, controlled successful and cancelled payment verification, callback/verify consistency, order/payment transitions, financial amount consistency, reconciliation and actual merchant settlement evidence. All real-money verification requires separate authorization and an eligible authorized merchant account holder. Phase 7.5 requires a complete real customer journey, real authentication, approved real shipping, authorized live payment, order confirmation, administrative fulfillment, reconciliation and appropriate customer notifications. These are mandatory gates before public commercial launch. Phase 5 technical acceptance records mocked provider integration only; live services and commercial launch remain unaccepted.
 
-Phase 6 is manual commercial catalog preparation, sourcing, image rights, verified specifications, approved prices/stock, and product activation under separate authorization. Phase 7 also requires approved shipping policy, provider/account eligibility, legal/privacy/returns/commercial policies, trusted proxy, restricted egress, alerting, deployment security/performance checks and restoration rehearsal. Phase 8 Torob onboarding follows final production acceptance. The advanced automated discovery, supplier/procurement, pricing, multi-vendor and analytics/AI roadmap stays deferred. See [production runbook](deployment-runbook.md) for deployment boundaries and [Phase 5 audit](awim/phase-5.md) for evidence.
+Phase 9 covers sourcing, rights, verified specifications, approved prices, stock and activation. Any live gate requiring merchandise remains open until eligible evidence exists. Phase 7 also requires approved shipping policy, provider/account eligibility, legal/privacy/returns/commercial policies, trusted proxy, restricted egress, alerting, deployment security/performance checks and restoration rehearsal. Phase 8 Torob onboarding follows final production acceptance. The advanced automated discovery, supplier/procurement, pricing, multi-vendor and analytics/AI roadmap stays deferred. See [production runbook](deployment-runbook.md) for deployment boundaries and [Phase 5 audit](awim/phase-5.md) for evidence.
 
 ## Historical Green Jewelry MVP roadmap
 

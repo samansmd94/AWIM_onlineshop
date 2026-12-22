@@ -27,6 +27,7 @@ from .models import (
     Variant,
     normalized,
 )
+from .readiness import assess_product
 from .services import (
     adjust_stock,
     assign_parent_sku,
@@ -504,7 +505,7 @@ class ProductAdmin(ProtectedAdmin):
         "inventory",
         "availability",
     )
-    list_filter = ("status", "kind", "primary_category", ProductStockFilter)
+    list_filter = ("status", "selling_enabled", "kind", "primary_category", ProductStockFilter)
     search_fields = ("title", "slug", "reserved_sku", "variants__sku")
     actions = ("publish", "draft", "archive", "delete_selected_products")
     fieldsets = (
@@ -610,12 +611,23 @@ class ProductAdmin(ProtectedAdmin):
             )
         )
 
+    def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
+        if change and obj and self.has_view_or_change_permission(request, obj):
+            context["readiness"] = assess_product(
+                obj.pk,
+                show_inventory=request.user.has_perm("catalog.view_variant")
+                or request.user.has_perm("catalog.change_variant"),
+            )
+        return super().render_change_form(request, context, add, change, form_url, obj)
+
     @admin.display(description=gettext_lazy("Product code"))
     def parent_sku(self, product):
         return product.catalog_sku
 
     @admin.display(description=gettext_lazy("Selling status"))
     def availability(self, product):
+        if product and product.development_preview:
+            return gettext_lazy("Development preview")
         if not product or product.status != Product.Status.PUBLISHED:
             return product.get_status_display() if product else "—"
         if not product.selling_enabled:

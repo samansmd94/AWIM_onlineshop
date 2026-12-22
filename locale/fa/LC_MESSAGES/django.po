@@ -3875,3 +3875,75 @@ msgstr "برای غیرفعال کردن ارسال رایگان بر اساس �
 
 msgid "A city rate overrides the province rate. Disable it to block shipping to this city. Delete the override to use the province rate again."
 msgstr "تعرفه شهر جایگزین تعرفه استان می‌شود. برای مسدود کردن ارسال به این شهر، آن را غیرفعال کنید. برای استفاده دوباره از تعرفه استان، تعرفه اختصاصی شهر را حذف کنید."
+
+msgid "Product readiness"
+msgstr "آمادگی محصول"
+
+msgid "Saved data only. Save and continue editing to refresh this assessment."
+msgstr "فقط اطلاعات ذخیره‌شده بررسی شده است. برای به‌روزرسانی، «ذخیره و ادامهٔ ویرایش» را بزنید."
+
+msgid "Publication eligibility"
+msgstr "شرایط انتشار"
+
+msgid "Selling switch"
+msgstr "کلید فروش"
+
+msgid "Can enable selling"
+msgstr "امکان فعال‌سازی فروش"
+
+msgid "Allowed"
+msgstr "مجاز"
+
+msgid "Blocked"
+msgstr "غیرمجاز"
+
+msgid "On"
+msgstr "روشن"
+
+msgid "Off"
+msgstr "خاموش"
+
+msgid "Publication blockers"
+msgstr "موانع انتشار"
+
+msgid "Advisory only"
+msgstr "هشدار غیرمسدودکننده"
+
+msgid "Archived products cannot be edited or published."
+msgstr "محصول بایگانی‌شده قابل ویرایش یا انتشار نیست."
+
+msgid "No available units. Check active items and reservations."
+msgstr "موجودی قابل فروش ندارید. کالاهای فعال و رزروها را بررسی کنید."
+
+msgid "Physical / reserved / available on active items"
+msgstr "موجودی فیزیکی کل / رزروشدهٔ کل / قابل فروش در کالاهای فعال"
+
+msgid "Item count"
+msgstr "تعداد کالاها"
+
+msgid "Specification count"
+msgstr "تعداد مشخصات"
+
+msgid "Start with a name, slug and category. Leave the code blank for automatic assignment. English text and descriptive specifications are optional."
+msgstr "ابتدا نام، نامک و دسته‌بندی را وارد کنید. برای اختصاص خودکار کد، آن را خالی بگذارید. متن انگلیسی و مشخصات توصیفی اختیاری‌اند."
+
+msgid "For a simple product enter the base price. For variations set attributes and a price on each item instead."
+msgstr "برای محصول ساده قیمت پایه را وارد کنید. برای محصول متغیر، ویژگی‌ها و قیمت هر کالا را در ردیف خودش تعیین کنید."
+
+msgid "Choose a cover image and an active category for publication. Selling also needs publication, the selling switch and available stock."
+msgstr "برای انتشار، تصویر اصلی و دسته‌بندی فعال انتخاب کنید. برای خرید، محصول باید منتشر شده باشد، فروش روشن باشد و موجودی قابل فروش داشته باشید."
+
+msgid "Preview only. Keep selling off and stock at zero."
+msgstr "فقط پیش‌نمایش توسعه است. فروش را خاموش و موجودی را صفر نگه دارید."
+
+msgid "Product setup"
+msgstr "راهنمای ثبت محصول"
+
+msgid "Product state"
+msgstr "وضعیت محصول"
+
+msgid "Enter a base price or add a priced variant."
+msgstr "قیمت پایه را وارد کنید یا یک تنوع با قیمت مشخص اضافه کنید."
+
+msgid "Check the missing item code in the variant section."
+msgstr "کد خالی کالا را در بخش تنوع‌ها بررسی کنید."

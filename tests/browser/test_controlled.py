@@ -2868,3 +2868,41 @@ def test_awim_department_hero_direction_and_brand(browser, site, language, javas
                 )
     finally:
         page.close()
+
+
+def test_product_readiness(page, site, orm):
+    from apps.accounts.models import User
+    from apps.catalog.models import Category, Product
+
+    def seed():
+        User.objects.create_superuser("09123456777", password="test-password")
+        category = Category.objects.create(name="آزمایش", slug="sample")
+        variable = Product.objects.create(
+            title="متغیر", slug="variable", primary_category=category, kind="variable"
+        )
+        return str(category.pk), variable.pk
+
+    category, variable = orm(seed)
+    _staff_login(page, site, "09123456777")
+    page.goto(site + reverse("admin:catalog_product_add"))
+    panel = page.locator(".readiness")
+    expect(panel).to_contain_text("راهنمای ثبت محصول")
+    page.locator("#id_title").fill("نمونه")
+    page.locator("#id_slug").fill("sample-product")
+    page.locator("#id_primary_category").select_option(category)
+    page.locator("#id_simple_price").fill("100")
+    page.locator("#id_publication").select_option("draft")
+    page.locator('[name="_continue"]').first.click()
+    expect(panel).to_contain_text("موانع انتشار")
+    expect(panel).to_contain_text("هشدار غیرمسدودکننده")
+    expect(panel).to_contain_text("فقط اطلاعات ذخیره‌شده")
+    page.locator("#id_title").fill("نمونه دوم")
+    page.locator('[name="_continue"]').first.click()
+    expect(page.locator("#id_title")).to_have_value("نمونه دوم")
+    expect(page.locator("html")).to_have_attribute("dir", "rtl")
+    for width in (1366, 390):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert panel.evaluate("el => el.scrollWidth <= el.clientWidth")
+    page.goto(site + reverse("admin:catalog_product_change", args=[variable]))
+    expect(panel).to_contain_text(str(Product.Kind.VARIABLE.label))

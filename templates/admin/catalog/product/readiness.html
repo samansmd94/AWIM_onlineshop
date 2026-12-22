@@ -1,0 +1,28 @@
+{% load i18n storefront %}
+<section class="module readiness" aria-labelledby="readiness-heading">
+  <h2 id="readiness-heading">{% if add %}{% translate "Product setup" %}{% else %}{% translate "Product readiness" %}{% endif %}</h2>
+  <div>
+  {% if readiness %}
+    <p>{% translate "Saved data only. Save and continue editing to refresh this assessment." %}</p>
+    <dl>
+      <div><dt>{% translate "Product state" %}</dt><dd>{{ readiness.product.get_status_display }} · {{ readiness.product.get_kind_display }}</dd></div>
+      <div><dt>{% translate "Product code" %}</dt><dd><bdi>{{ readiness.sku|default:"—" }}</bdi></dd></div>
+      <div><dt>{% translate "Publication eligibility" %}</dt><dd>{% if readiness.blockers %}{% translate "Blocked" %}{% else %}{% translate "Allowed" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Selling switch" %}</dt><dd>{% if readiness.product.selling_enabled %}{% translate "On" %}{% else %}{% translate "Off" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Can enable selling" %}</dt><dd>{% if readiness.can_enable %}{% translate "Allowed" %}{% else %}{% translate "Blocked" %}{% endif %}</dd></div>
+      <div><dt>{% translate "Specification count" %}</dt><dd>{{ readiness.specifications|fa_number }}</dd></div>
+      {% if readiness.count != None %}
+      <div><dt>{% translate "Item count" %}</dt><dd>{{ readiness.count|fa_number }}</dd></div>
+      <div><dt>{% translate "Physical / reserved / available on active items" %}</dt><dd>{{ readiness.physical|fa_number }} / {{ readiness.reserved|fa_number }} / {{ readiness.units|fa_number }}</dd></div>
+      {% endif %}
+    </dl>
+    {% if readiness.product.development_preview %}<p><strong>{% translate "Preview only. Keep selling off and stock at zero." %}</strong></p>{% endif %}
+    {% for reason in readiness.blockers %}<p class="blocker"><strong>{% translate "Publication blockers" %}</strong> — {{ reason }}</p>{% endfor %}
+    {% for reason in readiness.restrictions %}<p class="blocker">{{ reason }}</p>{% endfor %}
+    {% for reason in readiness.warnings %}<p><strong>{% translate "Advisory only" %}</strong> — {{ reason }}</p>{% endfor %}
+  {% endif %}
+  <p>{% translate "Start with a name, slug and category. Leave the code blank for automatic assignment. English text and descriptive specifications are optional." %}</p>
+  <p>{% translate "For a simple product enter the base price. For variations set attributes and a price on each item instead." %}</p>
+  <p>{% translate "Choose a cover image and an active category for publication. Selling also needs publication, the selling switch and available stock." %}</p>
+  </div>
+</section>

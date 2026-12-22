@@ -30,3 +30,9 @@
 .catalog-descriptive { margin: 12px; max-width: 100%; min-width: 0; }
 .catalog-descriptive .catalog-option-picker { max-width: 100%; }
 .catalog-descriptive select[hidden] { display: none !important; }
+
+.readiness > div { padding: .5rem 1rem; overflow-wrap: anywhere; }
+.readiness dl { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.readiness dl div { padding: .65rem; background: var(--darkened-bg); border-radius: .4rem; }
+.readiness dd { margin: .35rem 0 0; font-weight: bold; }
+.readiness .blocker { border-inline-start: .25rem solid var(--error-fg); padding-inline-start: .6rem; }
