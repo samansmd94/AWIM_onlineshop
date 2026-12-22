@@ -37,3 +37,9 @@ Added deploy/release/fixtures.py and updated production-configuration.md and thi
 ## 7A.5 Kavenegar
 
 Reviewed official REST reference, apps/notifications/sms.py, config/settings/sms.py and apps/accounts/otp.py. Added provider-verification.md and tests/test_kavenegar.py cases for HTTP 429 and template errors 424/432. Isolated PostgreSQL 17 container awim7atest357d53e loopback 15487, temporary isolated_settings importing testing with temporary MEDIA_ROOT. uv run --locked pytest -q tests/test_kavenegar.py tests/test_customer_accounts.py tests/test_mobile.py --tb=short passed 139 in 2.90s, no failures or skips. Simulations only. Live account/template approval and actual delivery pending. Baseline preserved. Next 7A.6.
+
+7A.5 checkpoint 2e620d3c0b49841b7f12149c955b9f3637d8e716.
+
+## 7A.6 payment verification readiness
+
+Reviewed official SDKs and local gateway/transport, callback, service, evidence and adapter. Updated provider-verification.md and tests/test_payments.py plus this log. Isolated uv run --locked pytest -q tests/test_zarinpal*.py tests/test_payment*.py tests/test_commercial_history.py --tb=short passed 84 in 5.00s before and 84 in 5.04s after adding sandbox cancellation, timeout, mismatched amount, reconciliation, duplicate history and commercial exclusion assertions. Overlapping simulated runs. No network sandbox or live acceptance. Preserved baseline. Next 7A.7.

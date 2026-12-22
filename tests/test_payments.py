@@ -297,6 +297,7 @@ def test_sandbox_shared_lifecycle(purchase, settings, client):
     from unittest.mock import Mock
 
     from apps.catalog.models import Variant
+    from apps.payments.evidence import verified_attempts
 
     user, order, variant = purchase
     # Use a separately priced fictional order fixture, not a real transaction.
@@ -326,6 +327,22 @@ def test_sandbox_shared_lifecycle(purchase, settings, client):
     assert response.url == "https://sandbox.zarinpal.com/pg/StartPay/" + authority
     attempt = order.payments.get()
     assert attempt.provider == "zarinpal" and attempt.environment == "sandbox"
+    callback = reverse("payments:callback")
+    assert client.get(callback, {"Authority": authority, "Status": "NOK"}).status_code == 200
+    assert transport.call_count == 1
+    assert order.items.get().reservation.state == "active"
+    transport.side_effect = [
+        TimeoutError(),
+        {"data": {"code": 100, "ref_id": 123, "amount": 1}},
+        {"data": {"code": 100, "ref_id": 123}},
+    ]
+    for _ in range(2):
+        assert client.get(callback, {"Authority": authority, "Status": "OK"}).status_code == 200
+        order.refresh_from_db()
+        variant.refresh_from_db()
+        assert order.payment == "pending" and variant.stock == 1
+        assert order.items.get().reservation.state == "active"
+    assert verify(attempt).state == "verified"
     for _ in range(2):
         assert (
             client.get(
@@ -337,6 +354,9 @@ def test_sandbox_shared_lifecycle(purchase, settings, client):
     variant.refresh_from_db()
     assert order.payment == "paid" and variant.stock == 0
     assert order.items.get().reservation.state == "consumed"
+    assert order.history.count() == 2 and transport.call_count == 4
+    settings.PAYMENT_ALLOW_MOCK = False
+    assert not verified_attempts(order_id=order.pk, amount=order.total).exists()
 
 
 @pytest.mark.parametrize("language", ["fa", "en"])
