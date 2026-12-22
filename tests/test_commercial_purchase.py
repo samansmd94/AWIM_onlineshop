@@ -18,13 +18,15 @@ from apps.catalog.models import (
     Attribute,
     AttributeValue,
     Category,
+    CommercialChange,
     Discount,
     Product,
     ProductImage,
     Variant,
 )
 from apps.catalog.services import save_variant, set_status
-from apps.orders.models import Order
+from apps.orders.models import OperationalEvent, Order
+from apps.orders.operations import report
 from apps.payments.models import PaymentAttempt
 from apps.payments.transport import production_transport
 from apps.reviews.models import Review
@@ -42,6 +44,7 @@ from tests.test_zarinpal_production import live_mock as live_mock
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize("language", ["fa", "en"])
 def test_connected_commercial_purchase(client, provider, settings, language):
+    client.defaults["HTTP_X_FORWARDED_PROTO"] = "https"
     assert connection.vendor == "postgresql"
     settings.PAYMENT_MODE = "production"
     settings.PAYMENT_ALLOW_MOCK = False
@@ -151,7 +154,7 @@ def test_connected_commercial_purchase(client, provider, settings, language):
     assert payload["amount"] == 6100 and payload["currency"] == "IRR"
     assert payload["callback_url"] == settings.ZARINPAL_CALLBACK_URL
     callback = reverse("payments:callback")
-    anonymous = Client()
+    anonymous = Client(HTTP_X_FORWARDED_PROTO="https")
     if language == "en":
         reply.read.side_effect = TimeoutError
         assert anonymous.get(callback, {"Authority": AUTHORITY, "Status": "OK"}).status_code == 200
@@ -182,6 +185,12 @@ def test_connected_commercial_purchase(client, provider, settings, language):
     assert attempt.state == "verified" and attempt.reference == "456" and order.payment == "paid"
     assert variant.stock == simple_variant.stock == 2
     assert order.items.filter(reservation__state="consumed").count() == 2
+    sales = CommercialChange.objects.filter(order_id=order.pk, kind="sale")
+    assert sorted(sales.values_list("variant_id", "delta")) == sorted(
+        [(variant.pk, -2), (simple_variant.pk, -2)]
+    )
+    assert OperationalEvent.objects.filter(order=order, kind="simulated").exists()
+    assert report()["sales"]["total"] == order.total
     with override(language):
         assert (
             gettext("Payment was confirmed and the order was placed successfully.")
@@ -201,7 +210,7 @@ def test_connected_commercial_purchase(client, provider, settings, language):
         )
         review = Review.objects.get()
         staff = User.objects.create_superuser("09123456780", password="fixture-password")
-        admin = Client()
+        admin = Client(HTTP_X_FORWARDED_PROTO="https")
         assert (
             admin.post(
                 reverse("admin:login"), {"username": staff.mobile, "password": "fixture-password"}

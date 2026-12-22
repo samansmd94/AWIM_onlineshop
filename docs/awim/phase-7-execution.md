@@ -43,3 +43,9 @@ Reviewed official REST reference, apps/notifications/sms.py, config/settings/sms
 ## 7A.6 payment verification readiness
 
 Reviewed official SDKs and local gateway/transport, callback, service, evidence and adapter. Updated provider-verification.md and tests/test_payments.py plus this log. Isolated uv run --locked pytest -q tests/test_zarinpal*.py tests/test_payment*.py tests/test_commercial_history.py --tb=short passed 84 in 5.00s before and 84 in 5.04s after adding sandbox cancellation, timeout, mismatched amount, reconciliation, duplicate history and commercial exclusion assertions. Overlapping simulated runs. No network sandbox or live acceptance. Preserved baseline. Next 7A.7.
+
+7A.6 checkpoint 9a80d80e7c0c45e12cda5e5c4edd0b17aaae7399.
+
+## 7A.7 connected checkout
+
+Extended tests/test_commercial_purchase.py for HTTPS forwarding, both sale movements, simulated notification and sales totals. Isolated PostgreSQL with temporary Django secrets, testserver origin and temporary media. uv run --locked pytest --ds=config.settings.production -q tests/test_commercial_purchase.py::test_connected_commercial_purchase --tb=short passed Persian and English in 2.53s (2 tests). Used Django client, production settings and intercepted HTTPS transports. Browsing, cart, OTP, shipping, checkout, callback replay, English timeout/reconciliation, confirmation, fulfillment and delivery exercised. No real providers. Overlapping failure/race suite uv run --locked pytest -q tests/test_commercial_purchase.py tests/test_operations.py tests/test_orders.py tests/test_store_settings.py tests/test_payments.py tests/test_zarinpal_production.py tests/test_customer_accounts.py --tb=short passed 186 in 13.40s. No failures or skips. Baseline rechecked. Next 7A.8 backup and recovery.
