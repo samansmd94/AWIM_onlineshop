@@ -3055,3 +3055,15 @@ def test_authoring(page, site, orm, width):
     page.locator('button[name="confirm"]').click()
     expect(page.locator("#id_publication")).to_have_value("draft")
     expect(page.locator("#id_selling_enabled")).not_to_be_checked()
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+def test_operations_overview(page, site, orm, width):
+    from apps.accounts.models import User
+
+    orm(lambda: User.objects.create_superuser("09123456778", password="test-password"))
+    page.set_viewport_size({"width": width, "height": 900})
+    _staff_login(page, site, "09123456778")
+    page.goto(site + reverse("operations"))
+    expect(page.locator("h1")).to_contain_text("عملیات فروشگاه")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")

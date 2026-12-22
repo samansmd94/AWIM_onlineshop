@@ -4229,3 +4229,102 @@ msgstr "دریافت کاتالوگ"
 
 msgid "Preview import"
 msgstr "پیش‌نمایش ورود اطلاعات"
+
+msgid "Internal support note"
+msgstr "یادداشت داخلی پشتیبانی"
+
+msgid "Shipping provider"
+msgstr "شرکت حمل‌ونقل"
+
+msgid "Return request"
+msgstr "درخواست مرجوعی"
+
+msgid "Cancellation request"
+msgstr "درخواست لغو"
+
+msgid "Refund review"
+msgstr "بررسی بازپرداخت"
+
+msgid "Review approved"
+msgstr "تأیید درخواست"
+
+msgid "Review rejected"
+msgstr "رد درخواست"
+
+msgid "Simulated notification"
+msgstr "اعلان شبیه‌سازی‌شده"
+
+msgid "Payment verification review"
+msgstr "بررسی تأیید پرداخت"
+
+msgid "Staff member"
+msgstr "کارمند"
+
+msgid "Request"
+msgstr "درخواست"
+
+msgid "Order operation"
+msgstr "عملیات سفارش"
+
+msgid "Order operations"
+msgstr "عملیات سفارش‌ها"
+
+msgid "From date"
+msgstr "از تاریخ"
+
+msgid "Through date"
+msgstr "تا تاریخ"
+
+msgid "Invalid date range."
+msgstr "بازه تاریخ نامعتبر است."
+
+msgid "Store operations"
+msgstr "عملیات فروشگاه"
+
+msgid "Verification unavailable."
+msgstr "تأیید در دسترس نیست."
+
+msgid "No verified payment for refund review."
+msgstr "پرداخت تأییدشده‌ای برای بررسی بازپرداخت وجود ندارد."
+
+msgid "Verified production sales only"
+msgstr "فقط فروش واقعی با پرداخت تأییدشده"
+
+msgid "Filter"
+msgstr "فیلتر"
+
+msgid "Paid orders"
+msgstr "سفارش‌های پرداخت‌شده"
+
+msgid "Top products by units"
+msgstr "پرفروش‌ترین محصولات بر اساس تعداد"
+
+msgid "Units by current category"
+msgstr "تعداد فروش بر اساس دسته فعلی"
+
+msgid "Current queues include simulated activity"
+msgstr "صف‌های فعلی شامل فعالیت شبیه‌سازی‌شده نیز هستند"
+
+msgid "Awaiting fulfillment"
+msgstr "در انتظار آماده‌سازی"
+
+msgid "Missing gallery or item"
+msgstr "فاقد تصویر یا قلم کالا"
+
+msgid "Pending payment review"
+msgstr "در انتظار بررسی پرداخت"
+
+msgid "Internal decisions do not issue refunds or change order status."
+msgstr "تصمیم داخلی باعث بازپرداخت وجه یا تغییر وضعیت سفارش نمی‌شود."
+
+msgid "Confirm simulated verification"
+msgstr "استعلام شبیه‌سازی‌شده را تأیید می‌کنم"
+
+msgid "Verify"
+msgstr "استعلام"
+
+msgid "Review return and refund requests"
+msgstr "بررسی درخواست‌های مرجوعی و بازپرداخت"
+
+msgid "Recheck simulated payments"
+msgstr "استعلام مجدد پرداخت‌های شبیه‌سازی‌شده"

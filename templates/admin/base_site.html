@@ -1,3 +1,4 @@
 {% extends "admin/base_site.html" %}
-{% load static %}
+{% load static i18n %}
 {% block extrahead %}{{ block.super }}<link rel="icon" href="{% static 'awim/brand/icons/favicon.ico' %}">{% endblock %}
+{% block userlinks %}{% if perms.orders.view_order and perms.payments.view_paymentattempt %}<a href="{% url 'operations' %}">{% translate "Store operations" %}</a> / {% endif %}{{ block.super }}{% endblock %}

@@ -10,6 +10,7 @@ from django.views.i18n import JavaScriptCatalog, set_language
 from apps.accounts.forms import StaffAuthenticationForm
 from apps.catalog.seo import robots, sitemap
 from apps.catalog.views import home
+from apps.orders.operations import dashboard, desk
 from config.health import live, ready
 
 admin.site.login_form = StaffAuthenticationForm
@@ -38,6 +39,8 @@ urlpatterns = [
     path("payments/", include("apps.payments.urls")),
     path("cart/", include("apps.cart.urls")),
     path("wishlist/", include("apps.wishlist.urls")),
+    path("admin/operations/", admin.site.admin_view(dashboard), name="operations"),
+    path("admin/operations/<int:pk>/", admin.site.admin_view(desk), name="order-desk"),
     path("admin/", admin.site.urls),
     path("account/reviews/", include("apps.reviews.urls")),
     path("account/", include("apps.accounts.urls")),

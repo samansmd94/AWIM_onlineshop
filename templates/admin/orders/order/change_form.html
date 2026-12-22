@@ -1,0 +1,2 @@
+{% extends "admin/change_form.html" %}{% load i18n %}
+{% block object-tools-items %}{{ block.super }}{% if perms.orders.view_operationalevent and perms.payments.view_paymentattempt %}<li><a href="{% url 'order-desk' original.pk %}">{% translate "Order operations" %}</a></li>{% endif %}{% endblock %}

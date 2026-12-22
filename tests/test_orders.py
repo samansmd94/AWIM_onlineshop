@@ -796,7 +796,11 @@ def test_history_migration_reverse_reapply(merchandise):
             *current_function[:2],
             f"{header}$function${prior_body}$function${footer}",
         )
-        assert catalog() == (before_catalog - intended - {current_function}) | {restored_function}
+        event_schema = {row for row in before_catalog if row[1].startswith("orders_operationalev")}
+        assert ("r", "orders_operationalevent", "") in event_schema
+        assert catalog() == (before_catalog - intended - event_schema - {current_function}) | {
+            restored_function
+        }
         assert Order.objects.filter(pk=order.pk).exists()
         assert Variant.objects.filter(pk=variant.pk).exists()
     finally:

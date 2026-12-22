@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}{% load i18n storefront %}
+{% block content %}
+<p>{{ now }}</p>
+<div class="module"><h2>{% translate "Verified production sales only" %}</h2>
+<form method="get">{{ dates.as_p }}<button>{% translate "Filter" %}</button></form>
+{% if sales %}<p>{% translate "Paid orders" %} {{ sales.count|fa_number }} · {% translate "Final amount" %} {{ sales.total|toman }} {% translate "Toman" %} · {% translate "Shipping cost" %} {{ sales.shipping|toman }} {% translate "Toman" %}</p>
+<h3>{% translate "Top products by units" %}</h3>
+{% for item in products %}<p>{{ item.snapshot__title }} · {{ item.units|fa_number }}</p>{% endfor %}
+<h3>{% translate "Units by current category" %}</h3>
+{% for item in categories %}<p>{{ item.variant__product__primary_category__name|default:"—" }} · {{ item.units|fa_number }}</p>{% endfor %}{% endif %}</div>
+<div class="module"><h2>{% translate "Current queues include simulated activity" %}</h2>
+<p><a href="{% url 'admin:orders_order_changelist' %}">{% translate "Awaiting fulfillment" %} {{ pending|fa_number }}</a></p>
+{% for label,n in statuses %}{{ label }} {{ n|fa_number }} · {% endfor %}
+{% if stock %}<p><a href="{% url 'admin:catalog_variant_changelist' %}">{% translate "Purchasable stock" %} {{ stock.available|fa_number }} · {% translate "Low stock" %} {{ stock.low|fa_number }} · {% translate "Out of stock" %} {{ stock.out|fa_number }}</a></p>
+<p><a href="{% url 'admin:catalog_product_changelist' %}?status__exact=draft">{% translate "Draft" %} {{ drafts|fa_number }}</a> · {% translate "Missing gallery or item" %} {{ incomplete|fa_number }} · <a href="{% url 'admin:catalog_product_changelist' %}?english=missing">{% translate "Translation needed" %} {{ missing|fa_number }}</a></p>{% endif %}
+{% if perms.reviews.view_review %}<p><a href="{% url 'admin:reviews_review_changelist' %}">{% translate "Pending approval" %} {{ reviews|fa_number }}</a></p>{% endif %}
+<a href="{% url 'admin:payments_paymentattempt_changelist' %}">{% translate "Pending payment review" %} {{ unresolved|fa_number }}</a>
+{% for a in attempts %}<p><a href="{% url 'admin:orders_order_change' a.order_id %}">{{ a.order }}</a> · {{ a.get_state_display }} · {{ a.response_code }} {% if perms.orders.view_operationalevent %}<a href="{% url 'order-desk' a.order_id %}">{% translate "Order operations" %}</a>{% endif %}</p>{% endfor %}</div>
+{% endblock %}

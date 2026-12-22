@@ -4,6 +4,7 @@ from django.utils.translation import gettext as _
 
 from apps.cart.services import ShoppingError
 from apps.catalog.models import Product, Variant
+from apps.notifications.orders import notify
 from apps.orders.models import InventoryReservation, Order, OrderStatusHistory
 
 from .gateway import RequestRejected, Result, configured_provider, gateway
@@ -186,12 +187,13 @@ def _finalize(attempt, result):
                     reservation.save(update_fields=["state"])
                 order.payment = "paid"
                 order.save(update_fields=["payment"])
-                OrderStatusHistory.objects.create(
+                event = OrderStatusHistory.objects.create(
                     order=order,
                     previous=order.fulfillment,
                     current=order.fulfillment,
                     reason=_("Payment was confirmed and the order was placed successfully."),
                 )
+                notify(event)
             else:
                 attempt.state = "reconcile"
                 attempt.failure = "پرداخت تأیید شد؛ تکمیل موجودی امکان‌پذیر نیست."

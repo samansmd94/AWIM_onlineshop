@@ -137,3 +137,49 @@ class OrderStatusHistory(models.Model):
     current = models.CharField(max_length=12)
     reason = models.CharField(max_length=200)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class OperationalEvent(models.Model):
+    class Kind(models.TextChoices):
+        NOTE = "note", _("Internal support note")
+        CARRIER = "carrier", _("Shipping provider")
+        RETURN = "return", _("Return request")
+        CANCEL = "cancel", _("Cancellation request")
+        REFUND = "refund", _("Refund review")
+        APPROVE = "approve", _("Review approved")
+        REJECT = "reject", _("Review rejected")
+        SIMULATED = "simulated", _("Simulated notification")
+        CHECK = "check", _("Payment verification review")
+
+    order = models.ForeignKey(Order, on_delete=models.PROTECT, verbose_name=_("Order"))
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        on_delete=models.PROTECT,
+        verbose_name=_("Staff member"),
+    )
+    kind = models.CharField(_("Operation"), max_length=16, choices=Kind)
+    note = models.CharField(_("Internal note"), max_length=500)
+    payment_reference = models.CharField(_("Gateway identifier"), max_length=100, blank=True)
+    request = models.OneToOneField(
+        "self",
+        null=True,
+        on_delete=models.PROTECT,
+        related_name="decision",
+        verbose_name=_("Request"),
+    )
+    key = models.CharField(max_length=100, unique=True, default=uuid.uuid4, editable=False)
+    created_at = models.DateTimeField(_("Time created"), auto_now_add=True)
+
+    class Meta:
+        ordering = ("-pk",)
+        verbose_name = _("Order operation")
+        verbose_name_plural = _("Order operations")
+        default_permissions = ("view", "add")
+        permissions = [
+            ("decide_request", "Review return and refund requests"),
+            ("recheck_payment", "Recheck simulated payments"),
+        ]
+
+    def __str__(self):
+        return f"{self.order.reference} · {self.get_kind_display()}"

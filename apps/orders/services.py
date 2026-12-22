@@ -16,6 +16,7 @@ from apps.cart.models import CartItem
 from apps.cart.services import ShoppingError, eligible
 from apps.catalog.models import Product, Variant
 from apps.catalog.services import effective_price
+from apps.notifications.orders import notify
 from apps.payments.evidence import verified_attempts
 from apps.shipping.services import lock_configuration
 from apps.shipping.services import quote as shipping_quote
@@ -172,9 +173,10 @@ def create_order(user, address_id, token, expected):
             item=item, variant_id=row["variant"], quantity=row["quantity"], expires_at=expiry
         )
     CartItem.objects.filter(cart__customer=user, variant_id__in=ids).delete()
-    OrderStatusHistory.objects.create(
+    event = OrderStatusHistory.objects.create(
         order=order, actor=user, previous="", current="pending", reason="ثبت سفارش"
     )
+    notify(event)
     return order
 
 
@@ -202,13 +204,14 @@ def release(order_id, actor=None, *, expired=False):
     InventoryReservation.objects.filter(item__order=order, state="active").update(
         state="expired" if expired else "released"
     )
-    OrderStatusHistory.objects.create(
+    event = OrderStatusHistory.objects.create(
         order=order,
         actor=actor,
         previous="pending",
         current=order.fulfillment,
         reason="انقضای رزرو" if expired else "لغو سفارش",
     )
+    notify(event)
     return order
 
 
@@ -237,7 +240,8 @@ def advance_fulfillment(order_id, actor, target):
     previous = order.fulfillment
     order.fulfillment = target
     order.save(update_fields=["fulfillment"])
-    OrderStatusHistory.objects.create(
+    event = OrderStatusHistory.objects.create(
         order=order, actor=actor, previous=previous, current=target, reason="تغییر وضعیت توسط مدیر"
     )
+    notify(event)
     return order
