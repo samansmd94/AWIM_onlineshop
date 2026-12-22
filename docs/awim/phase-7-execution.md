@@ -9,3 +9,13 @@ Branch feature/v2-motion-marketplace, expected origin and afaf3710cd304410110d9a
 Read-only repeatable-read green_jewelry cluster 7714222304223326245. Original 39-table SHA256 2fe439c8570b83268e23c6797375265bc3028e2820ce7572f9bf9922f5b20230. 507 media SHA256 99f5b5832cbcb0a4d7bbbee498b420e90bb3b293fe1aa536c2157f6bdf9f477e. Six new tables empty, 8 active roots, 39 published, 5 archived, 0 draft, 44 parents, none selling, 27 variants, 45 images. #303 published disabled preview and #305 absent. Orders/items/attempts/reservations/history 17/18/16/18/41. Four historical audit SHA1 values matched phase-6-execution.md. Recheck before commits. No development writes.
 
 Next 7A.2 deployment package, 7A.3 security, 7A.4 isolated verification, 5–7 provider and purchase evidence, 8 recovery, 9 monitoring, 10 full verification, 11 handoff. Resolve full checkpoint hashes via git log and record at the next update.
+
+## Continuation after 7A.1
+
+Verified local audit checkpoint 357d53e120e67a606ec2927d276c64dcf09a6c3d on feature/v2-motion-marketplace, parent afaf3710cd304410110d9ace092064a41fe65444. Only the two audit documents were committed. The index was empty and only the four protected historical audits were untracked. Include this continuation note in the next scoped checkpoint.
+
+Resume at 7A.2. Read AGENTS.md, the Phase 7A master authorization (attachment 5fb9a57e-7087-4b7f-8027-6d2e812c0ce6), this log and phase-7.md. Check HEAD, working tree and preservation baseline. Preserve the Stage 3 rehearsal and start the portable deployment package with a separate non-superuser application role. Use isolated volumes and loopback only. No deployment, real provider calls or development data changes. Keep external approval gates pending. Stages 7A.2 through 7A.11 remain open.
+
+## 7A.2 deployment package
+
+Owner accepted 7A.1. Added compose.awim.yaml, deploy/release/{Dockerfile,init.sql,grants.sql,verify.sql,nginx.conf.in}, production-configuration.md and this log. See production-configuration.md for executed build, Compose, SQL and HTTPS commands. Isolated project awim7a357d53e, image awim-local:7a2. Fresh migration exited 0, 475 static files collected. Disabled the unused Gunicorn control socket after a read-only filesystem error. Repeated migration succeeded, recreated app started cleanly. Django check and migrate --check passed. SQL privilege checks and rolled-back session CRUD passed. Verified schema tables owned by awim_owner, runtime non-superuser, five named history guards enabled. HTTPS readiness and Admin CSS succeeded, HTTP returned 308. Stage 3 unchanged. No external operations. Original database identity, business and media digests and audit hashes matched. Next 7A.3 configuration validation and restricted staging.

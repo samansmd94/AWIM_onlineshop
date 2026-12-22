@@ -1,0 +1,116 @@
+name: awim-rehearsal
+x-env: &env
+  DJANGO_SECRET_KEY: ${AWIM_SECRET:?required}
+  OTP_DIGEST_SECRET: ${AWIM_OTP:?required}
+  DJANGO_ALLOWED_HOSTS: ${AWIM_HOST:?required}
+  DJANGO_CSRF_TRUSTED_ORIGINS: https://${AWIM_HOST}:${AWIM_PORT:-9443}
+  DJANGO_TRUST_UNIX_PROXY: "1"
+  PUBLIC_INDEXING_ENABLED: "0"
+  POSTGRES_DB: awim
+  POSTGRES_HOST: db
+x-server: &server
+  image: ${AWIM_IMAGE:?required}
+  networks: [private]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    networks: [private]
+    environment:
+      POSTGRES_DB: awim
+      POSTGRES_PASSWORD: ${AWIM_BOOTSTRAP:?required}
+      AWIM_OWNER_PASSWORD: ${AWIM_OWNER:?required}
+      AWIM_RUNTIME_PASSWORD: ${AWIM_RUNTIME:?required}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./deploy/release/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "awim"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *server
+    environment:
+      <<: *env
+      POSTGRES_USER: awim_owner
+      POSTGRES_PASSWORD: ${AWIM_OWNER}
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - assets:/app/staticfiles
+      - ./deploy/release/grants.sql:/grants.sql:ro
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py shell -c "from django.db import connection; connection.cursor().execute(open('/grants.sql').read())"
+        python manage.py collectstatic --noinput
+  app:
+    <<: *server
+    environment:
+      <<: *env
+      POSTGRES_USER: awim_runtime
+      GUNICORN_CMD_ARGS: "--no-control-socket"
+      POSTGRES_PASSWORD: ${AWIM_RUNTIME}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      db: {condition: service_healthy}
+    volumes:
+      - socket:/run/gj
+      - assets:/app/staticfiles:ro
+      - uploads:/app/media
+    restart: unless-stopped
+    stop_grace_period: 45s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(3); s.connect('/run/gj/gunicorn.sock'); s.sendall(b'GET /health/ready/ HTTP/1.1\\r\\nHost: ${AWIM_HOST}\\r\\nX-Forwarded-Proto: https\\r\\nConnection: close\\r\\n\\r\\n'); assert b' 200 ' in s.recv(256).split(b'\\r\\n')[0]"]
+      interval: 4s
+      timeout: 5s
+      retries: 6
+  proxy:
+    image: nginx:stable
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [edge]
+    ports:
+      - "127.0.0.1:${AWIM_PORT:-9443}:8443"
+      - "127.0.0.1:${AWIM_HTTP:-9080}:8080"
+    environment:
+      AWIM_HOST: ${AWIM_HOST}
+      AWIM_PORT: ${AWIM_PORT:-9443}
+    volumes:
+      - ./deploy/release/nginx.conf.in:/template:ro
+      - ${AWIM_CERTS:?required}:/certs:ro
+      - socket:/run/gj:ro
+      - uploads:/app/media:ro
+      - assets:/app/staticfiles:ro
+    depends_on:
+      app: {condition: service_healthy}
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        envsubst '$$AWIM_HOST $$AWIM_PORT' < /template > /tmp/nginx.conf
+        exec nginx -c /tmp/nginx.conf -g 'daemon off;'
+    healthcheck:
+      test: ["CMD", "nginx", "-t", "-c", "/tmp/nginx.conf"]
+      interval: 10s
+      timeout: 4s
+      retries: 3
+volumes:
+  data:
+  uploads:
+  assets:
+  socket:
+networks:
+  private: {internal: true}
+  edge:

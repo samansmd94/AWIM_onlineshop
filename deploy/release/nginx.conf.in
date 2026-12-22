@@ -1,0 +1,56 @@
+worker_processes auto;
+error_log /dev/stderr warn;
+pid /tmp/nginx.pid;
+events { worker_connections 1024; }
+http {
+    client_body_temp_path /tmp/body;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+    server_tokens off;
+    sendfile on;
+    client_max_body_size 12m;
+    upstream django { server unix:/run/gj/gunicorn.sock; }
+    server {
+        listen 8080 default_server;
+        if ($host != ${AWIM_HOST}) { return 421; }
+        server_name _;
+        return 308 https://${AWIM_HOST}:${AWIM_PORT}$request_uri;
+    }
+    server {
+        listen 8443 ssl default_server;
+        server_name ${AWIM_HOST};
+        ssl_certificate /certs/cert.pem;
+        ssl_certificate_key /certs/key.pem;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        if ($host != ${AWIM_HOST}) { return 421; }
+        location /static/ {
+            alias /app/staticfiles/;
+            expires 1h;
+            add_header X-Content-Type-Options nosniff always;
+        }
+        location /media/ {
+            if ($uri !~* "\.(webp|jpe?g|png)$") { return 404; }
+            alias /app/media/;
+            types { image/webp webp; image/jpeg jpg jpeg; image/png png; }
+            default_type application/octet-stream;
+            add_header X-Content-Type-Options nosniff always;
+            add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+        }
+        location / {
+            proxy_pass http://django;
+            proxy_set_header Host ${AWIM_HOST}:${AWIM_PORT};
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-Host "";
+            proxy_set_header X-Forwarded-Port "";
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header Forwarded "";
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 35s;
+        }
+    }
+}
