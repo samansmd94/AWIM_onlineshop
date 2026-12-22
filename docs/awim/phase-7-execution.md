@@ -49,3 +49,9 @@ Reviewed official SDKs and local gateway/transport, callback, service, evidence 
 ## 7A.7 connected checkout
 
 Extended tests/test_commercial_purchase.py for HTTPS forwarding, both sale movements, simulated notification and sales totals. Isolated PostgreSQL with temporary Django secrets, testserver origin and temporary media. uv run --locked pytest --ds=config.settings.production -q tests/test_commercial_purchase.py::test_connected_commercial_purchase --tb=short passed Persian and English in 2.53s (2 tests). Used Django client, production settings and intercepted HTTPS transports. Browsing, cart, OTP, shipping, checkout, callback replay, English timeout/reconciliation, confirmation, fulfillment and delivery exercised. No real providers. Overlapping failure/race suite uv run --locked pytest -q tests/test_commercial_purchase.py tests/test_operations.py tests/test_orders.py tests/test_store_settings.py tests/test_payments.py tests/test_zarinpal_production.py tests/test_customer_accounts.py --tb=short passed 186 in 13.40s. No failures or skips. Baseline rechecked. Next 7A.8 backup and recovery.
+
+7A.7 checkpoint 0387defaa8759701aee7b46eb8e46c2d9e082424.
+
+## 7A.8 recovery
+
+Added deploy/release/recovery.sh, retention.py and backup-restoration.md. See guide for commands. Isolated backup 20261222T180859Z completed in 1.457s. Restored to new awimrestore357d53ea in 25.308s. SHA256SUMS, inventory comparison, migration check, runtime verification, validated FKs, linked verified payment, sale movement, both linked images and HTTPS readiness passed. Four isolated files including two earlier orphan candidates. Applied one-worker override, confirmed value 1, removed override by running base Compose up -d --wait --no-deps app, HTTPS readiness passed. Retention reported keep. Ruff passed. Full local snapshots, external deduplication and off-site encryption unverified. No development writes. Next 7A.9.
