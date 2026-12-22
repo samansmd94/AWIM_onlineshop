@@ -1,4 +1,5 @@
-{% extends "admin/base_site.html" %}{% load i18n %}
+{% extends "admin/base_site.html" %}{% load static i18n %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "catalog/operations.css" %}">{% endblock %}
 {% block content %}
 <a href="{% url 'admin:orders_order_change' order.pk %}">{% translate "Order" %}</a>
 <p>{% translate "Internal decisions do not issue refunds or change order status." %}</p>

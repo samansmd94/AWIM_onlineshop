@@ -67,3 +67,33 @@ POSTGRES_DB=gj_ops uv run --locked pytest -q tests/test_operations.py tests/brow
 6.5 checkpoint b35d6019d43f48606929053aa380b95f3cecee2b. Store app singleton, revision-only policy administration with separate publication permission, and former slug mapping by ID and creation timestamp. Redirects only to current public targets, current slugs take precedence. New orders and new payment attempts check suspension with a transaction-scoped shared advisory lock. Previously initiated verification remains active. Contact information and announcements use escaped text. No credentials stored. Existing cookie-selected languages share public paths. Separate English /en/ paths would require an explicit routing migration, distinct canonical paths, switcher changes and reciprocal hreflang. Deferred to owner decision, no invented alternates.
 
 POSTGRES_DB=gj_store uv run --locked pytest -q --ignore=tests/browser --tb=short initially 565 passed, two failures in 57.67s. Corrected missing Product import and removed unused listing option prefetch to retain query limit. POSTGRES_DB=gj_store_ui uv run --locked pytest -q tests/test_store_settings.py tests/browser --browser-channel chrome -k 'store_settings or bilingual_header or mobile_language' --tb=short passed 6, 85 deselected in 11.86s. POSTGRES_DB=gj_store uv run --locked pytest -q tests/test_store_settings.py tests/test_storefront.py tests/test_orders.py tests/test_payments.py --tb=short passed 127 in 11.66s. Reviewed and applied store 0001 after isolated tests. Three empty tables, original business and media SHA256 matched, no store information invented. Reversal drops settings and revision history so export before any authorized reversal. Django, migration, Ruff, msgfmt and Git checks passed. Next sections 44–49 integrated verification.
+
+## Phase 6.7 verification
+
+6.6 checkpoint ee79966479c768adc3d718bb6f5b5e28a01b81ad. See phase-6-security.md and phase-6-performance.md. Changed inventory filtering and unsorted listing selection, bounded CSV reads, added ticket integrity and browser confirmation tests, Persian digits, preview price unit and operational controls. Catalog CSV regression passed 4 in 1.69s after prefetch changes. First integrated cycle passed 568 non-browser in 79.99s and 88 Chrome in 154.42s. Two additional CSV browser cases passed in 4.99s, 88 deselected. These overlap the final cycle.
+
+Targeted diagnostic POSTGRES_DB=gj_phase6_notices uv run --locked pytest -qs tests/browser --browser-channel chrome -k 'operations_overview or authoring or bilingual_header' --tb=short passed 6 twice, 82 deselected, in 17.24 and 15.64s. Four messages classified as Django RelatedObjectLookups.js zero-based 214 unload policy, no static errors or page exceptions in this sample. Temporary console classification removed and file verified unchanged. Eight isolated screenshots at /private/tmp/awim-phase6-evidence outside Git. Synthetic staff, white fixture image and no real transactions.
+
+Final commands after refinements
+
+```sh
+uv lock --check
+npm ci --dry-run --offline --ignore-scripts --no-audit
+npm run build
+uv run --locked manage.py compilemessages -l fa --verbosity 0
+uv run --locked manage.py check
+uv run --locked manage.py makemigrations --check --dry-run
+uv run --locked manage.py migrate --check
+uv run --locked manage.py showmigrations store catalog orders
+uv run --locked ruff check
+uv run --locked ruff format --check
+for f in locale/fa/LC_MESSAGES/*.po; do msgfmt --check "$f" -o /dev/null; done
+git diff --check
+node --test tests/*.cjs
+POSTGRES_DB=gj_phase6_final uv run --locked pytest -q --ignore=tests/browser --tb=short
+AWIM_PHASE6_SCREENSHOTS=/private/tmp/awim-phase6-evidence POSTGRES_DB=gj_phase6_browser uv run --locked pytest -q tests/browser --browser chromium --browser-channel chrome --tb=short
+```
+
+All passed. Ruff 226 files formatted. No pending migrations. JS 5 in 63.32 ms. PostgreSQL 568 in 81.12s. Chrome 90 in 155.94s. No skips, failures or deselections in final suites. Benchmark separate. No live calls.
+
+Read-only green_jewelry cluster 7714222304223326245 rechecked after final suites. Original 39-table SHA256 and 507-file SHA256 match the initial hashes above. Six added tables empty. Existing image English field empty. Expected migration metadata and permissions are separate. Eight active roots, 44 parents, 39 published, five archived, no drafts or selling-enabled items, 27 variants and 45 image rows. #303 AWIM-REAL-PRANCE-MUG921K published disabled preview with one image. #305 absent. Orders/items/reservations/history/attempts/mock receipts remain 17/18/18/41/16/13. Audit SHA1 d10 3afeb68b6b50a4162d8afcde5c370b4734af1b24, d7 85873d460af53f9d89217fafd2b0bf9877d46e95, d8 and d9 a0e35db0cd510da3e70442f30c711dd2bc157459. Next 6.8 documentation for owner review.

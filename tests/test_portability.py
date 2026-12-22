@@ -109,3 +109,22 @@ def test_rollback(staff, row):
     assert execute(staff, page).status_code == 200
     assert list(Variant.objects.values_list("sku", flat=True)) == ["SECOND"]
     assert CommercialChange.objects.count() == 1
+
+
+def test_ticket_integrity(staff, row):
+    from unittest.mock import patch
+
+    from django.test import Client
+
+    url = reverse("admin:catalog_product_csv")
+    response = preview(staff, row)
+    ticket = response.context["ticket"]
+    data = {"ticket": ticket, "confirm": "yes"}
+    assert staff.post(url, {**data, "ticket": ticket + "x"}).status_code == 200
+    other = User.objects.create_superuser("09123456770", password="another-password")
+    client = Client()
+    client.post(reverse("admin:login"), {"username": other.mobile, "password": "another-password"})
+    assert client.post(url, data).status_code == 403
+    with patch("django.core.signing.time.time", return_value=4102444800):
+        assert staff.post(url, data).status_code in {200, 302}
+    assert not Product.objects.exists()

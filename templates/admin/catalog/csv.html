@@ -1,9 +1,10 @@
-{% extends "admin/base_site.html" %}{% load i18n %}
+{% extends "admin/base_site.html" %}{% load i18n storefront static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "catalog/operations.css" %}">{% endblock %}
 {% block content %}
 {% if ticket %}
 <p>{% translate "Review all changes. New products will be drafts with selling disabled." %} {{ reason }}</p>
-<table><thead><tr><th>SKU</th><th>{% translate "Previous price" %}</th><th>{% translate "Previous stock" %}</th><th>{% translate "Price (Toman)" %}</th><th>{% translate "Stock" %}</th><th>{% translate "Product" %}</th></tr></thead>
-<tbody>{% for line in summary %}<tr>{% for cell in line %}<td>{{ cell|default_if_none:"—" }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<div class="results"><table><thead><tr><th>{% translate "Item identifier" %}</th><th>{% translate "Previous price" %}</th><th>{% translate "Previous stock" %}</th><th>{% translate "Price (Toman)" %}</th><th>{% translate "Stock" %}</th><th>{% translate "Product" %}</th></tr></thead>
+<tbody>{% for line in summary %}<tr>{% for cell in line %}<td>{% if forloop.first or forloop.last %}{{ cell }}{% else %}{{ cell|default_if_none:"—"|fa_number }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
 <details><summary>{% translate "Submitted content" %}</summary>{% for row in rows %}<dl>{% for field,value in row.items %}<dt dir="ltr">{{ field }}</dt><dd dir="auto">{{ value }}</dd>{% endfor %}</dl>{% endfor %}</details>
 <form method="post">{% csrf_token %}<input type="hidden" name="ticket" value="{{ ticket }}"><button name="confirm" value="yes">{% translate "Confirm import" %}</button> <a href=".">{% translate "Cancel" %}</a></form>
 {% else %}

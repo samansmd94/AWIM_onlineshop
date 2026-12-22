@@ -1,0 +1,11 @@
+#content-main, #content { overflow-wrap: anywhere; }
+#content .results { overflow-x: auto; }
+#content form { margin-block: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+#content form p { margin: 0; }
+#content input:not([type=checkbox]), #content select { max-width: 100%; min-height: 40px; box-sizing: border-box; }
+#content label { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; max-width: 100%; }
+#content button { background: var(--button-bg); color: var(--button-fg); border: 0; border-radius: 4px; padding: .65rem 1rem; font: inherit; cursor: pointer; min-height: 44px; }
+#content button:hover { background: var(--button-hover-bg); }
+#content :focus-visible { outline: 2px solid var(--link-fg); outline-offset: 3px; }
+#content .module { padding-bottom: 1rem; }
+#content summary { cursor: pointer; padding-block: .75rem; }

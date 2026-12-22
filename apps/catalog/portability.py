@@ -6,9 +6,10 @@ from io import StringIO
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Prefetch, prefetch_related_objects
 from django.utils.translation import gettext as _
 
-from apps.orders.services import reserved
+from apps.orders.services import with_reserved
 
 from .models import AttributeValue, Category, Product, Specification, Variant
 from .services import adjust_stock, assign_parent_sku, save_variant, sku_code
@@ -60,9 +61,14 @@ def export(products):
     output = StringIO(newline="")
     writer = csv.writer(output)
     writer.writerow(FIELDS)
-    for p in products:
-        specs = ids(p.specification_set.values_list("value_id", flat=True))
-        images = ids(p.images.values_list("pk", flat=True))
+    products = (
+        products.prefetch_related(None)
+        .select_related("primary_category")
+        .prefetch_related("specification_set", "images", "variants__values")
+    )
+    for p in products.iterator(chunk_size=500):
+        specs = ids(x.value_id for x in p.specification_set.all())
+        images = ids(x.pk for x in p.images.all())
         for v in p.variants.all():
             writer.writerow(
                 map(
@@ -77,7 +83,7 @@ def export(products):
                         p.primary_category.slug,
                         *[getattr(p, k) for k in TEXT],
                         specs,
-                        ids(v.values.values_list("pk", flat=True)),
+                        ids(x.pk for x in v.values.all()),
                         v.price,
                         v.stock,
                         images,
@@ -142,6 +148,28 @@ def plan(rows, *, actor, execute=False, batch="", reason="", expected=None):
     saved = {p.pk: p for p in query}
     if execute:
         list(Variant.objects.filter(product_id__in=existing).order_by("pk").select_for_update())
+    prefetch_related_objects(
+        list(saved.values()),
+        "specification_set",
+        "images",
+        "discounts__variants",
+        Prefetch(
+            "variants", queryset=with_reserved(Variant.objects.all()).prefetch_related("values")
+        ),
+    )
+    items = {v.pk: v for p in saved.values() for v in p.variants.all()}
+    categories = Category.objects.select_for_update() if execute else Category.objects
+    by_slug = {
+        c.slug: c for c in categories.filter(slug__in={r["category"] for r in rows}).order_by("pk")
+    }
+    refs = {}
+
+    def values(row, field):
+        k = (field, row[field])
+        if k not in refs:
+            refs[k] = references(row[field], field, execute)
+        return refs[k]
+
     for i, r in enumerate(rows, 2):
         try:
             key = r["parent_sku"]
@@ -151,11 +179,10 @@ def plan(rows, *, actor, execute=False, batch="", reason="", expected=None):
             seen.add(sku)
             simple = r["kind"] == "simple"
             require(r["kind"] in ("simple", "variable") and simple == (key == sku), "kind")
-            categories = Category.objects.select_for_update() if execute else Category.objects
-            category = categories.filter(slug=r["category"]).first()
+            category = by_slug.get(r["category"])
             require(category and category.hierarchy_active(), "category")
-            specs = references(r["specifications"], "specifications", execute)
-            options = references(r["options"], "options", execute)
+            specs = values(r, "specifications")
+            options = values(r, "options")
             dimensions = {x.attribute_id for x in options}
             require(simple == bool(not options), "options")
             combo = (key, tuple(x.pk for x in options))
@@ -201,11 +228,10 @@ def plan(rows, *, actor, execute=False, batch="", reason="", expected=None):
                     )
                     require(p.primary_category_id == category.pk, "category")
                     require(
-                        ids(p.specification_set.values_list("value_id", flat=True))
-                        == r["specifications"],
+                        ids(x.value_id for x in p.specification_set.all()) == r["specifications"],
                         "specifications",
                     )
-                    require(ids(p.images.values_list("pk", flat=True)) == r["images"], "images")
+                    require(ids(x.pk for x in p.images.all()) == r["images"], "images")
                     states.append(
                         (
                             p.pk,
@@ -217,7 +243,10 @@ def plan(rows, *, actor, execute=False, batch="", reason="", expected=None):
                     )
                     for field, value in content.items():
                         setattr(p, field, value)
-                p.full_clean()
+                if new:
+                    p.full_clean()
+                else:
+                    p.full_clean(exclude={"primary_category"}, validate_unique=False)
                 products[key] = (p, shared)
             else:
                 p, previous = products[key]
@@ -230,20 +259,22 @@ def plan(rows, *, actor, execute=False, batch="", reason="", expected=None):
                 v = Variant(product=p, sku=sku, price=price, stock=stock)
                 before = (None, None)
             else:
-                v = p.variants.filter(pk=number(r["variant_id"], "variant_id"), sku=sku).first()
+                v = items.get(number(r["variant_id"], "variant_id"))
+                require(v and v.sku == sku and v.product_id == p.pk, "variant_id")
                 require(
-                    v and ids(v.values.values_list("pk", flat=True)) == ids(x.pk for x in options),
+                    v and ids(x.pk for x in v.values.all()) == ids(x.pk for x in options),
                     "variant_id/options",
                 )
-                held = reserved(v.pk)
+                held = v.reserved_count
                 require(stock >= held and (not p.development_preview or not stock), "stock")
                 states.append((v.pk, v.updated_at, v.price, v.stock, held))
                 before = (v.price, v.stock)
                 v.price = price
-                for discount in p.discounts.filter(kind="fixed", value__gte=price):
+                for discount in p.discounts.all():
+                    if discount.kind != "fixed" or discount.value < price:
+                        continue
                     require(
-                        discount.variants.exists()
-                        and not discount.variants.filter(pk=v.pk).exists(),
+                        discount.variants.exists() and v not in discount.variants.all(),
                         "price",
                     )
             summary.append((sku, *before, price, stock, p.title))

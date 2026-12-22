@@ -1013,8 +1013,8 @@ class VariantAdmin(RelatedAdmin, ProtectedAdmin):
         "status",
     )
     list_select_related = ("product",)
-    list_filter = (StockFilter, "active", "product")
-    search_fields = ("sku", "product__title")
+    list_filter = (StockFilter, "active", "product__primary_category")
+    search_fields = ("sku", "product__title", "product__reserved_sku", "=product__id")
     autocomplete_fields = ("product",)
     readonly_fields = ("stock", "reserved_units", "available_units")
 

@@ -108,7 +108,7 @@ class AuthoringAdmin:
                     "variants": variant_options(product, timezone.now()),
                     "gallery": product.images.all(),
                     "cover": display_image(product) or next(iter(product.images.all()), None),
-                    "specifications": product.specification_set.select_related("value__attribute"),
+                    "specifications": product.specification_set.all(),
                 },
             )
         response["X-Robots-Tag"] = "noindex, nofollow, noarchive"

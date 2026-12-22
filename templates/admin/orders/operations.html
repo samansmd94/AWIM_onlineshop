@@ -1,4 +1,5 @@
-{% extends "admin/base_site.html" %}{% load i18n storefront %}
+{% extends "admin/base_site.html" %}{% load static i18n storefront %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "catalog/operations.css" %}">{% endblock %}
 {% block content %}
 <p>{{ now }}</p>
 <div class="module"><h2>{% translate "Verified production sales only" %}</h2>

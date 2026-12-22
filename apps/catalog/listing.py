@@ -82,19 +82,18 @@ def page_products(products, variants, sort, page_number, *, rating=None, preview
     from apps.reviews.services import with_ratings
 
     lowest = variants.filter(product_id=OuterRef("pk")).order_by("listing_price", "pk")
-    selection = Q(listing_min__isnull=False)
+    selection = Q(Exists(lowest))
     if preview is not None:
         selection |= (
             Q(demo_key__startswith=Product.PREVIEW_KEY_PREFIX)
             & ~Q(Exists(Variant.objects.filter(product_id=OuterRef("pk"), active=True)))
             & preview
         )
-    products = products.annotate(listing_min=Subquery(lowest.values("listing_price")[:1])).filter(
-        selection
-    )
+    products = products.filter(selection)
     if rating is not None:
         products = with_ratings(products).filter(rating_average__gte=rating)
     if sort in {"price", "-price"}:
+        products = products.alias(listing_min=Subquery(lowest.values("listing_price")[:1]))
         price_order = F("listing_min")
         products = products.order_by(
             price_order.asc(nulls_last=True)

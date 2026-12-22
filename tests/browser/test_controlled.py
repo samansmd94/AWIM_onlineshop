@@ -1,5 +1,8 @@
 """Isolated PostgreSQL browser regressions; run explicitly with Playwright installed."""
 
+import os
+from pathlib import Path
+
 import pytest
 from django.urls import reverse
 from PIL import Image
@@ -25,6 +28,12 @@ def site(transactional_db, live_server, settings, monkeypatch, tmp_path):
     monkeypatch.setattr(sms, "send_otp", lambda mobile, code: None)
     monkeypatch.setattr(otp.secrets, "randbelow", lambda limit: 1234)
     return live_server.url
+
+
+def capture_phase6(page, name):
+    directory = os.environ.get("AWIM_PHASE6_SCREENSHOTS")
+    if directory:
+        page.screenshot(path=str(Path(directory) / (name + ".png")), animations="disabled")
 
 
 def start(page, site, *, javascript=True):
@@ -2533,6 +2542,7 @@ def test_awim_bilingual_header_resizing_and_localized_home(page, site, orm, lang
     if language == "en":
         page.locator(".desktop-language button[value=en]").click()
     expect(page.locator("html")).to_have_attribute("lang", language)
+    capture_phase6(page, "home-" + language)
     home_label = "Home" if language == "en" else "خانه"
     expect(page.locator('[data-hero-choice="brand"]')).to_have_text(home_label)
     expect(page.locator(".footer-brand img")).to_have_attribute(
@@ -3051,6 +3061,7 @@ def test_authoring(page, site, orm, width):
     page.get_by_text("English", exact=True).click()
     expect(page.locator("html")).to_have_attribute("dir", "ltr")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    capture_phase6(page, f"preview-{width}")
     page.goto(site + duplicate)
     page.locator('button[name="confirm"]').click()
     expect(page.locator("#id_publication")).to_have_value("draft")
@@ -3066,4 +3077,55 @@ def test_operations_overview(page, site, orm, width):
     _staff_login(page, site, "09123456778")
     page.goto(site + reverse("operations"))
     expect(page.locator("h1")).to_contain_text("عملیات فروشگاه")
+    capture_phase6(page, f"operations-{width}")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+def test_csv_confirmed_browser(page, site, orm, width):
+    import csv
+    from io import StringIO
+
+    from apps.accounts.models import User
+    from apps.catalog.models import Category, Product
+    from apps.catalog.portability import FIELDS
+
+    def setup():
+        User.objects.create_superuser("09123456778", password="test-password")
+        Category.objects.create(name="گروه", slug="test-csv")
+
+    orm(setup)
+    page.set_viewport_size({"width": width, "height": 900})
+    _staff_login(page, site, "09123456778")
+    page.goto(site + reverse("admin:catalog_product_csv"))
+    buf = StringIO()
+    writer = csv.DictWriter(buf, FIELDS)
+    writer.writeheader()
+    writer.writerow(
+        dict(
+            category="test-csv",
+            kind="simple",
+            sku="TEST-CSV",
+            parent_sku="TEST-CSV",
+            title="نمونه",
+            slug="test-item",
+            price=250,
+            stock=2,
+        )
+    )
+    page.locator("[name=catalog]").set_input_files(
+        {"name": "items.csv", "mimeType": "text/csv", "buffer": buf.getvalue().encode()}
+    )
+    page.locator("[name=reason]").fill("آزمایش")
+    page.get_by_text("پیش‌نمایش ورود اطلاعات", exact=True).click()
+    expect(page.locator("button[name=confirm]")).to_be_visible()
+    assert not orm(lambda: Product.objects.filter(slug="test-item").exists())
+    capture_phase6(page, f"csv-{width}")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.locator("button[name=confirm]").click()
+    expect(page.locator("#result_list")).to_be_visible()
+    assert orm(
+        lambda: Product.objects.filter(
+            slug="test-item", status="draft", selling_enabled=False
+        ).exists()
+    )
