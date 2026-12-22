@@ -61,3 +61,35 @@ Added deploy/release/recovery.sh, retention.py and backup-restoration.md. See gu
 ## 7A.9 operations
 
 Updated compose.awim.yaml, config/settings/production.py, apps/accounts/otp.py, apps/payments/services.py, deploy/release/nginx.conf.in and production-configuration.md. Added config/operations.py, deploy/release/monitor.sh and tests/test_release_events.py. uv run --locked pytest -q tests/test_release_events.py tests/test_stage3.py tests/test_payments.py tests/test_kavenegar.py --tb=short passed 98 in 4.43s. Built awim-local:7a9 with same Dockerfile and restarted rehearsal with startup migration gate. CERT_WARNING_SECONDS=3600 bash deploy/release/monitor.sh passed with short-lived local certificate, no outstanding payment states. HTTPS HEAD readiness 200, correlation matched logs without query marker. Gunicorn dropped HEAD body with a notice. Prefer GET for probes. Hosted alerts pending. Development preservation rechecked. Next 7A.10.
+
+7A.9 checkpoint 6adab3fbbe8dd96ce91ac9875898824c5f13c6fc.
+
+## 7A.10 integrated release evidence
+
+Updated scripts/verification/phase6_performance.py, deploy/release/recovery.sh, backup-restoration.md and this log. Added phase-7a-performance.md for benchmark table and targeted security review. Docker release UID 10001 in both app and proxy. HTTPS GET with django_language=fa and en returned matching Content-Language, product WebP returned 200. Password-based staff login, dashboard, product list and admin index returned expected 302/200 with container Django client inside rolled-back fixture transaction. Restarted proxy and app and verified readiness, both orders and linked media. DEBUG false, trusted origin matched, cookies secure, provider networks off. Deployment check still reports W004 only.
+
+Verification PostgreSQL 17 on loopback 15487 used separate test databases with ephemeral credentials. Temporary module isolated_settings imported config.settings.testing and set MEDIA_ROOT to a private temporary directory. For --ds=config.settings.production supplied temporary independent secrets, testserver allowed host, https://testserver CSRF origin, DJANGO_TRUST_UNIX_PROXY=1 and temporary DJANGO_MEDIA_ROOT. Production settings connected purchase rerun passed both cases in 4.32s. Commands below omit private environment initialization.
+
+~~~sh
+POSTGRES_DB=gj_phase6_perf7a uv run --locked pytest --ds=config.settings.production -qs -c pyproject.toml scripts/verification/phase6_performance.py --tb=short
+POSTGRES_DB=awim_tests uv run --locked pytest -q --ignore=tests/browser --tb=short
+POSTGRES_DB=awim_chrome uv run --locked pytest -q tests/browser --browser chromium --browser-channel chrome --tb=short
+uv run --locked manage.py check
+uv run --locked manage.py makemigrations --check --dry-run
+uv run --locked manage.py migrate --check
+uv run --locked ruff check
+uv run --locked ruff format --check
+for f in locale/fa/LC_MESSAGES/*.po; do msgfmt --check "$f" -o /dev/null; done
+git diff --check
+uv lock --check
+npm ci --dry-run --ignore-scripts --offline --no-audit --no-fund
+node --test tests/*.cjs
+~~~
+
+Benchmark passed 1 in 22.67s. First full suites passed 573 in 81.91s, 90 in 158.60s and 5 in 63.254ms. Docker builds performed locked frontend install and npm run build. Later changed recovery to reuse verified unchanged media. Backup 20261222T181705Z completed in 1.215s and shared prior archive inode. Isolated restore awimrestore357d53eb passed in 26.151s. Rolled back image awim-local:7a9 to awim-local:7a2 and verified readiness on both, then stopped restore project. Django, migration, Ruff, translation, whitespace and lock checks passed with final JS 5 in 58.550458ms (group 2.312s). No code changes to development catalog or schema.
+
+After the backup optimization, PostgreSQL rerun 573 passed in 80.10s. Parallel Chrome rerun 89 passed, 1 failed in 163.00s. test_phase7_mock_payment[chromium-success] timed out after 30s during the initial Playwright click stability wait on the OTP submit button before the login POST. No confirmed application cause. uv run --locked pytest -q tests/browser/test_controlled.py::test_phase7_mock_payment --browser chromium --browser-channel chrome --tb=short passed all four variants in 11.20s. No test expectation or timeout changed.
+
+Serial Chrome rerun passed the OTP case but failed test_awim_department_hero_direction_and_brand[chromium-False-en] at image.decode after viewport resize (89 passed, 1 failed, 155.61s). The picture switches sources at 680px. Added synchronization in tests/browser/test_controlled.py without weakening decoding or responsive checks. The first page.wait_for_function experiment timed out in both JS-disabled cases (2 passed, 2 failed in 69.81s). Replaced it with Playwright currentSrc and complete assertions. uv run --locked pytest -q tests/browser/test_controlled.py::test_awim_department_hero_direction_and_brand --browser chromium --browser-channel chrome --tb=short passed 4 in 11.36s. No storefront changes.
+
+Next full Chrome run passed all hero cases but Chrome displayed ERR_NETWORK_IO_SUSPENDED (computer asleep) in test_product_lifecycle[chromium-1366], 89 passed, 1 failed in 165.51s. Final caffeinate -i uv run --locked pytest -q tests/browser --browser chromium --browser-channel chrome --tb=short passed 90 in 161.42s. Ruff check and format --check passed after test synchronization. Final three suites total 668 executions (573 PostgreSQL, 90 Chrome, 5 JS), zero final failures, skips or deselections. Earlier runs and targeted tests excluded. No new application changes after those checks. Stopped the verification projects and test PostgreSQL, retained local volumes. Original business and media digests, audit hashes and identity rechecked. Next 7A.11 documentation and handoff.

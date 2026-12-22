@@ -2873,7 +2873,19 @@ def test_awim_department_hero_direction_and_brand(browser, site, language, javas
                     assert art_box["x"] < copy_box["x"]
                     assert art_box["x"] + art_box["width"] < copy_box["x"] + copy_box["width"]
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
-                assert art.locator("img").first.evaluate(
+                # A picture can still be switching sources after the layout has settled.
+                # Decode the artwork for this viewport, never the previous request.
+                artwork = art.locator("img").first
+                expected_url = artwork.evaluate(
+                    """img => {
+                        const source = img.closest('picture')?.querySelector('source');
+                        return source && matchMedia(source.media).matches
+                            ? new URL(source.srcset, document.baseURI).href : img.src;
+                    }"""
+                )
+                expect(artwork).to_have_js_property("currentSrc", expected_url)
+                expect(artwork).to_have_js_property("complete", True)
+                assert artwork.evaluate(
                     "image => image.decode().then(() => image.naturalWidth > 0)"
                 )
     finally:

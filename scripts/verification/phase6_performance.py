@@ -52,9 +52,13 @@ def test_sizes(settings, tmp_path):
     a = Attribute.objects.create(name="طیف")
     values = [AttributeValue.objects.create(attribute=a, name=str(i)) for i in range(3)]
     actor = User.objects.create_superuser("09123456778", password="bench-password")
-    staff = Client()
+    staff = Client(HTTP_X_FORWARDED_PROTO="https")
     staff.post(reverse("admin:login"), {"username": actor.mobile, "password": "bench-password"})
-    client = Client()
+    client = Client(HTTP_X_FORWARDED_PROTO="https")
+    shopper = Client(HTTP_X_FORWARDED_PROTO="https")
+    from tests.test_shopping import customer
+
+    customer(shopper)
     previous = 0
     for size in (100, 1000, 10000):
         products = Product.objects.bulk_create(
@@ -162,6 +166,11 @@ def test_sizes(settings, tmp_path):
             ("quick", reverse("catalog:quick", args=[p.slug])),
         ]:
             measure(label, lambda url=url: client.get(url))
+        for label, url in [
+            ("cart", reverse("cart:page")),
+            ("checkout", reverse("orders:start")),
+        ]:
+            measure(label, lambda url=url: shopper.get(url))
         for label, url in [
             ("admin", reverse("admin:catalog_product_changelist")),
             ("edit", reverse("admin:catalog_product_change", args=[p.pk])),

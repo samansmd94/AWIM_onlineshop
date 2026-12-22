@@ -27,8 +27,18 @@ backup)
     dc stop proxy app
     db pg_dump -Fc -U awim_owner -d awim --no-acl > "$dir/database.dump"
     db pg_restore -l < "$dir/database.dump" > /dev/null
-    media 'tar -cf - .' > "$dir/media.tar"
     inventory > "$dir/inventory"
+    # Reuse a verified, byte-identical file inventory on the same filesystem.
+    # Skip the first line (database digest) and fall back to a full archive.
+    previous=$(find "$root" -mindepth 1 -maxdepth 1 -type d -name '*Z' | sort | tail -1)
+    if [[ -f "$previous/SHA256SUMS" ]] &&
+       (cd "$previous" && shasum -a 256 -c SHA256SUMS >/dev/null) &&
+       cmp -s <(tail -n +2 "$previous/inventory") <(tail -n +2 "$dir/inventory") &&
+       ln "$previous/media.tar" "$dir/media.tar"; then
+        echo "Reused unchanged media"
+    else
+        media 'tar -cf - .' > "$dir/media.tar"
+    fi
     (cd "$dir" && shasum -a 256 database.dump media.tar inventory > SHA256SUMS)
     mv "$dir" "$root/$stamp"
     echo "Backup complete $stamp. Writers stopped."
