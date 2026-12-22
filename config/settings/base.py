@@ -37,6 +37,7 @@ def postgres_config(*, allow_test_review_payments=False):
 DEBUG = False
 INSTALLED_APPS = [
     "apps.catalog.apps.CatalogConfig",
+    "apps.store.apps.StoreConfig",
     "apps.cart",
     "apps.orders.apps.OrdersConfig",
     "apps.payments.apps.PaymentsConfig",

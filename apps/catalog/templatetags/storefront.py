@@ -64,3 +64,13 @@ def card_sources(image):
     from apps.catalog.renditions import rendition
 
     return ", ".join(f"{url} {w}w" for w in (400, 800) if (url := rendition(image.file, w)))
+
+
+@register.simple_tag(takes_context=True)
+def storefront_settings(context):
+    from apps.store.models import StoreSettings
+
+    request = getattr(context, "request", None)
+    if not request or not request.resolver_match or context.get("private_preview"):
+        return None
+    return StoreSettings.objects.first()

@@ -52,7 +52,11 @@ def metadata(context):
         if product
         else context.get("heading", gettext("AWIM | A world in motion"))
     )
+    store = context.get("store")
+    brand = str(store.display_name) if store else "آویم"
     category = context.get("category")
+    if category and category.display_seo_title:
+        title = category.display_seo_title
     description = (
         strip_tags(
             product.display_seo_description or product.display_summary or product.display_title
@@ -68,6 +72,7 @@ def metadata(context):
         else strip_tags(
             str(
                 context.get("body")
+                or (store and name == "home" and store.display_description)
                 or gettext("%(title)s; AWIM jewelry and accessories collection.") % {"title": title}
             )
         )
@@ -82,13 +87,13 @@ def metadata(context):
                 {
                     "@context": "https://schema.org",
                     "@type": "OnlineStore",
-                    "name": "آویم",
+                    "name": brand,
                     "url": origin,
                 },
                 {
                     "@context": "https://schema.org",
                     "@type": "WebSite",
-                    "name": "آویم",
+                    "name": brand,
                     "url": origin,
                 },
             ]
@@ -110,7 +115,13 @@ def metadata(context):
                     "price": v["price"] * 10,
                     "priceCurrency": "IRR",
                     "availability": "https://schema.org/"
-                    + ("InStock" if v["stock"] else "OutOfStock"),
+                    + (
+                        "InStock"
+                        if v["stock"]
+                        and product.selling_enabled
+                        and not (store and store.suspended)
+                        else "OutOfStock"
+                    ),
                     "sku": v["sku"],
                 }
                 for v in context.get("variants", [])

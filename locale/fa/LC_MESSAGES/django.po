@@ -4328,3 +4328,54 @@ msgstr "بررسی درخواست‌های مرجوعی و بازپرداخت"
 
 msgid "Recheck simulated payments"
 msgstr "استعلام مجدد پرداخت‌های شبیه‌سازی‌شده"
+
+msgid "Store settings"
+msgstr "تنظیمات فروشگاه"
+
+msgid "Store display name"
+msgstr "نام نمایشی فروشگاه"
+
+msgid "Business contact"
+msgstr "راه ارتباطی کسب‌وکار"
+
+msgid "Customer support"
+msgstr "پشتیبانی مشتریان"
+
+msgid "Social network link"
+msgstr "پیوند شبکه اجتماعی"
+
+msgid "Business hours"
+msgstr "ساعت کاری"
+
+msgid "Announcement"
+msgstr "اطلاعیه"
+
+msgid "English announcement"
+msgstr "اطلاعیه انگلیسی"
+
+msgid "Suspend new purchases"
+msgstr "توقف خریدهای جدید"
+
+msgid "Page"
+msgstr "صفحه"
+
+msgid "Persian content"
+msgstr "محتوای فارسی"
+
+msgid "English content"
+msgstr "محتوای انگلیسی"
+
+msgid "Publish this revision"
+msgstr "انتشار این نسخه"
+
+msgid "Policy revision"
+msgstr "نسخه راهنما"
+
+msgid "Policy revisions"
+msgstr "نسخه‌های راهنما و سیاست‌ها"
+
+msgid "Publish store policies"
+msgstr "انتشار سیاست‌های فروشگاه"
+
+msgid "New purchases are temporarily suspended."
+msgstr "امکان خرید جدید به‌طور موقت متوقف شده است."

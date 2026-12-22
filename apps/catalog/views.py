@@ -21,7 +21,7 @@ from .departments import (
     obsolete_jewelry_category,
     presentations,
 )
-from .models import AttributeValue, Category, Specification, Variant, normalized
+from .models import AttributeValue, Category, Product, Specification, Variant, normalized
 from .queries import public_products
 from .services import display_image, effective_price
 from .templatetags.storefront import toman
@@ -40,14 +40,25 @@ def prepared(query, *, variants=None, at=None):
         .prefetch_related(
             "images",
             "discounts__variants",
-            *(("specification_set",) if variants is None else ()),
+            *(
+                (
+                    Prefetch(
+                        "specification_set",
+                        queryset=Specification.objects.select_related("value__attribute"),
+                    ),
+                )
+                if variants is None
+                else ()
+            ),
             Prefetch(
                 "variants",
                 queryset=(
-                    with_reserved(Variant.objects.filter(active=True), at=at)
+                    with_reserved(Variant.objects.filter(active=True), at=at).prefetch_related(
+                        "values__attribute"
+                    )
                     if variants is None
                     else variants
-                ).prefetch_related("values__attribute"),
+                ),
             ),
         )
     )
@@ -418,7 +429,17 @@ def detail(request, slug):
 
         product = get_object_or_404(public_products(), slug=slug)
         return render(request, "reviews/results.html", public_context(request, product))
-    product = get_object_or_404(prepared(public_products()), slug=slug)
+    product = prepared(public_products()).filter(slug=slug).first()
+    if not product:
+        from apps.store.models import FormerSlug
+
+        alias = FormerSlug.objects.filter(slug=slug).first()
+        if alias and not Product.objects.filter(slug=slug).exists():
+            target = get_object_or_404(
+                public_products(), pk=alias.product_id, created_at=alias.original_created_at
+            )
+            return redirect("catalog:detail", slug=target.slug)
+        raise Http404
     at = timezone.now()
     active = list(product.variants.all())
     variants = variant_options(product, at)
@@ -467,9 +488,7 @@ def detail(request, slug):
             "cover": cover,
             "preview": cover_preview,
             "gallery_preview": gallery_preview,
-            "specifications": Specification.objects.filter(product=product).select_related(
-                "value__attribute"
-            ),
+            "specifications": product.specification_set.all(),
             "related": [card(p, at) for p in related],
             **public_context(request, product),
         },
@@ -515,7 +534,16 @@ PAGES = {
 def information(request, slug):
     if slug not in PAGES:
         raise Http404
+    from apps.store.models import PolicyRevision
+
+    from .models import localized_content
+
     title, body = PAGES[slug]
+    revision = PolicyRevision.objects.filter(page=slug, published=True).first()
+    if revision:
+        body = localized_content(revision, "body")
     return render(
-        request, "catalog/info.html", {"heading": title, "body": body, "categories": categories()}
+        request,
+        "catalog/info.html",
+        {"heading": title, "body": body, "revision": revision, "page": slug},
     )

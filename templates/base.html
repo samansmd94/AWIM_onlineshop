@@ -1,5 +1,5 @@
 {% load i18n %}{% load static storefront %}
-{% page_seo as seo %}
+{% storefront_settings as store %}{% page_seo as seo %}
 {% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
 <!doctype html>
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-awim>
@@ -10,7 +10,7 @@
   {% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
   {% if not seo.indexable %}<meta name="robots" content="noindex, follow">{% endif %}
   {% if seo.canonical %}<link rel="canonical" href="{{ seo.canonical }}">{% endif %}
-  <meta property="og:site_name" content="آویم">
+  <meta property="og:site_name" content="{{ store.display_name|default:'آویم' }}">
   <meta property="og:locale" content="{% if LANGUAGE_BIDI %}fa_IR{% else %}en_US{% endif %}">
   <meta name="twitter:card" content="summary">
   <meta property="og:title" content="{{ seo.title }}">
@@ -33,7 +33,7 @@
 </head>
 <body hx-history="false" class="flex min-h-screen flex-col bg-canvas font-sans text-ink">
   <a class="sr-only focus:not-sr-only" href="#main">{% translate "Skip to main content" %}</a>
-  {% if not private_preview %}{% include "components/header.html" %}{% endif %}
+  {% if not private_preview %}{% include "components/header.html" %}{% if store.notice %}<aside class="store-section">{{ store.notice }}</aside>{% endif %}{% if store.suspended %}<aside role="status" class="store-section">{% translate "New purchases are temporarily suspended." %}</aside>{% endif %}{% endif %}
   <main id="main" tabindex="-1" class="mx-auto w-full max-w-[90rem] flex-1 px-4 py-8 {% block main_class %}{% endblock %}">
     {% include "components/toasts.html" %}
     {% block content %}{% endblock %}

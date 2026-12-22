@@ -27,6 +27,9 @@ def initiate(order_id, customer):
         existing = order.payments.filter(state__in=BLOCKING).first()
         if existing:
             return existing
+        from apps.store.services import ensure_open
+
+        ensure_open()
         if (
             not order.items.exists()
             or order.items.exclude(

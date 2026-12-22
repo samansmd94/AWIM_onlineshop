@@ -773,6 +773,18 @@ class ProductAdmin(CsvAdmin, BilingualFields, AuthoringAdmin, LifecycleAdmin, Pr
                 )
         return super().log_change(request, obj, message)
 
+    def save_model(self, request, obj, form, change):
+        if change:
+            from apps.store.models import FormerSlug
+
+            original = Product.objects.select_for_update().get(pk=obj.pk)
+            if original.slug != obj.slug:
+                FormerSlug.objects.update_or_create(
+                    slug=original.slug,
+                    defaults={"product_id": obj.pk, "original_created_at": original.created_at},
+                )
+        super().save_model(request, obj, form, change)
+
     def save_related(self, request, form, formsets, change):
         form.save_m2m()
         product = form.instance

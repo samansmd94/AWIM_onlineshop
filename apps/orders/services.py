@@ -134,6 +134,9 @@ def create_order(user, address_id, token, expected):
         if existing.customer_id != user.pk or existing.quote_digest != expected:
             raise ShoppingError(_("The order request is invalid."))
         return existing
+    from apps.store.services import ensure_open
+
+    ensure_open()
     lock_configuration()
     ids = list(CartItem.objects.filter(cart__customer=user).values_list("variant_id", flat=True))
     list(
