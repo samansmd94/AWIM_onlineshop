@@ -20,3 +20,7 @@ The audit above describes the original baseline. The new compose.awim.yaml packa
 ## Proposed pre-hosting provider checkpoint
 
 Local engineering closed with [12/12 owner checks](phase-7a-acceptance.md#final-owner-results). A subsequent checkpoint is proposed only. Confirm official Kavenegar account, template and network requirements, and establish Zarinpal sandbox availability, merchant-domain rules and permitted callback origins. After separate approval, complete officially supported non-financial sandbox checks where possible and record unresolved restrictions. Any real SMS or financial operation requires separate authorization and an eligible account holder. No public tunnel or merchant changes authorized.
+
+## Subsequent Phase 7A-E review
+
+The later authorization allowed [independent provider review](phase-7ae-verification.md). Local simulations passed. Unconfirmed sandbox access and callback conditions prevented external execution. Prior owner acceptance remains unchanged.

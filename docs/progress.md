@@ -264,3 +264,5 @@ See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/
 Local implementation and verification recorded in [execution history](awim/phase-7-execution.md). See [acceptance and handoff](awim/phase-7a-acceptance.md) for limits and outstanding sandbox, merchant and hosted gates. No public activation.
 
 The owner accepted all 12 isolated rehearsal checks without corrections. The 16 preparation checks and 668 earlier automated executions remain separate evidence. Phase 7A closes locally. External verification remains pending.
+
+Phase 7A-E passed 202 targeted isolated tests. External sandbox access remains blocked and live operations remain unauthorized. See [provider evidence](awim/phase-7ae-verification.md).
