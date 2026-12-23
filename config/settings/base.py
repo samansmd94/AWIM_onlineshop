@@ -151,3 +151,8 @@ def ZARINPAL_TRANSPORT(*args, **kwargs):
 
 PUBLIC_SITE_ORIGIN = ""
 PUBLIC_INDEXING_ENABLED = False
+
+# No public endpoint or live credentials in the pre-hosting package.
+TOROB_MODE = os.environ.get("AWIM_TOROB_MODE", "disabled")
+if TOROB_MODE not in {"disabled", "local"}:
+    raise ImproperlyConfigured("External Torob activation is unavailable")

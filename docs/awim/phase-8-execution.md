@@ -5,3 +5,9 @@ Owner authorized sections 1–41 for parallel local engineering only. Start feat
 ## 8A.1
 
 Reviewed project instructions, roadmap, architecture, schema, requirements, decisions, progress, deployment runbook and Phase 6 through 7A-E evidence. See torob-integration.md. Read-only green_jewelry cluster 7714222304223326245 matched 39 projections 2fe439c8570b83268e23c6797375265bc3028e2820ce7572f9bf9922f5b20230 and 507 files 99f5b5832cbcb0a4d7bbbee498b420e90bb3b293fe1aa536c2157f6bdf9f477e. Four protected audit hashes matched. Existing awim7a357d53e healthy and untouched. New isolated PostgreSQL 17 awim8c5a4 on loopback 15490, private temporary settings and media. Next implement local signed contract, catalog validation and staff diagnostics. PyJWT crypto dependency prepared for reviewed Ed25519 verification.
+
+Audit checkpoint 4e78f8c2ec3d05a58300c1dcc0ee41c124294ee3 (roadmap, this record and torob-integration.md).
+
+## 8A.2–6
+
+config/settings/base.py rejects modes beyond disabled/local. pyproject.toml and uv.lock add PyJWT with cryptography for maintained Ed25519 JWT verification. apps/catalog/discovery.py evaluates saved data. apps/catalog/torob.py provides an in-process POST handler only, synthetic catalog.test audience and URLs, injected verification key, no public route. No external activation. tests/test_torob.py passed 13 in 3.26s using uv run --locked pytest -q tests/test_torob.py --tb=short. Initial fixture errors (Django username and immutable expiration edit) corrected using mobile staff and clock advancement. Existing SEO retains canonical parent, IRR and query noindex. Next staff inspection, hardening, profiling and regression.
