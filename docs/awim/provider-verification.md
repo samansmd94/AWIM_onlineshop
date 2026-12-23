@@ -17,3 +17,7 @@ AWIM's local contract uses HTTPS v4 JSON request, verify and inquiry on fixed sa
 Rehearse with tests/test_payments.py::test_sandbox_shared_lifecycle using injected responses only. Sandbox network verification pending. No confirmed localhost or temporary callback permission. The local stack has no public ingress or provider egress. Do not remove authentication, open a tunnel or substitute live credentials. Before authorizing a separate sandbox profile, obtain current provider confirmation of supported endpoints, merchant eligibility, callback/domain registration, HTTPS, currency limits, cancellation semantics and reconciliation. Use independent test storage and an approved endpoint. Compare masked callback, authoritative verification, history, inventory and reporting exclusion.
 
 Live activation deferred to 7B or later. An eligible operator can confirm identity, domain ownership requirements, merchant approval, settlement account and network prerequisites before provisioning. No confirmed route to complete live verification locally. Only with separate permission and approved infrastructure may the operator validate a controlled payment, provider inquiry, exactly-once local evidence and settlement against merchant records. Never record sensitive identifiers. No real payment, refund or settlement performed.
+
+## Follow-up under Phase 7A-E
+
+See [official-source findings, operator criteria, Persian support drafts and unresolved gates](phase-7ae-verification.md). No external sandbox or live response was obtained. Keep the existing rehearsal isolated.
