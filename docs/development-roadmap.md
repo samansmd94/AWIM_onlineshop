@@ -237,3 +237,7 @@ The [7A matrix](awim/phase-7a-acceptance.md) separates local results, owner revi
 Phase 7A local pre-deployment engineering is complete and owner accepted. The [proposed provider checkpoint](awim/phase-7.md#proposed-pre-hosting-provider-checkpoint) awaits separate approval. IranServer remains a preferred candidate. Ownership and registration of awim.ir and awim.shop remain unverified. Phases 7B, 8 and 9 have not started.
 
 The subsequently authorized [7A-E assessment](awim/phase-7ae-verification.md) completed independent work. Await provider clarification before external testing. No hosted phase has begun.
+
+## Approved parallel pre-hosting sequence
+
+Phases 0–6 and 7A complete. 7A-E independent work accepted with external gates open. Proceed locally through 8A before separately authorized 7B hosted infrastructure and provider checks, 8B hosted Torob acceptance, then 9 real catalog and public launch. Earlier sequences are historical.
