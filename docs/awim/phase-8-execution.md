@@ -17,3 +17,56 @@ config/settings/base.py rejects modes beyond disabled/local. pyproject.toml and 
 ## 8A.7
 
 apps/catalog/discovery_admin.py config/urls.py locale/fa/LC_MESSAGES/django.mo locale/fa/LC_MESSAGES/django.po templates/admin/catalog/discovery.html templates/admin/catalog/product/change_list.html templates/admin/orders/operations.html tests/test_torob.py and this log. Staff GET diagnostics require catalog.view_product and catalog.view_variant. Local mode validates 25 parents per page on demand. No activation or persistent snapshots. Targeted command above now 14 passed in 3.68s including Persian output, no-store, permission denial and disabled mode. Proceed to profiling and integrated verification.
+
+8A.7 checkpoint 67d1e7bfb120a9e74bb064994d84a2146f579fd5.
+
+## 8A.8–9
+
+Changed scripts/verification/phase6_performance.py and this record. Isolated PostgreSQL 17 on loopback, separate test databases and temporary media. Commands below used a private temporary directory d with isolated_settings importing config.settings.testing and overriding MEDIA_ROOT. No credentials in Git. For fresh setup see phase-8a-acceptance.md.
+
+```sh
+set -e
+d=/private/tmp/awim8-c5a4
+. "$d/db"
+export POSTGRES_PASSWORD POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=15490 POSTGRES_USER=postgres POSTGRES_DB=awim8
+export PYTHONPATH="$d:$PWD" DJANGO_SETTINGS_MODULE=isolated_settings
+export POSTGRES_DB=awim8nonbrowser
+time caffeinate -i uv run --locked pytest -q --ignore=tests/browser --tb=short > "$d/nonbrowser" 2>&1 || { tail -12 "$d/nonbrowser"; exit 1; }; tail -2 "$d/nonbrowser"
+export POSTGRES_DB=awim8chrome
+time caffeinate -i uv run --locked pytest -q tests/browser --browser chromium --browser-channel chrome --tb=short > "$d/chrome" 2>&1 || { tail -12 "$d/chrome"; exit 1; }; tail -2 "$d/chrome"
+export POSTGRES_DB=gj_phase6_perf8a DJANGO_SECRET_KEY=$(openssl rand -hex 48) OTP_DIGEST_SECRET=$(openssl rand -hex 48) DJANGO_ALLOWED_HOSTS=testserver DJANGO_CSRF_TRUSTED_ORIGINS=https://testserver DJANGO_TRUST_UNIX_PROXY=1 DJANGO_MEDIA_ROOT="$d/media"
+time uv run --locked pytest --ds=config.settings.production -qs -c pyproject.toml scripts/verification/phase6_performance.py --tb=short > "$d/perf" 2>&1 || { tail -12 "$d/perf"; exit 1; }; grep -E "BENCH .* (search|eligibility|cursor100)|RSS|passed" "$d/perf"
+```
+
+587 PostgreSQL passed in 89.03s, 90 Chrome passed in 176.35s, zero failures, skips or deselections. The 14 targeted checks overlap. Production-mode benchmark passed separately in 35.75s. Engineering commands in a fresh shell
+
+```sh
+set -eo pipefail; uv run --locked manage.py check; uv run --locked manage.py makemigrations --check --dry-run; uv run --locked manage.py migrate --check; uv run --locked ruff check; uv run --locked ruff format --check; uv lock --check; npm ci --dry-run --ignore-scripts --offline --no-audit --no-fund | tail -3; npm run build; node --test tests/*.cjs |tail -9; for f in locale/fa/LC_MESSAGES/*.po; do msgfmt --check "$f" -o - | cmp - "${f%.po}.mo"; done; git diff --check
+```
+
+Django checks clean, migration consistency and pending check passed, Ruff lint and format passed (247 files), locks, Tailwind build, translations and whitespace passed. Node 5 passed in 97.168125ms, zero failures or skips. 682 regression executions. With benchmark environment and DJANGO_SETTINGS_MODULE=config.settings.production, uv run --locked manage.py check --deploy returned security.W004 for HSTS pending hosted HTTPS. AWIM_TOROB_MODE=external rejected as intended.
+
+### Local performance
+
+Production Django client, PostgreSQL 17, one warmup then five samples. Cells show median / nearest-rank p95 (sample maximum) ms and median queries. Shared 900px fixture, mixed catalog, variable records without complete attribute values exercise exclusions. Real file diversity, cold caches and hosted capacity remain unmeasured.
+
+|Parents|Broad search|Full inspection|First cursor batch|Process peak bytes|
+|---|---|---|---|---|
+|100|56.62 / 62.02 Q9|21.66 / 22.51 Q10|22.87 / 33.49 Q12|176324608|
+|1000|91.94 / 140.52 Q9|235.86 / 266.82 Q64|22.36 / 23.50 Q12|176324608|
+|10000|558.62 / 561.41 Q9|2525.80 / 2590.07 Q604|37.95 / 105.99 Q12|182059008|
+
+Previous search medians 55.62, 119.13 and 623.02ms. No causal improvement claimed. EXPLAIN ANALYZE BUFFERS for four search queries in execution order took 2.236/4.198/0.033/3.825, 7.132/27.527/0.109/14.545 and 64.952/287.692/1.110/145.448ms respectively. At 10k, 90388/140593/328/170921 shared hits, aggregate work with product status, variant product, specification and reservation indexes plus sequential scans including product images. A near-universal search matches most rows. No evidence that adding an index alone would help. Preserve relevance and reassess selective terms and aggregate costs on hosted data. Full inspection adds six queries per 100 parents. Exact page totals and targeted lookups scan eligible offers, so require further budget testing before exposure.
+
+### Preservation
+
+Repeated read-only projection and media check matched both initial digests above. Eight active roots, 44 parents (39 published, five archived, zero draft or sellable), 27 variants, 45 images. Product 303 published, selling off and preview, 305 absent. Orders/items/attempts/reservations/history 17/18/16/18/41. SHA-1 of untracked audit files D10, D7, D8 and D9 respectively 3afeb68b6b50a4162d8afcde5c370b4734af1b24, 85873d460af53f9d89217fafd2b0bf9877d46e95, a0e35db0cd510da3e70442f30c711dd2bc157459, a0e35db0cd510da3e70442f30c711dd2bc157459.
+
+### Dependency review, 2026-12-23 UTC
+
+npm 11.19.1 audit --json returned zero registry advisories. pip-audit 2.10.1 using PyPI reported one advisory for Pillow 13.0.0. No fixed version listed. [Reviewed advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) concerns ImageMath integer arithmetic. git grep -l ImageMath -- '*.py' found no tracked use. Monitor upstream, reassess before release. This is a package finding with no established affected application path. Advisory snapshot timestamps unavailable. Initial runtime-only export confirmed the same result. Combined unhashed export and hashed deployment file failed input validation, then repeated with hashes.
+
+```sh
+d=/private/tmp/awim8-c5a4
+uv export --locked --no-emit-project -o "$d/all.txt" >/dev/null && uvx pip-audit --disable-pip --no-deps -r "$d/all.txt" -r deploy/requirements-gunicorn.txt >"$d/allaudit" 2>&1; tail -7 "$d/allaudit"
+```

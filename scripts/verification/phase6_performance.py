@@ -35,7 +35,9 @@ def test_sizes(settings, tmp_path):
         "test_gj_phase6_perf"
     )
     settings.MEDIA_ROOT = tmp_path
-    Image.new("RGB", (400, 400)).save(tmp_path / "item.webp")
+    settings.TOROB_MODE = "local"
+    (tmp_path / "catalog").mkdir()
+    Image.new("RGB", (900, 900)).save(tmp_path / "catalog/item.webp")
     roots = [
         Category.objects.get_or_create(slug="awim-" + key, defaults={"name": key})[0]
         for key in (
@@ -107,7 +109,9 @@ def test_sizes(settings, tmp_path):
         )
         ProductImage.objects.bulk_create(
             [
-                ProductImage(product=p, file="item.webp", cover=j == 0, position=j, alt=p.title)
+                ProductImage(
+                    product=p, file="catalog/item.webp", cover=j == 0, position=j, alt=p.title
+                )
                 for p in products
                 for j in range(1 + p.pk % 3)
             ],
@@ -178,6 +182,41 @@ def test_sizes(settings, tmp_path):
             ("dashboard", reverse("operations")),
         ]:
             measure(label, lambda url=url: staff.get(url))
+        from apps.catalog.discovery import inspect_catalog
+        from apps.catalog.torob import generate
+
+        def inspect_all():
+            count = sum(row.offer is not None for row in inspect_catalog())
+            assert count >= size * 0.79
+
+        measure("eligibility", inspect_all)
+        measure("cursor100", lambda: generate({"sort": "product_id_desc"}))
+        statements = []
+
+        def record(execute, sql, params, many, context):
+            if sql.startswith("SELECT") and "catalog_product" in sql:
+                statements.append((sql, params))
+            return execute(sql, params, many, context)
+
+        with connection.execute_wrapper(record):
+            client.get(reverse("catalog:search") + "?q=نمونه")
+
+        def nodes(plan):
+            yield plan["Node Type"] + " " + plan.get("Index Name", plan.get("Relation Name", ""))
+            for child in plan.get("Plans", []):
+                yield from nodes(child)
+
+        with connection.cursor() as cursor:
+            for sql, params in statements:
+                cursor.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + sql, params)
+                report = cursor.fetchone()[0][0]
+                print(
+                    "PLAN",
+                    size,
+                    report["Execution Time"],
+                    report["Plan"]["Shared Hit Blocks"],
+                    sorted(set(nodes(report["Plan"]))),
+                )
         measure("readiness", lambda: assess_product(p.pk))
         measure("csv20", lambda: plan(rows, actor=actor))
         measure("export100", lambda: export(Product.objects.order_by("pk")[:100]))
