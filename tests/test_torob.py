@@ -184,3 +184,23 @@ def test_cursor(local, django_assert_max_num_queries):
     tail = generate({**params, "cursor": page["next_cursor"]})
     assert tail["next_cursor"] is None and len(tail["products"]) == 1
     assert len({x["page_unique"] for x in page["products"] + tail["products"]}) == 101
+
+
+def test_diagnostics(item, client, settings):
+    from django.urls import reverse
+
+    from apps.accounts.models import User
+
+    url = reverse("catalog-discovery")
+    assert client.get(url).status_code == 302
+    actor = User.objects.create_superuser("09123456770", password="testpass")
+    client.post(reverse("admin:login"), {"username": actor.mobile, "password": "testpass"})
+    result = client.get(url)
+    assert "پیشنهاد معتبر" in result.content.decode()
+    assert "no-store" in result["Cache-Control"]
+    assert client.post(url).status_code == 405
+    settings.TOROB_MODE = "disabled"
+    assert "یکپارچه‌سازی غیرفعال است" in client.get(url).content.decode()
+    actor.is_superuser = False
+    actor.save(update_fields=["is_superuser"])
+    assert client.get(url).status_code == 403

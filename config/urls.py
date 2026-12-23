@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 from django.views.i18n import JavaScriptCatalog, set_language
 
 from apps.accounts.forms import StaffAuthenticationForm
+from apps.catalog.discovery_admin import diagnostics
 from apps.catalog.seo import robots, sitemap
 from apps.catalog.views import home
 from apps.orders.operations import dashboard, desk
@@ -27,6 +28,7 @@ def storefront_language(request):
 
 
 urlpatterns = [
+    path("admin/catalog-discovery/", admin.site.admin_view(diagnostics), name="catalog-discovery"),
     path("", home, name="home"),
     path("translations/javascript/", JavaScriptCatalog.as_view(), name="javascript-catalog"),
     path("translations/language/", storefront_language, name="storefront-language"),

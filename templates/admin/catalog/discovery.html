@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}{% load i18n storefront %}
+{% block content %}
+{% if checked %}
+<p>{% translate "Local validation only. External access is blocked." %} · {{ checked }}</p>
+{% for row, errors in rows %}
+<div class="module">
+<a href="{% url 'admin:catalog_product_change' row.product %}">#{{ row.product|fa_number }}</a>
+{% if row.variant %} / {{ row.variant|fa_number }}{% endif %}
+{% if row.offer %}
+{{ row.offer.title }} · {% translate "Eligible offer" %} · {{ row.offer.effective|toman }} {% translate "Toman" %} · {% translate "Available units" %} {{ row.offer.quantity|fa_number }}
+{% if row.warning %} · {% translate "Prefer 900 pixel images" %}{% endif %}
+{% else %}{{ errors|join:"، " }}{% endif %}
+</div>
+{% endfor %}
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number|stringformat:"d" }}">→</a>{% endif %}
+{{ page.number|fa_number }} / {{ page.paginator.num_pages|fa_number }}
+{% if page.has_next %}<a href="?page={{ page.next_page_number|stringformat:"d" }}">←</a>{% endif %}
+{% else %}{% translate "Discovery disabled" %}{% endif %}
+{% endblock %}

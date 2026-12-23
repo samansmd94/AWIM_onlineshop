@@ -1,2 +1,2 @@
 {% extends "admin/change_list.html" %}{% load i18n %}
-{% block object-tools-items %}{% if request.user.is_superuser %}<li><a href="{% url 'admin:catalog_product_csv' %}">{% translate "Catalog CSV" %}</a></li>{% endif %}{{ block.super }}{% endblock %}
+{% block object-tools-items %}<li>{% if perms.catalog.view_product and perms.catalog.view_variant %}<a href="{% url 'catalog-discovery' %}">{% translate "Torob readiness" %}</a>{% endif %}</li>{% if request.user.is_superuser %}<li><a href="{% url 'admin:catalog_product_csv' %}">{% translate "Catalog CSV" %}</a></li>{% endif %}{{ block.super }}{% endblock %}

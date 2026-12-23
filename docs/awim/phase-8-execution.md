@@ -11,3 +11,9 @@ Audit checkpoint 4e78f8c2ec3d05a58300c1dcc0ee41c124294ee3 (roadmap, this record 
 ## 8A.2–6
 
 config/settings/base.py rejects modes beyond disabled/local. pyproject.toml and uv.lock add PyJWT with cryptography for maintained Ed25519 JWT verification. apps/catalog/discovery.py evaluates saved data. apps/catalog/torob.py provides an in-process POST handler only, synthetic catalog.test audience and URLs, injected verification key, no public route. No external activation. tests/test_torob.py passed 13 in 3.26s using uv run --locked pytest -q tests/test_torob.py --tb=short. Initial fixture errors (Django username and immutable expiration edit) corrected using mobile staff and clock advancement. Existing SEO retains canonical parent, IRR and query noindex. Next staff inspection, hardening, profiling and regression.
+
+8A.2–6 checkpoint 08bc62d19737397adc942eb783062f610c056ef5.
+
+## 8A.7
+
+apps/catalog/discovery_admin.py config/urls.py locale/fa/LC_MESSAGES/django.mo locale/fa/LC_MESSAGES/django.po templates/admin/catalog/discovery.html templates/admin/catalog/product/change_list.html templates/admin/orders/operations.html tests/test_torob.py and this log. Staff GET diagnostics require catalog.view_product and catalog.view_variant. Local mode validates 25 parents per page on demand. No activation or persistent snapshots. Targeted command above now 14 passed in 3.68s including Persian output, no-store, permission denial and disabled mode. Proceed to profiling and integrated verification.

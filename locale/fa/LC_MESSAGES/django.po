@@ -4379,3 +4379,57 @@ msgstr "انتشار سیاست‌های فروشگاه"
 
 msgid "New purchases are temporarily suspended."
 msgstr "امکان خرید جدید به‌طور موقت متوقف شده است."
+
+msgid "Discovery: status"
+msgstr "کالا منتشر نشده است"
+
+msgid "Discovery: demo"
+msgstr "کالای نمایشی"
+
+msgid "Discovery: selling"
+msgstr "فروش غیرفعال است"
+
+msgid "Discovery: suspended"
+msgstr "خرید فروشگاه متوقف است"
+
+msgid "Discovery: hidden"
+msgstr "در ویترین قابل مشاهده نیست"
+
+msgid "Discovery: title"
+msgstr "عنوان نامعتبر"
+
+msgid "Discovery: url"
+msgstr "نشانی نامعتبر"
+
+msgid "Discovery: image"
+msgstr "تصویر اصلی معتبر با حداقل ابعاد ۶۰۰ در ۶۰۰ لازم است"
+
+msgid "Discovery: category"
+msgstr "دسته‌بندی نامعتبر"
+
+msgid "Discovery: variant"
+msgstr "تنوع فعال یا ویژگی‌های آن ناقص است"
+
+msgid "Discovery: sku"
+msgstr "شناسه کالا نامعتبر است"
+
+msgid "Discovery: price"
+msgstr "قیمت نامعتبر است"
+
+msgid "Torob readiness"
+msgstr "آمادگی ترب"
+
+msgid "Local validation only. External access is blocked."
+msgstr "فقط اعتبارسنجی محلی انجام می‌شود. دسترسی خارجی بسته است."
+
+msgid "Discovery disabled"
+msgstr "یکپارچه‌سازی غیرفعال است"
+
+msgid "Eligible offer"
+msgstr "پیشنهاد معتبر"
+
+msgid "Prefer 900 pixel images"
+msgstr "تصویر با ابعاد دست‌کم ۹۰۰ در ۹۰۰ پیشنهاد می‌شود"
+
+msgid "Available units"
+msgstr "تعداد قابل فروش"

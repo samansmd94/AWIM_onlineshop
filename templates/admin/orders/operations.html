@@ -1,6 +1,6 @@
 {% extends "admin/base_site.html" %}{% load static i18n storefront %}
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "catalog/operations.css" %}">{% endblock %}
-{% block content %}
+{% block content %}<p>{% if perms.catalog.view_product and perms.catalog.view_variant %}<a href="{% url 'catalog-discovery' %}">{% translate "Torob readiness" %}</a>{% endif %}</p>
 <p>{{ now }}</p>
 <div class="module"><h2>{% translate "Verified production sales only" %}</h2>
 <form method="get">{{ dates.as_p }}<button>{% translate "Filter" %}</button></form>
