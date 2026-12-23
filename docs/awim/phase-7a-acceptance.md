@@ -1,6 +1,6 @@
 # Phase 7A acceptance and handoff
 
-The engineering scope is local. Phase 6 owner approval and Phase 7A.1 approval are historical. Consolidated 7A owner approval remains open. See [execution evidence](phase-7-execution.md), [configuration](production-configuration.md), [recovery](backup-restoration.md), [provider review](provider-verification.md) and [measurements](phase-7a-performance.md).
+The engineering scope is local. Phase 6 owner approval and Phase 7A.1 approval are historical. The owner accepted all 12 local checks with no requested corrections. External verification remains open. See [execution evidence](phase-7-execution.md), [configuration](production-configuration.md), [recovery](backup-restoration.md), [provider review](provider-verification.md) and [measurements](phase-7a-performance.md).
 
 ## Requirement dispositions
 
@@ -18,7 +18,7 @@ The engineering scope is local. Phase 6 owner approval and Phase 7A.1 approval a
 | 18–19 | Configuration, secrets | PASS | Required variables, preflight negatives, independent local secrets, live profile blocked |
 | 20 | Local security | PASS | Security review and regression, HSTS warning retained |
 | 21 | Host portability | PASS | Configurable one-host template and canonical routing plan |
-| 21 | Real DNS, alias certificates and hosted HSTS | DEFERRED TO PHASE 7B WITH REASON | No registered or approved host assumed |
+| 21 | Real DNS, alias certificates and hosted HSTS | DEFERRED WITH REASON | No registered or approved host assumed |
 | 22 | Restricted staging rehearsal | PASS | staging.test authentication includes callbacks and media, separate data and disabled providers |
 | 23 | Media confidentiality assessment | PASS | Public-by-URL artwork limitation remains, no confidential media authorized |
 | 24–26 | Verification environment, fixtures and mode separation | PASS | Guarded local-only fixtures and isolated provider tests |
@@ -29,7 +29,7 @@ The engineering scope is local. Phase 6 owner approval and Phase 7A.1 approval a
 | 31 | Current account, endpoint, domain, callback and settlement conditions | NOT VERIFIED | Official gateway pages inaccessible, SDKs insufficient |
 | 32–33 | Application payment verification | PASS | Simulated transport, cancellation, timeout, mismatch, recovery and replay |
 | 33 | External sandbox transaction | BLOCKED | No confirmed provider-approved callback or sandbox access |
-| 34 | Live payment and settlement | DEFERRED TO PHASE 7B WITH REASON | Merchant approval, infrastructure and separate authorization required |
+| 34 | Live payment and settlement | DEFERRED WITH REASON | Merchant approval, infrastructure and separate authorization required |
 | 35–36 | Connected purchase and failure protections | PASS | Both languages in production settings, separate concurrency and failure tests |
 | 37–38 | Backup, integrity, media reuse and retention | PASS | Two local snapshots, verified archive reuse and dry-run retention |
 | 39–40 | Recovery and rollback | PASS | Two clean restores, configuration and compatible image rollback |
@@ -42,9 +42,9 @@ The engineering scope is local. Phase 6 owner approval and Phase 7A.1 approval a
 | 49–50 | Final regression and preservation | PASS | Execution record, fresh checks, unchanged baseline |
 | 51–54 | Documentation, hosting specification, matrix and scoped checkpoints | PASS | Git manifests and linked documents |
 | 55 | Owner checklist prepared | PASS | Below |
-| 55 | Owner execution | NOT VERIFIED | Pending consolidated review |
+| 55 | Owner execution | PASS | 12 of 12 in the isolated production-mode rehearsal |
 | 56–59 | Handoff and reporting | PASS | Local scope only |
-| 56 | Hosted acceptance | DEFERRED TO PHASE 7B WITH REASON | Provisioning and external approvals outstanding |
+| 56 | Hosted acceptance | DEFERRED WITH REASON | Provisioning and external approvals outstanding |
 
 ## Hosting decision
 
@@ -79,3 +79,47 @@ bash deploy/release/recovery.sh retention
 ## Phase 7B entry
 
 After separate approval choose host and budget, register domains and configure DNS, provision restricted staging and issue TLS. Set independent secrets and provider gates, confirm account and callback permissions, perform separately authorized provider checks and hosted bilingual purchase acceptance. Activate encrypted off-site recovery and alerts. Repeat restore, security, CVE and performance checks and obtain final hosted acceptance. No Torob integration until Phase 8. Real catalog and launch remain Phase 9.
+
+## Final owner results
+
+The owner accepted local pre-deployment engineering in the isolated rehearsal. All 12 checks passed, with zero failures, zero unverified manual checks and no requested corrections. These results cover the local environment only.
+
+| ID | Owner check | Result |
+|---|---|---|
+| 01 | Service availability | PASS |
+| 02 | HTTPS and storefront | PASS |
+| 03 | Persian and English presentation | PASS |
+| 04 | Product presentation and media | PASS |
+| 05 | Administrator authentication | PASS |
+| 06 | Operational dashboard | PASS |
+| 07 | Successful purchase evidence | PASS |
+| 08 | Pending purchase evidence | PASS |
+| 09 | Environment isolation | PASS |
+| 10 | Notifications and logging | PASS |
+| 11 | Monitoring and backup readiness | PASS |
+| 12 | Security and deployment review | PASS |
+
+### Owner-supplied terminal evidence
+
+Project `awim7a357d53e` ran image `awim-local:7a9`. Django/Gunicorn, PostgreSQL 17 and Nginx were healthy. Only the proxy published ports, on 127.0.0.1:9080 and 127.0.0.1:9443. PostgreSQL had no host binding. Readiness returned `{"status": "ok"}`. The owner created restricted staff access, chose the password privately, used dedicated Chrome and disabled the account after testing.
+
+Orders 1 and 2 showed two and one simulated events respectively. The sampled logs showed sanitized request IDs, site and administration areas and HTTP 200 statuses. No password, OTP or provider credential was visible in that sample. Other logging paths were outside this observation.
+
+| Service | Memory (MiB) | CPU |
+|---|---:|---:|
+| Application | 136.60 | 0.02% |
+| Nginx | 13.75 | 2.08% |
+| PostgreSQL | 31.56 | 3.66% |
+
+Combined memory was 181.91 MiB. The filesystem reported 453 GB total, 13 GB used, 417 GB available and 3% utilization. The monitored state-count query returned no rows. Certificate expiration check passed. These local readings describe a single observation and establish no sustained or hosted capacity.
+
+### Evidence boundaries and remaining requirements
+
+All mandatory local engineering sections have dispositions in the matrix above. No unresolved mandatory local implementation defect was identified. Provider simulation passed. The owner reviewed locally simulated orders. No external transaction or delivery was demonstrated.
+
+- **BLOCKED** — Kavenegar account and template eligibility, actual SMS delivery and OTP verification require provider confirmation and separate authorized operator approval.
+- **NOT VERIFIED** — Current Zarinpal sandbox availability, localhost and callback acceptance, domain rules and merchant eligibility. External sandbox execution remains **BLOCKED** until an approved path is confirmed.
+- **NOT VERIFIED** — Dependency and container vulnerability scanning. A current scan and further security assessment remain required before commercial launch.
+- **DEFERRED WITH REASON** — Live payment and settlement require eligible merchant authorization and approved infrastructure. Hosted HTTPS and HSTS, encrypted off-site backup activation, monitoring and alert delivery require provisioned services. Reassess known direct-media URL exposure before any confidential uploads. Revisit broad-search optimization, hosted capacity and performance, and commercial recovery objectives with representative workloads and agreed service targets.
+
+Local acceptance grants no production, commercial launch or public selling approval.

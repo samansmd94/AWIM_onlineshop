@@ -276,3 +276,5 @@ See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/
 ## Phase 7A deployment decisions
 
 Retain the Stage 3 stack for reproducibility. Use an independent Compose project per environment and a schema-owner job to limit runtime privileges. Keep PostgreSQL private, route HTTPS through an unprivileged proxy and keep staging authentication on every route including media and callbacks. Local test transports establish application behavior only. Protect recovery by restoring to new projects and retaining immutable snapshots. Keep hosting and provider decisions portable. See [evidence](awim/phase-7-execution.md).
+
+The owner accepted the local Phase 7A scope after 12 successful manual checks. Treat external sandbox, live provider, hosting and commercial launch approvals as separate decisions. The proposed pre-hosting provider checkpoint has no execution authorization.

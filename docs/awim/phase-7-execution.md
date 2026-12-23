@@ -132,3 +132,31 @@ Run the main suites with the commands above. Stop only the newly created test da
 Documentation manifest includes architecture, requirements, decisions, progress, development-roadmap, deployment-runbook, awim/phase-7, awim/phase-7-execution, awim/phase-7a-acceptance and awim/production-configuration (all under docs, Markdown). No executable changes in this checkpoint. Resolve the handoff commit itself with git log -1 --format=%H -- docs/awim/phase-7a-acceptance.md and list every manifest with git log --reverse --format=%H --name-only afaf3710cd304410110d9ace092064a41fe65444..HEAD.
 
 Local evidence complete. Review the matrix, limitations and operator gates in phase-7a-acceptance.md. No live verification, hosting, public exposure, remote Git operations or 7B work. Next action is owner review of local results and separate approval before external operations or Phase 7B. Recheck baseline before any future change.
+
+## Phase 7A local closure
+
+Starting HEAD a6070caec99ec080518165feabcfdba915f5759d on feature/v2-motion-marketplace. Verified all 11 consecutive checkpoints back to afaf3710cd304410110d9ace092064a41fe65444. The final owner decision supersedes the pending review recorded at 7A.11. See [individual results and terminal evidence](phase-7a-acceptance.md#final-owner-results).
+
+- Historical regression evidence, unchanged during documentation closure, was 573 PostgreSQL tests in 80.10 s, 90 Chrome tests in 161.42 s and 5 JavaScript tests in 58.55 ms. Total 668 successful executions, zero final failures, skips or deselections. Both isolated restores passed in 25.308 s and 26.151 s. Application image and configuration rollback passed.
+- Separate acceptance preparation passed 16 checks. These covered volume recovery, temporary configuration, HTTPS certificate regeneration, application startup, database startup, runtime privileges, rolled-back permission probe, storefront response, both fixture pages, anonymous Admin rejection, temporary staff authentication, dashboard and order details, payment administration, simulated event counts, fresh backup and monitoring. Dedicated Chrome certificate access was also confirmed. Preparation and manual checks are excluded from regression totals.
+- Owner acceptance passed 12/12 without corrections. Fresh closure inspection found one matching temporary staff account and zero active matches. The three services remained healthy and loopback-only at the proxy. The isolated volumes and artifacts were retained.
+
+### Fresh closure verification
+
+A repeatable-read, read-only snapshot of green_jewelry on cluster 7714222304223326245 matched the 7A.1 SHA-256 values for all 39 original business projections and 507 media files. All four historical audit fingerprints matched. Eight active roots, 44 parents (39 published, five archived, zero draft), zero selling-enabled, 27 variants and 45 product images. Product 303 remained published with selling disabled and development preview enabled. Product 305 remained absent. Counts for orders, items, payment attempts, reservations and history were 17, 18, 16, 18 and 41. No unexplained differences or development writes.
+
+The following documentation closure checks passed. No regression suite was rerun.
+
+~~~sh
+uv run --locked manage.py check
+uv run --locked manage.py makemigrations --check --dry-run
+uv run --locked manage.py migrate --check
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv lock --check
+npm ci --dry-run --ignore-scripts --offline --no-audit --no-fund
+for f in locale/fa/LC_MESSAGES/*.po; do msgfmt --check "$f" -o - | cmp - "${f%.po}.mo"; done
+git diff --check
+~~~
+
+No further work authorized. The proposed provider checkpoint remains unexecuted. Use git log --format=%H -- docs/awim/phase-7-execution.md to locate the acceptance commit alongside earlier records.

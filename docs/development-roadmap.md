@@ -233,3 +233,5 @@ See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/
 ## Phase 7A local engineering handoff
 
 The [7A matrix](awim/phase-7a-acceptance.md) separates local results, owner review and remaining external gates. Phase 7B requires separate authorization for procurement, restricted staging, DNS, TLS, hosted verification and operator-approved integrations. Keep Phase 8 Torob preparation and Phase 9 merchandise and public launch separate.
+
+Phase 7A local pre-deployment engineering is complete and owner accepted. The [proposed provider checkpoint](awim/phase-7.md#proposed-pre-hosting-provider-checkpoint) awaits separate approval. IranServer remains a preferred candidate. Ownership and registration of awim.ir and awim.shop remain unverified. Phases 7B, 8 and 9 have not started.
