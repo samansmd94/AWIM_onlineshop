@@ -196,3 +196,7 @@ See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/
 ## Phase 7A local release
 
 [Release configuration](awim/production-configuration.md) preserves Stage 3 while separating an isolated PostgreSQL 17 network and schema-owner job from the runtime service. A non-root TLS proxy reaches Gunicorn only over a shared socket. Rehearsal static and media mounts are read-only to Nginx. Build, migration, startup and provider gates have separate responsibilities. Production Django settings are exercised locally without enabling provider egress.
+
+## Phase 8A local product discovery
+
+Catalog discovery evaluates current saved offers in batches. The Torob serializer and signed local pull depend on this boundary. Only permission-gated diagnostics are routed. See [contract](awim/torob-integration.md).

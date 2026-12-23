@@ -170,3 +170,7 @@ Final regression, owner acceptance and commercial activation remain gated.
 Catalog 0010 introduces one presentation per configured root. Catalog 0011 adds optional image alt_en. Catalog 0012 adds immutable CommercialChange snapshots with operation uniqueness and a PostgreSQL update/delete guard. Orders 0005 adds OperationalEvent with unique event keys and a one-to-one decision link. Store 0001 adds singleton settings, policy revisions and former slugs. No legacy history was backfilled. New default content types and permissions are separate from the retained business projection.
 
 See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/phase-6-operational-guide.md).
+
+## Phase 8A local product discovery
+
+No new tables, migrations, roles or triggers. Discovery uses existing parent and variant identities, discounts, active reservations and store configuration. Standalone pulls use a read-only repeatable-read transaction. No synchronization ledger is maintained.

@@ -70,3 +70,30 @@ npm 11.19.1 audit --json returned zero registry advisories. pip-audit 2.10.1 usi
 d=/private/tmp/awim8-c5a4
 uv export --locked --no-emit-project -o "$d/all.txt" >/dev/null && uvx pip-audit --disable-pip --no-deps -r "$d/all.txt" -r deploy/requirements-gunicorn.txt >"$d/allaudit" 2>&1; tail -7 "$d/allaudit"
 ```
+
+8A.8–9 checkpoint e6846cbed08566975e5e3c2ec32fe3bb474f213a.
+
+### Container assessment
+
+docker build -f deploy/release/Dockerfile -t awim-local:8a . succeeded. Image IDs for application, postgres:17 and nginx:stable respectively
+
+- 0c17a8329d732520f064a86ea62a7558b98c12ce44bb6041c34b49bf22d63b98
+- 97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+- 088bc2f2861b61e57216d337d36b6efc308f17946fb3fcbe547e0e809e562e03
+
+Docker Scout 1.24.0 had no confirmed offline database. Trivy 0.77.0 acquired locally. docker run --rm -v awim8trivy:/root/.cache/ aquasec/trivy:latest image --download-db-only stalled at 5.11 of 147.54 MiB. No database freshness or OS vulnerability verdict for any of the three targets. No private image uploaded. Retry with a trusted current scanner and database, inspect severity and fix availability before release. Safe local retry in a fresh shell with sufficient temporary space
+
+```sh
+(
+set -eu
+docker run --rm -v awim8trivy:/root/.cache/ aquasec/trivy:latest image --download-db-only
+docker run --rm --network none -v awim8trivy:/root/.cache/ aquasec/trivy:latest --version
+for img in postgres:17 nginx:stable awim-local:8a; do
+  docker image save "$img" | docker run --rm -i --network none -v awim8trivy:/root/.cache/ --entrypoint sh aquasec/trivy:latest -ec 'cat >/tmp/input.tar && trivy image --skip-db-update --offline-scan --scanners vuln --input /tmp/input.tar'
+done
+)
+```
+
+## 8A.10
+
+Owner review command rehearsed successfully, 14 overlapping tests passed in 3.41s. Stopped the separate awim8c5a4 test container, preserving its storage. All three 7A services remained healthy. Documentation manifest docs/requirements.md docs/architecture.md docs/database-design.md docs/decisions.md docs/progress.md docs/deployment-runbook.md docs/awim/torob-integration.md docs/awim/phase-8.md docs/awim/phase-8a-acceptance.md docs/awim/phase-8-execution.md. Resolve the documentation checkpoint using git log -1 --format=%H -- docs/awim/phase-8a-acceptance.md. Compare git diff --name-status c5a4a040a35dc1290811f7445a743f73109a7953 HEAD. Next retry image scans, review remaining security findings, collect owner checklist results. No Phase 7B, 8B or 9 work authorized.

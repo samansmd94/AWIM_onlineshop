@@ -280,3 +280,7 @@ Retain the Stage 3 stack for reproducibility. Use an independent Compose project
 The owner accepted the local Phase 7A scope after 12 successful manual checks. Treat external sandbox, live provider, hosting and commercial launch approvals as separate decisions. The proposed pre-hosting provider checkpoint has no execution authorization.
 
 Phase 7A-E retained the adapters and disabled rehearsal networking. Published SDK examples do not establish active sandbox access or localhost permission. Require [official clarification](awim/phase-7ae-verification.md) before external execution.
+
+## Phase 8A local product discovery
+
+Choose Torob Product API v3 for in-process rehearsal based on the [official contract](https://github.com/Torob/Torob-Sync/blob/main/product_api_v3.md). Use PyJWT with cryptography for Ed25519 verification. Generate on demand to avoid stale copies and new background infrastructure. Hosted activation requires separate authorization.

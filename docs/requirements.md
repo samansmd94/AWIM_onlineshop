@@ -182,3 +182,7 @@ See [acceptance evidence](awim/phase-6-acceptance.md) and [operator guide](awim/
 ## Phase 7A release gates
 
 See the [local acceptance matrix](awim/phase-7a-acceptance.md). Require a restricted runtime role, isolated storage and deterministic test-only orders, guarded credentials and hostnames, authenticated staging, recovery rehearsal, migration and readiness checks and sanitized operational evidence. Keep all external activation separate. Verify current provider conditions, protected hosted TLS, off-site restoration, alerting, capacity and security before hosted acceptance.
+
+## Phase 8A local product discovery
+
+Keep external discovery off by default. Local inspection must reject private, disabled, unpublished and demo offers, preserve unavailable stock semantics, and use authenticated synthetic requests only. See [acceptance](awim/phase-8a-acceptance.md).

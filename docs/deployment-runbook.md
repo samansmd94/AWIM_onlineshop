@@ -157,3 +157,7 @@ Under separate authorization, verify live Kavenegar template approval, delivery,
 Use the [isolated release guide](awim/production-configuration.md) with [recovery procedures](awim/backup-restoration.md) and [approval gates](awim/provider-verification.md). The earlier Stage 3 rehearsal is separate. Never reuse development credentials, business data, volumes or media. The local profile rejects live activation. Follow the [owner checklist](awim/phase-7a-acceptance.md) before considering 7B.
 
 At owner acceptance the temporary administrator was disabled. Preserve the isolated volumes and backups. Obtain separate authorization before any external provider operation or hosted deployment. Review [outstanding requirements](awim/phase-7a-acceptance.md#evidence-boundaries-and-remaining-requirements) before planning activation.
+
+## Phase 8A local product discovery
+
+Leave AWIM_TOROB_MODE unset or disabled. Only isolated verification may select local. No pull route or proxy exception is configured. Reject external mode. Never publish test URLs, verification keys or fixture media. Review [hosted gates](awim/phase-8.md) before any deployment.

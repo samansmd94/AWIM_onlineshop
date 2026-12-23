@@ -266,3 +266,7 @@ Local implementation and verification recorded in [execution history](awim/phase
 The owner accepted all 12 isolated rehearsal checks without corrections. The 16 preparation checks and 668 earlier automated executions remain separate evidence. Phase 7A closes locally. External verification remains pending.
 
 Phase 7A-E passed 202 targeted isolated tests. External sandbox access remains blocked and live operations remain unauthorized. See [provider evidence](awim/phase-7ae-verification.md).
+
+## Phase 8A local product discovery
+
+Local product discovery, staff diagnostics and isolated regression completed. Owner acceptance remains open. See [execution](awim/phase-8-execution.md) for security scan status and [handoff](awim/phase-8.md) for external gates.
