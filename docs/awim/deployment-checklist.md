@@ -6,3 +6,17 @@
 - Keep Kavenegar and Zarinpal disabled until eligible operators confirm templates, accounts, callback and settlement conditions. Separate authorization is required for live activity. See [provider gates](phase-7ae-verification.md).
 - Phase 8B requires eligible merchant, verified origin, official authentication key and audience, authorized public ingress, crawler URL and image validation, provider refresh and removal evidence, commercial terms and monitoring. Confirm updated-date applicability before implementing it. See [Torob](torob-integration.md).
 - Phase 9 covers real inventory, pricing, catalog, policies and launch. No earlier stage enables public selling.
+
+### Temporary dependency security exception
+
+- Package: Pillow 13.0.0.
+- Advisory: CVE-2026-137940.
+- Recorded: 2026-12-24.
+- Fixed version: None reported by pip-audit.
+- Downgrade rejected: Pillow 12.3.0 has 43 known vulnerabilities.
+- Applicability: No affected AWIMShop execution path identified.
+- CI exception: Limited to this specific advisory.
+- Residual risk remains.
+- Reassessment required before production deployment.
+- Remove the exception when a compatible security fix becomes available.
+- All other dependency security checks remain mandatory.
