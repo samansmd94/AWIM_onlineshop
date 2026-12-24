@@ -21,8 +21,8 @@ def postgres_config(*, allow_test_review_payments=False):
     return {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("POSTGRES_DB", "green_jewelry"),
-            "USER": os.environ.get("POSTGRES_USER", "green_jewelry"),
+            "NAME": os.environ.get("POSTGRES_DB", "awimshop"),
+            "USER": os.environ.get("POSTGRES_USER", "awimshop"),
             "PASSWORD": required_env("POSTGRES_PASSWORD"),
             "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
             "PORT": os.environ.get("POSTGRES_PORT", "5432"),
@@ -122,8 +122,8 @@ OTP_NETWORK_SEND_LIMIT = 20
 OTP_CHALLENGE_ATTEMPTS = 5
 OTP_MOBILE_FAILURE_LIMIT = 10
 
-SESSION_COOKIE_NAME = "gj_customer_session"
-ADMIN_SESSION_COOKIE_NAME = "gj_admin_session"
+SESSION_COOKIE_NAME = "awimshop_customer_session"
+ADMIN_SESSION_COOKIE_NAME = "awimshop_admin_session"
 CSRF_USE_SESSIONS = True
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",

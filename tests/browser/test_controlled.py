@@ -664,7 +664,7 @@ def test_checkout_no_js(browser, site, orm):
             page.set_viewport_size({"width": width, "height": 900})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator("#main form button").click()
-        expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+        expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
         expect(page.locator("#desktop-cart-count")).to_have_text("۰")
         page.locator("#main noscript form button").click()
         expect(page.locator("#main")).to_contain_text("لغو شده")
@@ -717,12 +717,12 @@ def test_checkout_review_retry_and_responsive(page, site, orm):
     expect(page.locator("#main input[name=token]")).not_to_have_value(old_token)
     token = page.locator("#main input[name=token]").input_value()
     page.locator("#main form button").click()
-    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
     destination = page.url
     widths()
     page.goto(site + reverse("orders:history"))
     widths()
-    page.locator("#main a").filter(has_text="GJ-ORD-").click()
+    page.locator("#main a").filter(has_text="AWIM-ORD-").click()
     assert page.url == destination
     page.locator("[data-confirm-open='cancel-order']").focus()
     page.keyboard.press("Enter")
@@ -1029,7 +1029,7 @@ def test_checkout_stale_quote_reconfirmation(page, site, orm, change):
     ]
     expect(token).not_to_have_value(old)
     page.locator("#main form button.account-primary").click()
-    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
     assert orm(Order.objects.count) == orm(InventoryReservation.objects.count) == 1
     assert orm(CartItem.objects.count) == 0
 
@@ -1140,7 +1140,7 @@ def test_order_lifecycle_duplicate_and_lost_response(page, site, orm, lost):
             form.get_by_role("button").click()
     else:
         form.get_by_role("button").dblclick()
-        expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+        expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
         assert page.evaluate("sessionStorage.getItem('checkout-pending')") == "true"
     assert len(submitted) == 1
     status, destination = submitted[0]
@@ -1243,7 +1243,7 @@ def test_order_lifecycle_history_cancellation_and_expiration(page, site, orm, mo
     ids = orm(_fixture_orders, data, 21)
     foreign = orm(_fixture_orders, data, 1, foreign=True)[0]
     page.reload()
-    links = page.locator("#main a[href*='/orders/']").filter(has_text="GJ-ORD-")
+    links = page.locator("#main a[href*='/orders/']").filter(has_text="AWIM-ORD-")
     assert links.count() == 20
     assert links.evaluate_all("(els) => els.map(e => e.getAttribute('href'))") == [
         reverse("orders:detail", args=[pk]) for pk in ids[:0:-1]
@@ -1491,7 +1491,7 @@ def test_order_admin_browser_permissions(browser, site, orm):
             == 403
         )
         page.goto(site + reverse("orders:history"))
-        expect(page.locator("#main")).to_contain_text("GJ-ORD-")
+        expect(page.locator("#main")).to_contain_text("AWIM-ORD-")
     finally:
         context.close()
     context = browser.new_context()
@@ -1554,7 +1554,7 @@ def test_order_customer_navigation_recovery(page, site, orm, committed):
         expect(form.get_by_role("button")).to_be_enabled()
         expect(form.locator("input[name=token]")).not_to_have_value(old_token)
         form.get_by_role("button").click()
-        expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+        expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
         original = orm(lambda: Order.objects.get().pk)
         state = orm(_order_state)
         assert len(state[0]) == 1
@@ -1665,12 +1665,12 @@ def test_phase6_responsive_matrix(page, site, orm):
     _checkout_review(page, site)
     _measure_checkout(page, "review")
     page.locator("#main form[data-confirm-form] button").click()
-    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
     _measure_checkout(page, "confirmation")
     detail = page.url
     page.goto(site + reverse("orders:history"))
     _measure_checkout(page, "history")
-    page.locator("#main a[href*='/orders/']").filter(has_text="GJ-ORD-").click()
+    page.locator("#main a[href*='/orders/']").filter(has_text="AWIM-ORD-").click()
     expect(page).to_have_url(detail)
     _measure_checkout(page, "detail")
     page.locator("[data-confirm-open='cancel-order']").click()
@@ -1710,7 +1710,7 @@ def test_phase6_keyboard_reduced_motion(page, site, orm):
     expect(page).to_have_url(_checkout_step(site, "review"))
     page.locator("#main form[data-confirm-form] button").focus()
     page.keyboard.press("Enter")
-    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
     trigger = page.locator("[data-confirm-open='cancel-order']")
     trigger.focus()
     page.keyboard.press("Enter")
@@ -1791,13 +1791,13 @@ def test_phase6_no_js_guest_address_recovery(browser, site, orm):
         _checkout_review(page, site)
         page.goto(_checkout_step(site, "review"))
         page.locator("#main form[data-confirm-form] button").click()
-        expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+        expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
         destination = page.url
         expect(page.locator("#main")).to_contain_text("نشانی ویرایش شده")
         page.goto(_checkout_step(site, "review"))
         expect(page).to_have_url(destination)
         page.goto(site + reverse("orders:history"))
-        page.locator("#main a[href*='/orders/']").filter(has_text="GJ-ORD-").click()
+        page.locator("#main a[href*='/orders/']").filter(has_text="AWIM-ORD-").click()
         expect(page).to_have_url(destination)
         page.locator("#main noscript form button").click()
         expect(page.locator("#main")).to_contain_text("لغو شده")
@@ -1988,7 +1988,7 @@ def test_phase7_mock_payment(page, site, orm, settings, outcome):
     page.locator("#main form").filter(has=page.locator("input[name=token]")).locator(
         "button[type=submit]"
     ).click()
-    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
     page.get_by_role("button", name="پرداخت آزمایشی", exact=True).click()
     expect(page.locator("#account-title")).to_contain_text("درگاه آزمایشی")
     labels = {
@@ -2015,7 +2015,7 @@ def test_phase7_mock_payment(page, site, orm, settings, outcome):
         button.click()
     assert response.value.status == 302
 
-    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
     assert (
         orm(lambda: Order.objects.get().payments.get().state)
         == {
@@ -2062,7 +2062,7 @@ def test_phase7_history_and_stepper_navigation(page, site, orm):
     ).to_be_visible()
     page.locator(".checkout-stepper").get_by_role("link", name="بازبینی سفارش").click()
     page.locator("#main form[data-confirm-form] button").click()
-    expect(page.locator("#account-title")).to_contain_text("GJ-ORD-")
+    expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
     expect(page.locator(".checkout-stepper a")).to_have_count(1)
     page.goto(site + reverse("orders:history"))
     for width in (390, 1440):
@@ -3141,3 +3141,19 @@ def test_csv_confirmed_browser(page, site, orm, width):
             slug="test-item", status="draft", selling_enabled=False
         ).exists()
     )
+
+
+def test_uncertain_initiation(page, site, orm, settings):
+    from apps.payments.models import PaymentAttempt
+
+    settings.PAYMENT_MODE = "mock"
+    settings.MOCK_PAYMENT_REQUEST_TIMEOUT = True
+    _lifecycle_review(page, site, orm)
+    page.locator("#main form").filter(has=page.locator("input[name=token]")).locator(
+        "button[type=submit]"
+    ).click()
+    page.get_by_role("button", name="پرداخت آزمایشی", exact=True).click()
+    expect(page.locator("#main")).to_contain_text("درخواست پرداخت در حال بررسی است")
+    page.reload()
+    expect(page.locator('form[action*="/payments/start/"]')).to_have_count(0)
+    assert orm(lambda: PaymentAttempt.objects.filter(state="unknown", authority=None).count()) == 1

@@ -9,16 +9,16 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: gj_ci
-          POSTGRES_USER: gj_ci
+          POSTGRES_DB: awimshop_ci
+          POSTGRES_USER: awimshop_ci
           POSTGRES_PASSWORD: ci-only-password
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready --health-interval 5s
           --health-timeout 5s --health-retries 15
     env:
-      POSTGRES_DB: gj_ci
-      POSTGRES_USER: gj_ci
+      POSTGRES_DB: awimshop_ci
+      POSTGRES_USER: awimshop_ci
       POSTGRES_PASSWORD: ci-only-password
       POSTGRES_HOST: 127.0.0.1
       DJANGO_SECRET_KEY: ci-only-not-a-deployment-secret
@@ -55,6 +55,6 @@ jobs:
       - run: uv run --locked pytest -q tests/browser --browser chromium
       - run: docker build -f deploy/Dockerfile .
       - run: npm audit --audit-level=high
-      - run: uv export --locked --no-dev --no-emit-project -o /tmp/gj-runtime.txt
-      - run: uvx pip-audit -r /tmp/gj-runtime.txt
+      - run: uv export --locked --no-dev --no-emit-project -o /tmp/awimshop-runtime.txt
+      - run: uvx pip-audit -r /tmp/awimshop-runtime.txt
       - run: uvx pip-audit -r deploy/requirements-gunicorn.txt

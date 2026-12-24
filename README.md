@@ -8,7 +8,7 @@ Local AWIM supports a bilingual [synthetic checkout demo](docs/awim/demo.md). [P
 
 GitHub repository: [samansmd94/AWIM_onlineshop](https://github.com/samansmd94/AWIM_onlineshop).
 
-For the existing accepted development installation, start its existing PostgreSQL container if needed and run `uv run python manage.py runserver`. The steps below are for fresh setup; do not recreate the existing database, overwrite its .env, or regenerate secrets.
+For the existing accepted development installation, confirm that volume `awimshop_postgres_data` exists, then run `docker compose up -d --wait db` and `uv run --locked manage.py runserver 127.0.0.1:8000`. The steps below are for fresh setup; do not recreate the existing database, overwrite its .env, or regenerate secrets.
 
 The owner verified Python 3.14.7, Django 5.2.20 LTS, Pillow 13.0.0, uv 0.13.9, Node.js 24.22.3, npm 11.19.1, Tailwind CSS 4.3.5, and PostgreSQL 17.12 through Docker Compose. The npm lockfile pins Fontsource Variable Vazirmatn 5.3.0.
 
@@ -233,7 +233,7 @@ Format gj-preservation-v1: primary-key-ordered rows, deterministic Django JSON e
 Phase 6 implementation complete; development migrations applied previously.
 The owner accepted Step 95.2 checkout and standard development workflow
 (10/10 focused manual checks). Use the owner-controlled server on
-127.0.0.1:8000, config.settings.development, green_jewelry, original media
+127.0.0.1:8000, config.settings.development, awimshop, original media
 and development console OTP. The three authorized temporary shipping rates
 are Kurdistan 50,000, Saqqez 30,000 (both free at 500,000 Toman), Sanandaj
 disabled; Tehran remains unconfigured. These are not commercial rates.

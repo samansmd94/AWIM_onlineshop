@@ -3575,10 +3575,6 @@ msgid "Remove from publication"
 msgstr "حذف از انتشار"
 
 #: templates/reviews/admin.html:4
-msgid "Green Jewelry reply"
-msgstr "پاسخ گرین جولری"
-
-#: templates/reviews/admin.html:4
 msgid "Submit reply"
 msgstr "ثبت پاسخ"
 
@@ -3711,7 +3707,7 @@ msgstr "در حال دریافت نظرات…"
 msgid "Verified buyer"
 msgstr "خریدار تأیید شده"
 
-#: templates/reviews/results.html:10
+#: templates/reviews/admin.html:4 templates/reviews/results.html:10
 msgid "AWIM reply"
 msgstr "پاسخ آویم"
 
@@ -4433,3 +4429,9 @@ msgstr "تصویر با ابعاد دست‌کم ۹۰۰ در ۹۰۰ پیشنها
 
 msgid "Available units"
 msgstr "تعداد قابل فروش"
+
+msgid "Payment initiation is under review. Do not pay again. Contact support with the order number above and check this page for updates."
+msgstr "درخواست پرداخت در حال بررسی است. دوباره پرداخت نکنید. شماره سفارش بالا را به پشتیبانی اعلام کنید و نتیجه را در همین صفحه پیگیری کنید."
+
+msgid "Missing gateway identifier. Record the support case and confirm the outcome with the provider before retrying. Never infer failure from a timeout."
+msgstr "شناسه درگاه دریافت نشده است. پرونده پشتیبانی را ثبت کنید و پیش از تلاش مجدد نتیجه را از ارائه‌دهنده پیگیری کنید. پایان مهلت به معنی شکست پرداخت نیست."

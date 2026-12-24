@@ -19,3 +19,6 @@ OTP_CONSOLE_SMS = True
 PAYMENT_MODE = "mock"
 PAYMENT_ALLOW_MOCK = True
 TOROB_MODE = "local"
+
+# Opt in only within this loopback simulator. No request goes to a real gateway.
+MOCK_PAYMENT_REQUEST_TIMEOUT = os.environ.get("AWIMSHOP_DEMO_TIMEOUT") == "1"

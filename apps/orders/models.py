@@ -7,6 +7,8 @@ from django.utils.translation import gettext_lazy as _
 
 
 class Order(models.Model):
+    reference_prefix = models.CharField(max_length=4, default="AWIM", editable=False)
+
     class Payment(models.TextChoices):
         PENDING = "pending", _("Awaiting payment")
         PAID = "paid", _("Paid")
@@ -47,7 +49,7 @@ class Order(models.Model):
 
     @property
     def reference(self):
-        return f"GJ-ORD-{self.pk:06d}"
+        return f"{self.reference_prefix}-ORD-{self.pk:06d}"
 
     def __str__(self):
         return self.reference

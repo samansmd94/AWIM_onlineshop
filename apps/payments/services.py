@@ -1,4 +1,4 @@
-from django.db import DatabaseError, IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -96,8 +96,55 @@ def matches_provider(attempt, provider):
     return True
 
 
+@transaction.atomic
+def recover_mock(attempt):
+    """Only the simulator defines its authority as the saved public UUID."""
+    if configured_provider() != ("mock", "test"):
+        raise ShoppingError(_("Verification unavailable."))
+    current = PaymentAttempt.objects.select_for_update().get(pk=attempt.pk)
+    if (current.provider, current.environment, current.state) != (
+        "mock",
+        "test",
+        "unknown",
+    ) or current.authority:
+        raise ShoppingError(_("Verification unavailable."))
+    current.authority = str(current.identifier)
+    current.state = "ready"
+    current.failure = ""
+    current.save(update_fields=["authority", "state", "failure"])
+    return current
+
+
 def verify(attempt):
-    attempt.refresh_from_db()
+    # Direct PostgreSQL sessions. Never open a business transaction for transport.
+    # If already inside a transaction, retain the claim until the outer commit.
+    key = -attempt.pk
+    nested = connection.in_atomic_block
+    lock = "pg_advisory_xact_lock" if nested else "pg_advisory_lock"
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT pg_try_advisory_xact_lock(%s::bigint)"
+            if nested
+            else "SELECT pg_try_advisory_lock(%s::bigint)",
+            [key],
+        )
+        claimed = cursor.fetchone()[0]
+        if not claimed:
+            cursor.execute(f"SELECT {lock}(%s::bigint)", [key])
+        try:
+            return _verify_claimed(PaymentAttempt.objects.get(pk=attempt.pk), claimed)
+        finally:
+            if not nested:
+                try:
+                    cursor.execute("SELECT pg_advisory_unlock(%s::bigint)", [key])
+                except DatabaseError:
+                    connection.close()
+                    raise
+
+
+def _verify_claimed(attempt, claimed):
+    if not claimed:
+        return attempt
     if attempt.state in ("verified", "reconcile", "failed", "cancelled"):
         return attempt
     provider = gateway()

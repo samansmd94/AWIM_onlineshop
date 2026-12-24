@@ -163,3 +163,25 @@ At owner acceptance the temporary administrator was disabled. Preserve the isola
 ## Phase 8A local product discovery
 
 Leave AWIM_TOROB_MODE unset or disabled. Only isolated verification may select local. No pull route or proxy exception is configured. Reject external mode. Never publish test URLs, verification keys or fixture media. Review [hosted gates](awim/phase-8.md) before any deployment.
+
+## AWIMShop current development and release inputs
+
+Development uses Compose project awimshop, database and owner awimshop, container awimshop-db-1 and volume awimshop_postgres_data. Keep POSTGRES_PASSWORD private. After verifying the existing volume is present use docker compose up -d --wait db. To back up in a private directory outside the repository use
+
+```sh
+umask 077
+backup=$(mktemp -d "$HOME/awimshop-backup.XXXXXX")
+docker compose exec -T db pg_dump -U awimshop -Fc awimshop > "$backup/awimshop.dump"
+docker compose exec -T db pg_dumpall -U awimshop --globals-only > "$backup/globals.sql"
+docker compose exec -T db pg_restore --file=/dev/null < "$backup/awimshop.dump"
+```
+
+The pre-switch cold volume remains stopped under greenjewelry-onlineshopproject_postgres_data. Do not mount it into an active cluster or remove it. Rollback requires stopping writers and the new cluster, retaining post-switch writes and restoring matching prior code and private environment before starting the original container. Reconcile any subsequent data before switching. Never run both on 5432. Historical Stage 3 commands and DB trigger names retain their original identifiers.
+
+For new isolated release rehearsals build the three targets below. Explicitly select these images in the private compose.awim.yaml environment with AWIM_IMAGE, AWIMSHOP_DB_IMAGE and AWIMSHOP_PROXY_IMAGE respectively. Do not recreate existing rehearsals. Defaults for older environments are unchanged. Resolve and pin reviewed immutable images before hosting. Package repositories and base tags can change. Direct PostgreSQL sessions are required for verification advisory locks. Transaction pooling is unsupported.
+
+```sh
+docker build -f deploy/release/Dockerfile -t awimshop:app .
+docker build -f deploy/release/patch.Dockerfile --target database -t awimshop:database .
+docker build -f deploy/release/patch.Dockerfile --target proxy -t awimshop:proxy .
+```

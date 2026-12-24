@@ -35,3 +35,16 @@ Use http://127.0.0.1:8765 as the base for every path. Record PASS only for the e
 7. In a separate browser profile sign in at /admin/. Check /admin/orders/order/, /admin/payments/paymentattempt/ and /admin/operations/. Match order references, check test provider status, successful stock deductions and exclusion from genuine sales. Existing final slot examples 1, 2, 5 and 6 verified, 3 failed, 4 cancelled.
 8. Check /admin/catalog-discovery/ for Persian local diagnostics, synthetic offers and stock. Signed-out access must require login. No external endpoint should appear.
 9. Review the [engineering record](predeployment.md), [security inventory](phase-8a-findings.md) and [deployment checklist](deployment-checklist.md). Confirm isolation, acknowledge open gates and flag any unresolved owner concerns. This review does not authorize deployment or waive a security requirement.
+
+## Focused release review (supersedes the longer checklist for final acceptance)
+
+Use two terminals in the repository. The final slot has already received the additive reference-prefix migration. For older slots first run `bash scripts/demo/run migrate SLOT` with that server stopped. Keep the final slot. Do not initialize it again. Create an administrator only if one is needed. Use synthetic data, private passwords and loopback only.
+
+1. Development. Run `docker compose up -d --wait db`, `docker compose ps`, then `uv run --locked manage.py runserver 127.0.0.1:8000`. Expect awimshop-db-1 healthy and http://127.0.0.1:8000/ with the existing storefront. Do not edit development products.
+2. In a separate terminal run `bash scripts/demo/run start final`. At http://127.0.0.1:8765/product/demo-101/ add one item, authenticate using the private terminal code, enter synthetic Tehran details, verify 260,000 Toman and complete simulated success. Expect paid confirmation and AWIM-ORD in /orders/. Existing GJ-ORD history stays unchanged.
+3. Stop only the demo server with Ctrl-C. Run `AWIMSHOP_DEMO_TIMEOUT=1 bash scripts/demo/run start final`. Place a fresh order and select test payment. Expect a support message with order number and no payment or cancel action on reload. Switch language and verify the guidance. Restore ordinary mode by stopping and running `bash scripts/demo/run start final`. Restart alone must not clear uncertainty.
+4. Use `bash scripts/demo/run admin final` once if needed. Open http://127.0.0.1:8765/admin/ in a separate profile. Check the paid order and one pending attempt without an authority. In /admin/operations/ open the pending order desk, confirm simulated verification, then refresh the customer detail. Expect the same attempt to be usable again while the reservation remains valid. Only the simulator can reconstruct this identifier.
+5. Check http://127.0.0.1:8765/admin/catalog-discovery/ for synthetic offers and local mode. The normal store on port 8000 must remain separate.
+6. Review [preservation, payment and security gates](predeployment.md). Confirm the evidence and record any concerns. Do not interpret source acceptance as permission for deployment.
+
+Return PASS, FAIL or NOT VERIFIED for 1–6. Stop the foreground demo with Ctrl-C then `bash scripts/demo/run stop final`.

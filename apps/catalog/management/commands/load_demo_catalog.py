@@ -155,7 +155,7 @@ class Command(BaseCommand):
                     save_variant(
                         Variant(
                             product=product,
-                            sku=f"GJ-{prefix}-{number:02d}-{index + 1}",
+                            sku=f"AWIM-{prefix}-{number:02d}-{index + 1}",
                             price=140000 + position * 11000 + index * 19000,
                             stock=0 if number % 7 == 0 else 2 if number % 4 == 0 else 16 + index,
                             low_stock_threshold=3,

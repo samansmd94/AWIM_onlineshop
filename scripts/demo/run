@@ -31,6 +31,7 @@ case "$1" in
 init) manage_demo migrate --noinput; manage_demo shell < scripts/demo/seed.py ;;
 admin) manage_demo createsuperuser ;;
 start) manage_demo runserver 127.0.0.1:8765 --noreload ;;
+migrate) manage_demo migrate --noinput ;;
 check) manage_demo check ;;
 *) exit 2 ;;
 esac

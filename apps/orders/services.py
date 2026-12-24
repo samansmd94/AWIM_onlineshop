@@ -6,7 +6,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import connection, transaction
-from django.db.models import IntegerField, OuterRef, Subquery, Sum
+from django.db.models import IntegerField, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -24,10 +24,19 @@ from apps.shipping.services import quote as shipping_quote
 from .models import InventoryReservation, Order, OrderItem, OrderStatusHistory
 
 
+def held(at):
+    from apps.payments.models import PaymentAttempt
+
+    pending = PaymentAttempt.objects.filter(
+        state__in=("requesting", "unknown"), authority__isnull=True
+    ).values("order_id")
+    return Q(expires_at__gt=at) | Q(item__order_id__in=pending)
+
+
 def with_reserved(query, *, at=None):
     rows = (
         InventoryReservation.objects.filter(
-            variant_id=OuterRef("pk"), state="active", expires_at__gt=at or timezone.now()
+            held(at or timezone.now()), variant_id=OuterRef("pk"), state="active"
         )
         .order_by()
         .values("variant_id")
@@ -40,7 +49,7 @@ def with_reserved(query, *, at=None):
 def reserved(variant_id):
     return (
         InventoryReservation.objects.filter(
-            variant_id=variant_id, state="active", expires_at__gt=timezone.now()
+            held(timezone.now()), variant_id=variant_id, state="active"
         ).aggregate(total=Sum("quantity"))["total"]
         or 0
     )
@@ -201,6 +210,10 @@ def release(order_id, actor=None, *, expired=False):
         or order.fulfillment != "pending"
         or (expired and order.expires_at > timezone.now())
     ):
+        raise ShoppingError(_("The order cannot be cancelled."))
+    if order.payments.filter(state__in=("requesting", "unknown"), authority__isnull=True).exists():
+        if expired:
+            return order
         raise ShoppingError(_("The order cannot be cancelled."))
     order.fulfillment = "expired" if expired else "cancelled"
     order.save(update_fields=["fulfillment"])

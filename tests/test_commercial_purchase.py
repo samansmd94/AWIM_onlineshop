@@ -265,7 +265,7 @@ def test_connected_commercial_purchase(client, provider, settings, language):
 @pytest.mark.django_db(transaction=True)
 def test_reconciliation_races_callback(purchase, live_mock):
     from concurrent.futures import ThreadPoolExecutor
-    from threading import Barrier
+    from threading import Event
 
     from django.db import close_old_connections
 
@@ -273,11 +273,13 @@ def test_reconciliation_races_callback(purchase, live_mock):
 
     user, order, variant = purchase
     attempt = initiate(order.pk, user)
-    barrier = Barrier(2, timeout=5)
+    entered, finish = Event(), Event()
+    live_mock.reset_mock()
 
     def reply(url, payload, **kwargs):
         assert not connection.in_atomic_block
-        barrier.wait()
+        entered.set()
+        assert finish.wait(5)
         return {"data": {"code": 100, "ref_id": 456}}
 
     live_mock.side_effect = reply
@@ -303,8 +305,12 @@ def test_reconciliation_races_callback(purchase, live_mock):
             connection.close()
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        a, b = pool.submit(callback), pool.submit(reconcile)
+        a = pool.submit(callback)
+        assert entered.wait(5)
+        b = pool.submit(reconcile)
+        finish.set()
         assert a.result(timeout=10) == 200 and "verified" in b.result(timeout=10)
+    assert live_mock.call_count == 1
     order.refresh_from_db()
     variant.refresh_from_db()
     attempt.refresh_from_db()

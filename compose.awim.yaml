@@ -39,7 +39,7 @@ services:
   db:
     depends_on:
       validate: {condition: service_completed_successfully}
-    image: postgres:17
+    image: ${AWIMSHOP_DB_IMAGE:-postgres:17}
     restart: unless-stopped
     networks: [private]
     environment:
@@ -96,7 +96,7 @@ services:
       timeout: 5s
       retries: 6
   proxy:
-    image: nginx:stable
+    image: ${AWIMSHOP_PROXY_IMAGE:-nginx:stable}
     user: "10001:10001"
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

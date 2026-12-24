@@ -150,7 +150,7 @@ wheels = [
 ]
 
 [[package]]
-name = "green-jewelry"
+name = "awimshop"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

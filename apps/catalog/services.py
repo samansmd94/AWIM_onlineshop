@@ -20,7 +20,7 @@ def sku_code(raw="", *, allow_product=None):
                 code = manual
             else:
                 cursor.execute("SELECT nextval('catalog_sku_number')")
-                code = f"GJ-{cursor.fetchone()[0]:06d}"
+                code = f"AWIM-{cursor.fetchone()[0]:06d}"
             Variant._meta.get_field("sku").clean(code, None)
             used_by_parent = Product.objects.filter(reserved_sku=code).exclude(pk=allow_product)
             if (

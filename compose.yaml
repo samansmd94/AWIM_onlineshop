@@ -1,9 +1,10 @@
+name: awimshop
 services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-green_jewelry}
-      POSTGRES_USER: ${POSTGRES_USER:-green_jewelry}
+      POSTGRES_DB: ${POSTGRES_DB:-awimshop}
+      POSTGRES_USER: ${POSTGRES_USER:-awimshop}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"

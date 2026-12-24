@@ -659,7 +659,8 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
     settings.MEDIA_ROOT = tmp_path
     media = tmp_path / "retained-image.webp"
     media.write_bytes(b"preservation fixture")
-    user, _, product, actor = delivered
+    user, order, product, actor = delivered
+    assert order.reference.startswith("AWIM-ORD-")
     review = submit(user, product, 4, body="نظر آزمایشی")
     moderate(actor, review.pk, "approve", review.revisions.first().pk)
     moderate(actor, review.pk, "reply", reply="پاسخ آزمایشی")
@@ -688,6 +689,7 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
         "seo_title_en",
         "seo_description_en",
         "merchant_fingerprint",  # Added in Phase 5.3, absent at historical baseline.
+        "reference_prefix",  # Introduced after the historical schema below.
     }
 
     def historical_fingerprint():
@@ -736,6 +738,8 @@ def test_i18n_metadata_upgrade_preserves_historical_records(delivered, settings,
         executor.migrate(executor.loader.graph.leaf_nodes())
     assert snapshot() == before
     assert historical_fingerprint() == before_fingerprint
+    order.refresh_from_db()
+    assert order.reference == f"GJ-ORD-{order.pk:06d}"
     product.refresh_from_db()
     assert product.title_en == product.summary_en == product.description_en == ""
     assert product.primary_category.name_en == ""

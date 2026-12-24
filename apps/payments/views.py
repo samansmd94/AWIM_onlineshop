@@ -23,6 +23,8 @@ def start(request, pk):
     except (ShoppingError, ValueError):
         messages.error(request, _("Payment is currently unavailable."))
         return redirect("orders:detail", pk=pk)
+    if not attempt.authority:
+        return redirect("orders:detail", pk=pk)
     provider = gateway()
     if not matches_provider(attempt, provider):
         return redirect("orders:detail", pk=pk)

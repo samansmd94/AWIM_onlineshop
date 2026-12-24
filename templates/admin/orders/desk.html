@@ -5,6 +5,7 @@
 <p>{% translate "Internal decisions do not issue refunds or change order status." %}</p>
 {% if perms.orders.add_operationalevent and perms.orders.change_order %}<form method="post">{% csrf_token %}{{ form.as_p }}<button>{% translate "Save" %}</button></form>{% endif %}
 {% for a in order.payments.all %}
+{% if not a.authority and a.state == "unknown" or not a.authority and a.state == "requesting" %}<p role="status">{% translate "Missing gateway identifier. Record the support case and confirm the outcome with the provider before retrying. Never infer failure from a timeout." %}</p>{% endif %}
 <p>{{ a.get_state_display }} · {{ a.provider }} · {{ a.environment }} · {{ a.reference|default:"—" }} · {{ a.identifier }} · {{ a.response_code }}</p>
 {% if a.provider == "mock" and perms.orders.recheck_payment and a.state == "ready" or a.provider == "mock" and perms.orders.recheck_payment and a.state == "unknown" %}
 <form method="post">{% csrf_token %}<input name="id" type="hidden" value="{{ a.pk|stringformat:'d' }}"><input name="action" type="hidden" value="verify"><label><input type="checkbox" value="yes" name="confirm" required>{% translate "Confirm simulated verification" %}</label><button>{% translate "Verify" %}</button></form>{% endif %}

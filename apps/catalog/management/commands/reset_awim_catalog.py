@@ -33,8 +33,8 @@ class Command(BaseCommand):
         with connection.cursor() as cursor:
             cursor.execute("SELECT current_database()")
             database = cursor.fetchone()[0]
-            if mode == "config.settings.development" and database != "green_jewelry":
-                raise CommandError("Expected the original green_jewelry development database.")
+            if mode == "config.settings.development" and database != "awimshop":
+                raise CommandError("Expected the original awimshop development database.")
             if mode == "config.settings.testing" and not database.startswith("test_"):
                 raise CommandError("Test settings must use a test database.")
             if options["confirm_reset"]:

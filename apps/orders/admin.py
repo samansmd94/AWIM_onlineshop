@@ -10,7 +10,7 @@ from apps.payments.evidence import verified_attempts
 
 from .dates import jalali_datetime
 from .models import InventoryReservation, Order, OrderItem, OrderStatusHistory
-from .services import advance_fulfillment, release
+from .services import advance_fulfillment, held, release
 
 
 class ReadOnlyInline(admin.TabularInline):
@@ -225,15 +225,17 @@ class OrderAdmin(admin.ModelAdmin):
             .annotate(
                 has_active_reservation=Exists(
                     InventoryReservation.objects.filter(
-                        item__order_id=OuterRef("pk"), state="active", expires_at__gt=timezone.now()
+                        held(timezone.now()), item__order_id=OuterRef("pk"), state="active"
                     )
                 )
             )
         )
 
     def get_search_results(self, request, queryset, search_term):
-        if search_term.upper().startswith("GJ-ORD-"):
-            reference = search_term[7:].translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
+        if search_term.upper().startswith(("GJ-ORD-", "AWIM-ORD-")):
+            reference = search_term.split("-", 2)[2].translate(
+                str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
+            )
             if reference.isascii() and reference.isdecimal() and len(reference) <= 18:
                 return queryset.filter(pk=int(reference)), False
             return queryset.none(), False

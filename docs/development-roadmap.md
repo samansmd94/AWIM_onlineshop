@@ -243,3 +243,5 @@ The subsequently authorized [7A-E assessment](awim/phase-7ae-verification.md) co
 ## Approved parallel pre-hosting sequence
 
 Phases 0–6 and 7A complete. 7A-E independent work accepted with external gates open. Proceed locally through 8A before separately authorized 7B hosted infrastructure and provider checks, 8B hosted Torob acceptance, then 9 real catalog and public launch. Earlier sequences are historical.
+
+The final source milestone includes the AWIMShop infrastructure migration and payment reliability corrections. Owner acceptance and publication are distinct from hosted clearance. No Phase 7B, 8B or 9 activity is authorized here.

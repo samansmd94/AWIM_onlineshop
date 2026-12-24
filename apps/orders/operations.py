@@ -18,7 +18,7 @@ from apps.catalog.models import Product, Variant
 from apps.payments.evidence import verified_attempts
 from apps.payments.gateway import configured_provider
 from apps.payments.models import PaymentAttempt
-from apps.payments.services import verify
+from apps.payments.services import recover_mock, verify
 from apps.reviews.models import ReviewRevision
 
 from .dates import jalali_datetime
@@ -165,17 +165,18 @@ def desk(request, pk):
                 state__in=OPEN[:-1],
             )
             try:
-                result = verify(attempt)
+                with transaction.atomic():
+                    result = verify(attempt) if attempt.authority else recover_mock(attempt)
+                    OperationalEvent.objects.create(
+                        order=order,
+                        actor=user,
+                        kind="check",
+                        note=str(result.get_state_display()),
+                        payment_reference=str(attempt.identifier),
+                    )
             except (ShoppingError, ValueError):
                 messages.error(request, _("Verification unavailable."))
             else:
-                OperationalEvent.objects.create(
-                    order=order,
-                    actor=user,
-                    kind="check",
-                    note=str(result.get_state_display()),
-                    payment_reference=str(attempt.identifier),
-                )
                 messages.info(request, result.get_state_display())
             return redirect("order-desk", pk=pk)
         if action in ("approve", "reject"):

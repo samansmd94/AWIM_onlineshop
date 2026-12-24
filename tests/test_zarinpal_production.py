@@ -247,7 +247,7 @@ def test_conflicting_reference_rolls_back_inventory(purchase, live_mock):
 @pytest.mark.django_db(transaction=True)
 def test_concurrent_production_verification(purchase, live_mock):
     from concurrent.futures import ThreadPoolExecutor
-    from threading import Barrier
+    from threading import Event
 
     from django.db import close_old_connections, connection
 
@@ -255,11 +255,12 @@ def test_concurrent_production_verification(purchase, live_mock):
 
     user, order, variant = purchase
     attempt = initiate(order.pk, user)
-    gate = Barrier(2, timeout=5)
+    gate = Event()
+    live_mock.reset_mock()
 
     def reply(url, payload, **kwargs):
         assert not connection.in_atomic_block
-        gate.wait()
+        assert gate.wait(5)
         return {"data": {"code": 100, "ref_id": 123}}
 
     live_mock.side_effect = reply
@@ -267,12 +268,20 @@ def test_concurrent_production_verification(purchase, live_mock):
     def worker():
         close_old_connections()
         try:
-            return verify(PaymentAttempt.objects.get(pk=attempt.pk)).state
+
+            def observe(execute, sql, params, many, context):
+                if "SELECT pg_advisory_lock(" in sql:
+                    gate.set()
+                return execute(sql, params, many, context)
+
+            with connection.execute_wrapper(observe):
+                return verify(PaymentAttempt.objects.get(pk=attempt.pk)).state
         finally:
             connection.close()
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = [pool.submit(worker) for _ in range(2)]
         assert [f.result(timeout=10) for f in futures] == ["verified", "verified"]
+    assert live_mock.call_count == 1
     variant.refresh_from_db()
     assert variant.stock == 0 and order.history.count() == 2

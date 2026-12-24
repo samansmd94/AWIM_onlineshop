@@ -272,3 +272,7 @@ Phase 7A-E passed 202 targeted isolated tests. External sandbox access remains b
 ## Phase 8A local product discovery
 
 Local product discovery, staff diagnostics and isolated regression completed. Owner acceptance remains open. See [execution](awim/phase-8-execution.md) for security scan status and [handoff](awim/phase-8.md) for external gates.
+
+## AWIMShop release checkpoint
+
+Development moved to awimshop with a retained rollback volume. Payment initiation uncertainty, concurrency and focused owner checks are covered by the [release record](awim/predeployment.md) and [demo guide](awim/demo.md). Source publication awaits acceptance.

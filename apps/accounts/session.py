@@ -10,7 +10,7 @@ from .models import User
 
 CUSTOMER_BACKEND = "apps.accounts.session.CustomerBackend"
 ADMIN_BACKEND = "django.contrib.auth.backends.ModelBackend"
-SESSION_CONTEXT = "green_jewelry_context"
+SESSION_CONTEXT = "awimshop_context"
 
 
 class ContextSessionMiddleware(SessionMiddleware):

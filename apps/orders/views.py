@@ -240,7 +240,7 @@ def history(request):
     payment = request.GET.get("payment", "")
     fulfillment = request.GET.get("fulfillment", "")
     if query:
-        number = query.removeprefix("GJ-ORD-")
+        number = query.removeprefix("GJ-ORD-").removeprefix("AWIM-ORD-")
         orders = (
             orders.filter(pk=int(number))
             if number.isascii() and number.isdecimal() and len(number) <= 18
@@ -311,6 +311,7 @@ def detail(request, pk):
         .values("variant__product_id"),
         status="published",
     )
+    attempt = order.payments.order_by("-pk").first()
     return render(
         request,
         "orders/detail.html",
@@ -320,7 +321,10 @@ def detail(request, pk):
             display_lines=presentation_lines([item.snapshot for item in order.items.all()]),
             expired=order.expires_at <= timezone.now(),
             payment_mode=settings.PAYMENT_MODE if configured_provider() else "disabled",
-            payment_attempt=order.payments.order_by("-pk").first(),
+            payment_attempt=attempt,
+            initiation_pending=attempt
+            and not attempt.authority
+            and attempt.state in ("unknown", "requesting"),
         ),
     )
 

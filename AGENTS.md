@@ -1,6 +1,6 @@
-# Green Jewelry development rules
+# AWIMShop development rules
 
-Green Jewelry is a single-vendor Persian fashion jewelry shop for Iran. Build it as a Django 5.2 SSR modular monolith with PostgreSQL 17, Tailwind v4, and HTMX where useful. Prefer Python 3.14 and use 3.13 if required by compatibility. Use uv and npm lockfiles and verify compatibility before updating them. Prefer Docker Compose for development PostgreSQL.
+AWIMShop is a single-vendor Persian fashion jewelry shop for Iran. Build it as a Django 5.2 SSR modular monolith with PostgreSQL 17, Tailwind v4, and HTMX where useful. Prefer Python 3.14 and use 3.13 if required by compatibility. Use uv and npm lockfiles and verify compatibility before updating them. Prefer Docker Compose for development PostgreSQL.
 
 Use RTL layouts, Persian display digits and Jalali dates in Asia/Tehran for Persian. The owner-approved English storefront uses LTR, Latin digits and Gregorian dates in the same timezone. Keep integer Toman internally in both languages and keep the administration Persian. Keep CSS and JavaScript in dedicated assets and use shared template components. Preserve ordinary links and form submissions for critical workflows. Use Django storage for catalog media and separate demonstration assets from staff uploads.
 

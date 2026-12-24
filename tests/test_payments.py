@@ -413,3 +413,87 @@ def test_restore_preserves_purchase(purchase, paid):
         archived.pk, actor=actor, expected_version=archived.updated_at.isoformat()
     )
     assert snapshot() == before
+
+
+def test_missing_authority_support(purchase, client, settings, monkeypatch):
+    from apps.orders.services import available
+    from apps.payments.services import recover_mock
+
+    user, order, variant = purchase
+    settings.MOCK_PAYMENT_REQUEST_TIMEOUT = True
+    attempt = initiate(order.pk, user)
+    assert attempt.state == "unknown" and not attempt.authority
+    for language, text in [
+        ("fa", "درخواست پرداخت در حال بررسی است"),
+        ("en", "Payment initiation is under review"),
+    ]:
+        client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+        body = client.get(reverse("orders:detail", args=[order.pk])).content.decode()
+        assert text in body and reverse("payments:start", args=[order.pk]) not in body
+        assert client.post(reverse("payments:start", args=[order.pk])).status_code == 302
+    assert order.payments.count() == 1
+    with pytest.raises(ShoppingError):
+        release(order.pk, user)
+    with monkeypatch.context() as patch:
+        patch.setattr(timezone, "now", lambda: order.expires_at)
+        assert release(order.pk, expired=True).fulfillment == "pending"
+        assert available(variant) == 0
+    restored = recover_mock(attempt)
+    assert restored.authority == str(attempt.identifier)
+    assert initiate(order.pk, user).pk == attempt.pk
+    MockReceipt.objects.create(attempt=attempt, outcome="failed")
+    assert verify(restored).state == "failed"
+    settings.MOCK_PAYMENT_REQUEST_TIMEOUT = False
+    assert initiate(order.pk, user).pk != attempt.pk
+
+
+@pytest.mark.django_db(transaction=True)
+def test_initiation_race_and_interrupted_verifier(purchase, monkeypatch):
+    from threading import Event
+
+    from apps.payments.gateway import MockGateway
+
+    user, order, variant = purchase
+    entered, finish = Event(), Event()
+
+    def request(self, attempt):
+        assert not entered.is_set()
+        entered.set()
+        assert finish.wait(5)
+        return str(attempt.identifier)
+
+    monkeypatch.setattr(MockGateway, "request", request)
+
+    def worker():
+        try:
+            return initiate(order.pk, user)
+        finally:
+            close_old_connections()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(worker)
+        assert entered.wait(5)
+        second = pool.submit(worker).result(timeout=4)
+        finish.set()
+        attempt = first.result(timeout=4)
+    assert second.pk == attempt.pk and order.payments.count() == 1
+    MockReceipt.objects.create(attempt=attempt, outcome="success")
+
+    def crash(*args):
+        raise RuntimeError("interrupted")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(MockGateway, "verify", crash)
+        with pytest.raises(RuntimeError):
+            verify(attempt)
+
+    def retry():
+        try:
+            return verify(attempt)
+        finally:
+            close_old_connections()
+
+    with ThreadPoolExecutor() as pool:
+        assert pool.submit(retry).result(timeout=5).state == "verified"
+    variant.refresh_from_db()
+    assert variant.stock == 0 and order.history.count() == 2

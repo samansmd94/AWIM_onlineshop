@@ -27,6 +27,7 @@ COPY --from=frontend /build/static/generated static/generated
 FROM python:3.14-slim
 WORKDIR /app
 COPY --from=app /app/ /app/
+RUN apt-get -o APT::Update::Error-Mode=any update && DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade login.defs passwd && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /run/gj media staticfiles && chown 10001:10001 /run/gj media staticfiles
 USER 10001:10001
 ENV PATH="/app/.venv/bin:$PATH" DJANGO_SETTINGS_MODULE=config.settings.production PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1

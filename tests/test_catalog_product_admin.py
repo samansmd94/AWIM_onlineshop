@@ -198,7 +198,7 @@ def test_parent_and_variant_sku_concurrency():
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         codes = list(pool.map(allocate, range(2)))
-    assert len(set(codes)) == 2 and all(code.startswith("GJ-") for code in codes)
+    assert len(set(codes)) == 2 and all(code.startswith("AWIM-") for code in codes)
 
 
 @pytest.mark.django_db(transaction=True)

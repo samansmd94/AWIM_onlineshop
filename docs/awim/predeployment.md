@@ -117,3 +117,45 @@ No critical or high candidate matches had a scanner-supplied fix. No sign-off. P
 ## Continuation
 
 Public GitHub origin samansmd94/AWIM_onlineshop had only main at 730d7d174b148bf0b322b9af7edc6410efacf35d, an ancestor of the local branch. Gitleaks redacted history review of initial 45 commits reported zero leaks. Recheck all outgoing commits including final changes, private data, large files and remote refs immediately before publication. No push until security resolution and owner acceptance. Current head of this document is discoverable via git log -1 --format=%H -- docs/awim/predeployment.md. Next reconcile candidate package advisories against distribution and upstream notices, document review and test accepted image pins, obtain owner results and commit closure only if gates pass. Then use git push origin HEAD:refs/heads/feature/v2-motion-marketplace and verify git ls-remote origin refs/heads/feature/v2-motion-marketplace equals git rev-parse HEAD. Stop on divergence or sensitive history.
+
+## Targeted AWIMShop source release
+
+Start 63356a4868675747f9e0b328143e36b8ef3deda1 on feature/v2-motion-marketplace. [Focused owner review](demo.md#focused-release-review-supersedes-the-longer-checklist-for-final-acceptance). No publication until acceptance and closure checks. No external provider activation.
+
+### Payment recovery
+
+Order row locking and the blocking-attempt uniqueness constraint already prevented duplicate initiation. The initiation timeout persists unknown. An interrupted worker can also leave requesting. Without authority both outcomes now block customer initiation and cancellation controls. A direct repeat returns to detail. Active inventory remains held beyond expiry in availability, stock adjustment and admin checks. Cancellation is refused and expiry skips the order. The customer should contact support with the order number. Do not retry on elapsed time.
+
+Locate the order desk via operations, capture the case using an internal note, record provider, environment, request UUID, order reference and amount and escalate through an authorized operator. Never record secrets. The existing reconcile_payment command supports authoritative verification only with a saved authority. There is no confirmed Zarinpal recovery by request UUID. Leave an unresolved real attempt blocked until official evidence and an approved resolution are available. Do not write authority, fabricate rejection, or use a callback status as evidence. Confirmed provider rejection or authoritative failure/cancellation permits ordinary retry while the order and stock reservation remain valid. Mock-only recovery under existing staff permissions and confirmation restores the original UUID authority to the same attempt, with operational event in one transaction. This cannot resolve real payments.
+
+Verification claims a negative bigint advisory key per attempt before provider transport. Concurrent waiters reload the persisted result without contacting the gateway. Normal calls use a dedicated session lock on the request connection with finally cleanup and no row locks during transport. Existing outer transactions use transaction locks until commit. PostgreSQL disconnect or rollback of a transaction claim releases ownership. Retain direct sessions, bounded transport timeout and database connection health checks. If a worker becomes unresponsive investigate it before retry. A later unknown with authority can be verified again. Existing finalization locks and validates order, merchant, amount, reference and inventory. No network request can be made exactly once across an arbitrary process or network failure. Keep authoritative reconciliation.
+
+### Development migration
+
+Verified original cluster 7714222304223326245, one inspection connection only, no active writers. Private pre-switch directory ~/.local/share/awim-verification/pre-awimshop-63356a4 includes original local environment, globals and custom dump (SHA256 20d6d4fe349972c4241e92bcd4953b28c93a92297d7fd7a06ff14fd478b5a5fe). Parsed with pg_restore before switch. Further isolated network-disabled restore confirmed 44 products, 17 orders and 62 pre-switch migrations. Stopped the original container, copied its cold volume with cp -a from a read-only mount into an empty labeled volume, compared recursively with diff -qr, then used ALTER DATABASE and ALTER ROLE on the isolated copy. SCRAM credentials and ownership retained. Temporary local rename role removed. Verified the new instance before changing the local environment. Project, database and owner awimshop, container awimshop-db-1, volume awimshop_postgres_data. Rollback instructions in the runbook. Old volume and rehearsal resources retained.
+
+Order migration 0006 assigns GJ to existing rows then uses AWIM for new records. Confirmed GJ on 17 development and six final demo orders. New generated SKUs use AWIM, existing and retired codes remain unchanged. Preserve historic migrations, release socket /run/gj for existing proxy compatibility, SQL trigger names and green_jewelry.allow_test_review_payments referenced by installed triggers, legacy Stage 3 harness, historical benchmark guards, old order search and audit format. Renamed session cookies and context require sign-in again.
+
+Before and after, private reference comparison matched all 39 groups and 507 files. Repeat the earlier reference command adding reference_prefix to exclude_fields alongside alt_en after migration. No earlier evidence replaced. D7–D10 audit hashes unchanged. Confirmed eight active roots, 44 parents (39 published, five archived, zero draft or sellable), 27 variants, 45 image rows, 17 orders, 18 items, 16 attempts, 18 reservations, 41 history rows, 303 published disabled preview and 305 absent.
+
+### Release checks
+
+Same disposable PostgreSQL preamble and commands as above. Initial targeted run had six failures due to a malformed template delimiter. Corrected and reran the following once successfully, 64 passed in 18.07 seconds
+
+```sh
+uv run --locked pytest -q tests/test_payments.py tests/test_zarinpal_production.py tests/test_commercial_purchase.py tests/test_operations.py tests/browser/test_controlled.py::test_uncertain_initiation tests/browser/test_controlled.py::test_phase7_mock_payment --browser-channel chrome --tb=short
+```
+
+Consolidated non-browser 589 passed, one failed in 93.79s. Historic rollback test queried reference_prefix on the pre-column schema. Updated the test projection and asserted new AWIM and migrated GJ references separately. uv run --locked pytest -q tests/test_reviews.py::test_i18n_metadata_upgrade_preserves_historical_records --tb=short passed 1 in 6.35s. No runtime change or second full run. Node 5 passed in 46.38ms. Django checks, migration and lock consistency, Ruff lint and formatting, Tailwind build, msgfmt comparison and whitespace checks passed. Separate paymentcheck demo slot browser walkthroughs confirmed one paid AWIM reference plus two pending unknown attempts without authority, English and Persian messages, reload without payment form. Final demo slot preserved. Development home 200. No live operations.
+
+Chrome 91 passed in 171.13s. Across distinct final cases 590 PostgreSQL including the corrected test rerun, 91 Chrome and 5 Node give 686, with no remaining known failures, skips or deselections. The 64 targeted passes overlap. Isolated admin confirmation recovered the original simulator authority and recorded one check event in a rolled-back verification transaction.
+
+Final release targets built with the commands in the runbook. Scanned local archives using Grype 0.124.0, existing valid 2026-12-24T06:22:58Z v6.1.11 database, networking and automatic updates disabled. Critical/high counts by sha256 image ID
+
+- app aa97390e98b6915fb667ea66438c350d77a25cd3bf15b5c754a837af4537b3bf 2/64
+- database 169a0e235c99770c66e5079a17224713b8fca3f5624220084d869859c46c3211 9/108
+- proxy 8eb14c64d3f9dbe6801892e74b93b24c2ec9053089fa12c6ebddc9c32c8c7767 20/158
+
+These match the previous remediated counts with no further scanner-reported critical/high fixes. Keep prior package family review, Pillow monitoring and direct-media restrictions. Check enabled modules, transitive runtime use and current vendor advisories before promotion. Source publication does not waive 31 critical and 330 high package matches or hosted security review. No provider, hosting or domain activation.
+
+Fresh Compose project awimshop63356 with the three reviewed images passed migrations, all three health checks, HTTPS readiness and simulated paid/pending fixtures. Stopped the isolated stack. After the six owner checks, review any corrections, record acceptance in a separate closure commit, repeat redacted history scan and remote checks, then git push -u origin feature/v2-motion-marketplace and verify the full remote hash. No earlier push.
