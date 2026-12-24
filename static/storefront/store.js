@@ -397,7 +397,10 @@ const asciiDigits = value => String(value).replace(/[۰-۹٠-٩]/g, d => {
 });
 const faDigits = value => document.documentElement?.lang === "en" ? String(value) : String(value).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 function enhanceCart() {
-    document.querySelectorAll("[data-auto-quantity] [data-enhancement-fallback]").forEach(el => el.hidden = true);
+    document.querySelectorAll("[data-auto-quantity]").forEach(form => {
+        form.querySelectorAll("[data-enhancement-fallback]").forEach(el => el.hidden = true);
+        form.dataset.cartReady = "true";
+    });
 }
 function enqueue(form, delay = 0) {
     const input = form.elements.quantity;

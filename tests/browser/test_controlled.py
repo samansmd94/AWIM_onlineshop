@@ -359,6 +359,7 @@ def test_pending_quantity_blocks_htmx_mutation(page, site, orm):
     page.route("**/cart/update/", hold_first)
     page.on("request", lambda r: removals.append(r) if r.url.endswith("/cart/remove/") else None)
     plus = page.locator("[data-shopping-step='1']")
+    expect(page.locator("[data-auto-quantity]")).to_have_attribute("data-cart-ready", "true")
     with page.expect_request("**/cart/update/"):
         plus.click()
     plus.click()
@@ -456,6 +457,7 @@ def test_keyboard_confirmation_reduced_motion(page, site):
     logout = page.locator(".desktop-logout")
     expect(logout).to_be_visible()
     assert logout.evaluate("el => getComputedStyle(el).transitionDuration") == "0s"
+    expect(logout).to_have_attribute("data-feedback-ready", "true")
     logout.focus()
     logout.press("Enter")
     dialog = page.locator("#customer-logout")
@@ -724,7 +726,9 @@ def test_checkout_review_retry_and_responsive(page, site, orm):
     widths()
     page.locator("#main a").filter(has_text="AWIM-ORD-").click()
     assert page.url == destination
-    page.locator("[data-confirm-open='cancel-order']").focus()
+    cancel = page.locator("[data-confirm-open='cancel-order']")
+    expect(cancel).to_have_attribute("data-feedback-ready", "true")
+    cancel.focus()
     page.keyboard.press("Enter")
     expect(page.locator("#cancel-order")).to_be_visible()
     page.keyboard.press("Escape")
@@ -1712,6 +1716,7 @@ def test_phase6_keyboard_reduced_motion(page, site, orm):
     page.keyboard.press("Enter")
     expect(page.locator("#account-title")).to_contain_text("AWIM-ORD-")
     trigger = page.locator("[data-confirm-open='cancel-order']")
+    expect(trigger).to_have_attribute("data-feedback-ready", "true")
     trigger.focus()
     page.keyboard.press("Enter")
     dialog = page.locator("#cancel-order")
