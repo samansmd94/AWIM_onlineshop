@@ -1,5 +1,7 @@
 # Architectural decisions
 
+Reuse the existing OTP and mock gateway with slot-specific storage. Reset by creating a new slot. Keep OS patch candidates separate pending review. [Evidence](awim/predeployment.md).
+
 **Current checkpoint (Step 112):** local MVP accepted, including owner-local browser, manual accessibility and isolated production rehearsal. Final owner Git checkpoint pending. See [final acceptance](final-acceptance.md); earlier phase statements below are historical.
 
 | Approved choice | Alternative and reason |

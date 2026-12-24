@@ -1,5 +1,7 @@
 # Progress
 
+Six synthetic browser orders and full local regression recorded. Security review, owner acceptance and subsequent publication remain open. [Evidence](awim/predeployment.md).
+
 **Current checkpoint (Step 112):** local MVP accepted, including owner-local browser, manual accessibility and isolated production rehearsal. Final owner Git checkpoint pending. See [final acceptance](final-acceptance.md); earlier phase statements below are historical.
 
 ## Phase 1 status

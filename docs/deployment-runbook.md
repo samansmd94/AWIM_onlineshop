@@ -1,4 +1,6 @@
 # Deployment preparation — Stage 3
+
+Do not promote the demo or unapproved image candidates. Use the [deployment checklist](awim/deployment-checklist.md) and [verification record](awim/predeployment.md).
 This is a noncommercial local rehearsal configuration, not a public deployment.
 No domain, merchant, SMS provider, certificate, public indexing or HSTS activation
 is authorized. The original compose.yaml and ordinary development entry point

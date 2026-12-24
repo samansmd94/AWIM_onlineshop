@@ -1,5 +1,7 @@
 # AWIM Online Shop
 
+Local AWIM supports a bilingual [synthetic checkout demo](docs/awim/demo.md). [Pre-deployment verification](docs/awim/predeployment.md) remains open for security review and owner acceptance. No live integrations, deployment or release publication are claimed.
+
 **Historical Green Jewelry MVP acceptance (Step 112).** At that milestone, Phases 0–9 implementation and local acceptance were complete, and the final owner Git checkpoint was pending. See [final acceptance](docs/final-acceptance.md), [deployment runbook](docs/deployment-runbook.md) and [development rules](AGENTS.md). Historical milestone records below retain their original evidence, not current status.
 
 ## Local setup

@@ -1,5 +1,7 @@
 # Development roadmap
 
+Current sequence: completed 0–6 and 7A, independent 7A-E complete with external checks pending, 8A local acceptance pending, consolidated engineering and demonstration with owner-gated GitHub publication, 7B hosted infrastructure and providers, 8B hosted Torob, 9 commercial catalog and public launch.
+
 ## Current AWIM commercial roadmap — technical platform first
 
 This owner-approved AWIM launch sequence supersedes the older Green Jewelry MVP phase numbering for future work. The original milestone table and reports below retain their historical numbering and acceptance evidence. The revised sequence follows [AWIM Phase 4](awim/phase-4.md) and [Phase 5](awim/phase-5.md). In particular, historical MVP Phase 5 meant cart/wishlist, Phase 6 checkout/shipping, Phase 7 simulated payments, Phase 8 reviews, Phase 9 isolated deployment preparation and Phase 10 launch; these are not the current AWIM Phase 5–8 titles. Existing capabilities remain part of the accepted foundation.

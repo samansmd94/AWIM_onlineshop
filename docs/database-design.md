@@ -1,5 +1,7 @@
 # Database design
 
+No schema changes. Dedicated demo slots use separate PostgreSQL instances. A private projection manifest is described in the [verification record](awim/predeployment.md).
+
 **Current checkpoint (Step 112):** local MVP accepted, including owner-local browser, manual accessibility and isolated production rehearsal. Final owner Git checkpoint pending. See [final acceptance](final-acceptance.md); earlier phase statements below are historical.
 
 Phase 1 creates accounts.User in accounts/0001_initial. Its unique mobile identifier is an 11-character domestic ASCII string in the form `09xxxxxxxxx`, matching `^09[0-9]{9}$`. Username is absent. Django's password and permission infrastructure stays available for staff. Migration `0002_localize_user_labels` changes the Persian model labels in migration state. Migration `0003_domestic_mobile` converts legacy international values before narrowing the field, then installs the domestic database constraint. Phase 2 reuses domestic identifiers for OTP and verification.

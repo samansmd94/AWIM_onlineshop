@@ -1,5 +1,7 @@
 # Requirements
 
+Demonstration registration, order and payment scenarios must use isolated synthetic data, console OTP and test receipts. See [owner checks](awim/demo.md).
+
 **Current checkpoint (Step 112):** local MVP accepted, including owner-local browser, manual accessibility and isolated production rehearsal. Final owner Git checkpoint pending. See [final acceptance](final-acceptance.md); earlier phase statements below are historical.
 
 Green Jewelry (گرین جولری) is a Persian RTL single-vendor fashion jewelry shop for Iran. The MVP supports 100 distinct local demo products, simple and variable SKUs, offers, normalized search and filters, responsive listings of 20 products, product galleries, guest cart, OTP-only customer access, delivery addresses, checkout and simulated payment, order history, favorites, saved items, and moderated verified reviews. Staff use Django admin with password authentication.

@@ -1,5 +1,7 @@
 # Architecture
 
+The loopback demo uses a separate host settings module outside the release image and its own PostgreSQL container. No new public provider route. See [engineering record](awim/predeployment.md).
+
 **Current checkpoint (Step 112):** local MVP accepted, including owner-local browser, manual accessibility and isolated production rehearsal. Final owner Git checkpoint pending. See [final acceptance](final-acceptance.md); earlier phase statements below are historical.
 
 The approved architecture is a modular monolith. Django templates serve full pages and reusable HTMX fragments. Standard navigation and forms are available for critical actions. Configure separate development, testing, and production settings. PostgreSQL owns persistent data, sessions, and shared OTP counters. Redis and Celery are deferred.
