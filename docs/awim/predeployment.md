@@ -214,4 +214,3 @@ No live commercial operations or public deployment were performed.
 
 The release is owner accepted. GitHub publication remains subject to
 final outgoing-history checks and successful remote verification.
-
