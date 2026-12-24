@@ -1,0 +1,36 @@
+#!/bin/bash
+set -eu
+umask 077
+cd "$(dirname "$0")/../.."
+slot=${2:-one}
+[[ $slot =~ ^[a-z0-9]+$ ]] || exit 2
+name=awim-private-demo-$slot
+export AWIM_DEMO_ROOT="$HOME/.local/share/$name"
+d=$AWIM_DEMO_ROOT
+if [[ $1 == init ]]; then
+  mkdir -p "$HOME/.local/share"
+  mkdir "$d"
+  for key in POSTGRES_PASSWORD OTP_DIGEST_SECRET DJANGO_SECRET_KEY; do
+    openssl rand -hex 48 > "$d/$key"
+  done
+  export POSTGRES_PASSWORD="$(cat "$d/POSTGRES_PASSWORD")"
+  docker run -d --name "$name" --label awim.demo="$slot" -e POSTGRES_PASSWORD -e POSTGRES_DB=awim_demo -p 127.0.0.1::5432 postgres:17 > "$d/id"
+fi
+id=$(cat "$d/id")
+[[ $(docker inspect --format '{{index .Config.Labels "awim.demo"}}' "$id") == "$slot" ]] || exit 2
+if [[ $1 == stop ]]; then docker stop "$id"; exit; fi
+docker start "$id" >/dev/null
+export POSTGRES_PORT=$(docker port "$id" 5432/tcp | cut -d: -f2)
+[[ $POSTGRES_PORT =~ ^[0-9]+$ ]] || exit 2
+export POSTGRES_HOST=127.0.0.1 POSTGRES_DB=awim_demo POSTGRES_USER=postgres
+export POSTGRES_PASSWORD="$(cat "$d/POSTGRES_PASSWORD")" OTP_DIGEST_SECRET="$(cat "$d/OTP_DIGEST_SECRET")" DJANGO_SECRET_KEY="$(cat "$d/DJANGO_SECRET_KEY")"
+export DJANGO_SETTINGS_MODULE=scripts.demo.settings
+for i in {1..30}; do docker exec "$id" pg_isready -U postgres -h 127.0.0.1 >/dev/null && break; sleep 1; done
+manage_demo() { uv run --locked manage.py "$@"; }
+case "$1" in
+init) manage_demo migrate --noinput; manage_demo shell < scripts/demo/seed.py ;;
+admin) manage_demo createsuperuser ;;
+start) manage_demo runserver 127.0.0.1:8765 --noreload ;;
+check) manage_demo check ;;
+*) exit 2 ;;
+esac
