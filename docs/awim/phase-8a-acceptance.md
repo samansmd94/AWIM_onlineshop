@@ -60,3 +60,42 @@ Record pass, fail or unverified against each line. These are guided evidence che
 ## Release restriction
 
 Section 25 image CVE results — BLOCKED. Database download stalled. No current image clearance. See execution record for the retry. This does not authorize deployment.
+
+## Owner session, 2026-12-24 UTC
+
+In the repository root, define this helper in each new terminal. The existing private temporary files are required. Do not recreate the project if they are missing.
+
+```sh
+d=/private/tmp/awim8final
+dc8() { docker compose --env-file "$d/env" -p awim8owner569 -f compose.awim.yaml -f "$d/local.yaml" "$@"; }
+dc8 ps
+curl --cacert "$d/tls/cert.pem" https://localhost:9543/health/ready/
+dc8 exec app python manage.py changepassword 09000000008
+```
+
+The last command privately sets the temporary view-only staff password. Use the same synthetic mobile identifier at login. Certificate is self-signed, valid seven days from generation. Verify the SHA256 fingerprint against the browser using openssl x509 -in "$d/tls/cert.pem" -noout -fingerprint -sha256. Never bypass a mismatch or install global trust. Use only localhost. Stop with dc8 stop and restart with dc8 start. Never use down -v. When finished disable this isolated account with
+
+```sh
+dc8 exec app python manage.py shell -c 'from apps.accounts.models import User;print(User.objects.filter(mobile="09000000008",is_staff=True).update(is_active=False))'
+```
+
+Use https://localhost:9543 as the base below. The automated checks refer to the disposable test command above, separate from the owner site. PASS only if the stated result is observed. Record FAIL for a mismatch and NOT VERIFIED for an unperformed check.
+
+|ID|Method and action|Expected result|
+|---|---|---|
+|01|Review config/settings/base.py and test_signed|Default disabled, disabled pull 404, external startup rejected. Owner app explicitly local.|
+|02|Open /admin/catalog-discovery/ and review test_hidden|Three excluded synthetic drafts, one with demo flag. Test isolates selling and preview exclusions.|
+|03|Inspect products 1 and 2 there, test_media and test_variable|Small image advice, distinct variant identities and invalid primary excluded.|
+|04|Same page and test_price_stock|Base 18,000 Toman, discounts and stock changes reflected, suspension removes offers.|
+|05|/admin/operations/ and test_reserved|Paid and pending synthetic fixtures, paid deduction and cancellation or expiry release tested separately.|
+|06|Review test_lifecycle|Draft and archived omitted, restored draft remains omitted.|
+|07|Inspect /admin/catalog-discovery/ on desktop and narrow screen|Readable RTL labels, checked time, identifiers and quantities.|
+|08|Open /admin/ signed out then sign in. Review test_diagnostics|Login required, view-only access, permission denial 403 and mutation 405.|
+|09|Review test_signed|Malformed, missing claims, wrong version, signature, audience and time failures rejected.|
+|10|Open / and select English then Persian. Review test_complete_traversal|Same URL, English LTR and Persian RTL. No gaps or duplicates.|
+|11|dc8 ps and execution record|Loopback 9180/9543 only, separate storage. Review timing and unresolved fingerprint and scan gates.|
+|12|Read phase-8.md|Acknowledge external gates remain open without activating anything.|
+
+No owner acceptance recorded.
+
+Update 2026-12-24. Image scans completed via Grype. Security disposition remains open, see [findings](phase-8a-findings.md). Historical aggregate preservation remains unverified.

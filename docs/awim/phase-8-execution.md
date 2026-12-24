@@ -97,3 +97,81 @@ done
 ## 8A.10
 
 Owner review command rehearsed successfully, 14 overlapping tests passed in 3.41s. Stopped the separate awim8c5a4 test container, preserving its storage. All three 7A services remained healthy. Documentation manifest docs/requirements.md docs/architecture.md docs/database-design.md docs/decisions.md docs/progress.md docs/deployment-runbook.md docs/awim/torob-integration.md docs/awim/phase-8.md docs/awim/phase-8a-acceptance.md docs/awim/phase-8-execution.md. Resolve the documentation checkpoint using git log -1 --format=%H -- docs/awim/phase-8a-acceptance.md. Compare git diff --name-status c5a4a040a35dc1290811f7445a743f73109a7953 HEAD. Next retry image scans, review remaining security findings, collect owner checklist results. No Phase 7B, 8B or 9 work authorized.
+
+## Targeted final review 2026-12-24 UTC
+
+Starting checkpoint 56971e0392cb9698757cbdc729bb5b3241dc2a2b. Only tests/test_torob.py and docs/awim/{phase-8,phase-8-execution,phase-8a-acceptance,torob-integration}.md changed. No runtime edits. Historical 682 retained. Fresh disposable PostgreSQL via the acceptance block above its owner session section using pytest -qs instead of -v. Initial 15 passed in 6.91s, final overlapping 15 passed in 6.09s with required claims, malformed token and version tests. No failures, skips or deselections. Complete cursor walks for 0/1/100/101/305 offers took 4.09/6.12/18.39/27.06/102.80ms once each with exact expected order. Previous five-sample timings remain preliminary. Checks passed
+
+```sh
+set -e
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked manage.py check
+uv run --locked manage.py makemigrations --check --dry-run
+uv run --locked manage.py migrate --check
+uv lock --check
+npm ci --dry-run --ignore-scripts --offline --no-audit --no-fund |tail -2
+for f in locale/fa/LC_MESSAGES/*.po; do msgfmt --check "$f" -o - | cmp - "${f%.po}.mo"; done
+git diff --check
+sed -n '/^($/,/^)$/p' docs/awim/phase-8a-acceptance.md | sed 's/pytest -v/pytest -qs/' | zsh -s
+```
+
+Project awim8owner569 uses compose.awim.yaml plus private local override, separate volumes and verified image IDs above (RepoDigests matched IDs). App local Torob, disabled payment and SMS. TLS health OK, fa RTL and en LTR on same route. Django client force_login redirected, actual password login succeeded with 200 discovery and operations. No production account. Two repeated read-only inspections agreed on all counts recorded above and audit hashes. The committed migration_fingerprint helper returned 39 groups SHA256 d3d95b845d51ad234592cdba89588c6a345882fd303cfec87025e9fc88f8bcc1 and 507 files SHA256 9624016b3bb118bc88121276a029aedecaa82b76a268278256a3f5d217e6464d. Neither reproduces the supplied historical aggregate. Historical equivalence NOT VERIFIED. Recover original projection generator and per-record manifests before closure. No data repair authorized.
+
+```sh
+shasum docs/awim/stage-d*.txt
+uv run --locked manage.py shell -c '
+from scripts.verification.fingerprint import migration_fingerprint
+from django.db import connection,transaction
+from apps.catalog.models import Product,Category
+import hashlib,json
+with transaction.atomic():
+ c=connection.cursor()
+ c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+ c.execute("select current_database(),system_identifier from pg_control_system()")
+ print(c.fetchone())
+ p=Product.objects.get(pk=303)
+ print(p.status,p.selling_enabled,p.development_preview,Product.objects.filter(pk=305).exists(),Category.objects.filter(active=True,parent=None).count())
+ c.execute("select status,selling_enabled,count(*) from catalog_product group by 1,2")
+ print(c.fetchall())
+ for t in "catalog_variant catalog_productimage orders_order orders_orderitem payments_paymentattempt orders_inventoryreservation orders_orderstatushistory".split():
+  c.execute("select count(*) from "+t)
+  print(t,c.fetchone())
+f=migration_fingerprint(exclude_fields={"alt_en"},exclude_models={"catalog.DepartmentPresentation","catalog.CommercialChange","orders.OperationalEvent"})
+
+print(f.get("media"),len(f["groups"]),hashlib.sha256(json.dumps(f["groups"],sort_keys=True).encode()).hexdigest())'
+```
+
+[Pillow advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) affects through 13.0.0, no patch listed. Potential process crash on specific signed integer ImageMath division or modulo. Production site-packages Python search only found PIL/ImageMath.py itself. Uploads use bounded JPEG/PNG/WebP verification, reject animation, transpose, convert and thumbnail. Catalog renditions, replacement and discovery do not use that arithmetic. No established reachable path. Residual indirect or future usage risk, monitor fixes and reassess on processing changes. No downgrade.
+
+Trivy 0.77.0 default mirror.gcr.io HTTP 403, --db-repository ghcr.io/aquasecurity/trivy-db:2 TLS handshake timeout. Grype 0.124.0 alternative attempted. No trusted timestamp, package counts or severity verdict until successful database update. Retry Trivy procedure above or use
+
+```sh
+set -eo pipefail
+docker run --rm -v awim8grypefinal:/.cache anchore/grype:latest db update
+docker run --rm --network none -v awim8grypefinal:/.cache anchore/grype:latest db status
+for img in postgres:17 nginx:stable awim-local:8a; do
+  docker image save "$img" | docker run --rm -i --network none -v awim8grypefinal:/.cache -e GRYPE_DB_AUTO_UPDATE=false anchore/grype:latest docker-archive:/dev/stdin
+done
+```
+
+### Superseding scan result
+
+Grype retry after cache path error and interrupted download succeeded. Valid schema v6.1.11 built 2026-12-24T06:22:58Z. Offline version checks failed as expected, all three scans exited successfully with parseable JSON. [Reviewed package inventory](phase-8a-findings.md) added to manifest. Order critical/high/medium/low/negligible/unknown and matches with suggested fixes
+
+- Application 2/66/78/13/54/0, 13 fixes
+- PostgreSQL 9/145/162/43/118/4, 77 fixes
+- Nginx 20/164/142/20/119/7, 21 fixes
+
+No critical match supplied a fixed version. Perl Module::Load findings require relevant Perl loading operations. No such application path established. Check libxml2 parser use in DB and proxy, TIFF handling in proxy modules and curl features in proxy tooling against enabled modules and distribution backports. Installed packages alone do not prove exposure. Individual vendor applicability and remediation of high findings remain incomplete. Block deployment pending triage and tested same-line image updates. No blanket upgrades. Actual successful commands in private temporary directory
+
+```sh
+set -eo pipefail
+d=/private/tmp/awim8final
+docker run --rm -v awim8grype3:/.cache anchore/grype:latest db update
+docker run --rm --network none -v awim8grype3:/.cache anchore/grype:latest db status
+for img in postgres:17 nginx:stable awim-local:8a; do
+docker image save "$img" > "$d/image.tar"
+docker run --rm --network none -v awim8grype3:/.cache -v "$d/image.tar:/input.tar:ro" -e GRYPE_DB_AUTO_UPDATE=false anchore/grype:latest docker-archive:/input.tar -o json > "$d/${img%:*}.json"
+done
+```

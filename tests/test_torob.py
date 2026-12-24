@@ -90,10 +90,12 @@ def test_media(item, local):
 def test_signed(item, settings):
     key = Ed25519PrivateKey.generate()
 
-    def pull(body, claims=None, signer=key):
+    def pull(body, claims=None, signer=key, omit=None, version="1", malformed=False):
         now = int(time.time())
+        payload = {"nbf": now - 5, "exp": now + 60, "aud": "catalog.test", **(claims or {})}
+        payload.pop(omit, None)
         token = jwt.encode(
-            {"nbf": now - 5, "exp": now + 60, "aud": "catalog.test", **(claims or {})},
+            payload,
             signer,
             algorithm="EdDSA",
             headers={"v": 1},
@@ -103,13 +105,17 @@ def test_signed(item, settings):
                 "/",
                 data=body,
                 content_type="application/json",
-                HTTP_X_TOROB_TOKEN=token,
-                HTTP_X_TOROB_TOKEN_VERSION="1",
+                HTTP_X_TOROB_TOKEN="malformed" if malformed else token,
+                HTTP_X_TOROB_TOKEN_VERSION=version,
             ),
             verification_key=key.public_key(),
         )
 
     assert pull(PAGE).status_code == 200
+    assert pull(PAGE, malformed=True).status_code == 401
+    assert pull(PAGE, version="2").status_code == 401
+    for claim in ("nbf", "exp", "aud"):
+        assert pull(PAGE, omit=claim).status_code == 401
     assert pull(PAGE, signer=Ed25519PrivateKey.generate()).status_code == 401
     for claims in [{"aud": "localhost"}, {"exp": 1}, {"nbf": int(time.time()) + 600}]:
         assert pull(PAGE, claims).status_code == 401
@@ -204,3 +210,27 @@ def test_diagnostics(item, client, settings):
     actor.is_superuser = False
     actor.save(update_fields=["is_superuser"])
     assert client.get(url).status_code == 403
+
+
+def test_complete_traversal(local):
+    category = Category.objects.create(name="دسته", slug="walk")
+    ids = []
+    for size in (0, 1, 100, 101, 305):
+        while len(ids) < size:
+            _, variant = make_product(category, f"walk-{len(ids)}")
+            ids.append(str(variant.pk))
+        params = {"sort": "product_id_desc"}
+        start = time.perf_counter()
+        actual = []
+        for _ in range(max(1, (size + 99) // 100)):
+            batch = generate(params)
+            actual.extend(row["page_unique"] for row in batch["products"])
+            params["cursor"] = batch["next_cursor"]
+            if not params["cursor"]:
+                break
+        assert not params["cursor"] and actual == ids[::-1]
+        print("Traversal", size, round((time.perf_counter() - start) * 1000, 2), "ms")
+        assert generate(PAGE)["total"] == size
+    for value in ("0:1", "1:0", None, "1:2:3", 42):
+        with pytest.raises(ValueError):
+            generate({"sort": "product_id_desc", "cursor": value})
