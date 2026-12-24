@@ -60,5 +60,9 @@ jobs:
       - run: docker build -f deploy/Dockerfile .
       - run: npm audit --audit-level=high
       - run: uv export --locked --no-dev --no-emit-project -o /tmp/awimshop-runtime.txt
-      - run: uvx pip-audit -r /tmp/awimshop-runtime.txt
+        # Temporary exception: Pillow 13.0.0, CVE-2026-137940.
+        # No fixed version currently available.
+        # No affected AWIMShop execution path identified.
+        # Reassess before production deployment.
+      - run: uvx pip-audit --ignore-vuln CVE-2026-137940 -r /tmp/awimshop-runtime.txt
       - run: uvx pip-audit -r deploy/requirements-gunicorn.txt
