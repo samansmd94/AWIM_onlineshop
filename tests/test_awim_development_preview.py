@@ -1,3 +1,4 @@
+import json
 from io import StringIO
 
 import pytest
@@ -17,14 +18,10 @@ from apps.wishlist.models import WishlistItem
 def test_actual_development_assortment_replacement(settings, tmp_path, client, django_user_model):
     settings.MEDIA_ROOT = tmp_path / "media"
     manifest = settings.BASE_DIR / "docs/awim/stage-d10-development-catalog.json"
-    previous_audit = settings.BASE_DIR / "docs/awim/stage-d9-cleanup-audit.txt"
-    disposable = set()
-    retained = set()
-    for line in previous_audit.read_text().splitlines():
-        if line.startswith("Delete "):
-            disposable.add(line.removeprefix("Delete "))
-        elif line.startswith("Archive/retain "):
-            retained.add(line.removeprefix("Archive/retain ").split(":", 1)[0])
+    fixture = settings.BASE_DIR / "tests/fixtures/awim_development_cleanup.json"
+    cleanup = json.loads(fixture.read_text(encoding="utf-8"))
+    disposable = set(cleanup["disposable"])
+    retained = set(cleanup["retained"])
     rings = Category.objects.create(slug="rings", name="انگشتر")
     Category.objects.create(slug="earrings", name="گوشواره")
     bangle_category = Category.objects.create(slug="Bangle", name="النگو", parent=rings)
