@@ -159,3 +159,59 @@ Final release targets built with the commands in the runbook. Scanned local arch
 These match the previous remediated counts with no further scanner-reported critical/high fixes. Keep prior package family review, Pillow monitoring and direct-media restrictions. Check enabled modules, transitive runtime use and current vendor advisories before promotion. Source publication does not waive 31 critical and 330 high package matches or hosted security review. No provider, hosting or domain activation.
 
 Fresh Compose project awimshop63356 with the three reviewed images passed migrations, all three health checks, HTTPS readiness and simulated paid/pending fixtures. Stopped the isolated stack. After the six owner checks, review any corrections, record acceptance in a separate closure commit, repeat redacted history scan and remote checks, then git push -u origin feature/v2-motion-marketplace and verify the full remote hash. No earlier push.
+
+## Final owner acceptance — 2026-12-24
+
+The owner completed all six focused release acceptance checks.
+
+| Acceptance requirement | Result |
+|---|---|
+| AWIMShop development startup | PASS |
+| Demonstration purchase | PASS |
+| Unknown payment recovery | PASS |
+| Administrative verification | PASS |
+| Torob readiness and isolation | PASS |
+| Preservation and security review | PASS |
+
+Final owner acceptance: 6/6 PASS.
+
+Implementation checkpoint:
+6c0caa78b113b74c64b9ada771e3ac2f85c36218
+
+### Final verification summary
+
+- 590 successful PostgreSQL cases, including one corrected test rerun.
+- 91 successful Chrome browser cases.
+- 5 successful JavaScript cases.
+- 686 distinct successful regression cases.
+- No remaining known regression failures.
+- Payment initiation uncertainty and concurrent verification protections accepted.
+- AWIMShop database and infrastructure migration accepted.
+- Pre-acceptance preservation reference matched 39 business groups and 507 media files.
+- Development product edits were observed during subsequent owner testing; historical fingerprint equivalence is not asserted for those later changes.
+- Unnecessary rehearsal containers removed without volume deletion.
+- Normal development requires one PostgreSQL container.
+- Independent demonstration environment retained.
+- Original database rollback volume retained.
+
+### Source release scope
+
+The owner accepts the pre-deployment source release and authorizes
+publication to the existing GitHub development branch.
+
+This acceptance does not constitute hosted production security clearance.
+
+Remaining deployment requirements:
+
+- Review outstanding container vulnerability applicability.
+- Resolve 31 critical and 330 high scanner package matches as appropriate.
+- Verify official Zarinpal sandbox and live provider requirements.
+- Activate Kavenegar, Zarinpal and Torob through authorized accounts.
+- Configure hosting, domains, HTTPS, backups and monitoring.
+- Prepare the commercial catalog before public launch.
+
+No live commercial operations or public deployment were performed.
+
+The release is owner accepted. GitHub publication remains subject to
+final outgoing-history checks and successful remote verification.
+
