@@ -216,7 +216,8 @@ def test_lost_response_after_processing(page, site, correct, orm):
         assert orm(state) == (1, True, 1, 1, [1])
 
 
-def test_cart_htmx_failure_recovery(page, site, orm):
+@pytest.mark.parametrize("delay_store", [False, True])
+def test_cart_htmx_failure_recovery(page, site, orm, delay_store):
     from apps.catalog.models import Category
     from tests.test_storefront import make_product
 
@@ -227,10 +228,22 @@ def test_cart_htmx_failure_recovery(page, site, orm):
 
     slug = orm(seed)
     page.goto(site + f"/product/{slug}/")
+    held = []
+    if delay_store:
+        page.route("**/storefront/store.js*", lambda route: held.append(route))
     page.locator("[data-detail-purchase] button").click()
     expect(page.locator("#desktop-cart-count")).to_have_text("۱")
+    form = page.locator("[data-auto-quantity]")
+    if delay_store:
+        expect(form.locator("[data-shopping-step='1']")).to_be_disabled()
+        expect(form.locator("[data-enhancement-fallback]")).to_be_visible()
+        expect(form.locator("input[name=quantity]")).to_be_editable()
+        assert len(held) == 1
+        held[0].continue_()
+    expect(form).to_have_attribute("data-cart-ready", "true")
     page.locator("[data-shopping-step='1']").click()
     expect(page.locator("#desktop-cart-count")).to_have_text("۲")
+    expect(form.locator("[data-shopping-step='1']")).to_be_enabled()
     calls = []
 
     def fail(route):
@@ -587,6 +600,7 @@ def test_pending_quantity_blocks_clear_cart(page, site, orm):
     page.goto(site + f"/product/{orm(seed)}/")
     page.locator("[data-detail-purchase] button").click()
     expect(page.locator("#desktop-cart-count")).to_have_text("۱")
+    expect(page.locator("[data-auto-quantity]")).to_have_attribute("data-cart-ready", "true")
     pending, updates, clears = [], [], []
     update_url = site + reverse("cart:action", args=["update"])
     clear_url = site + reverse("cart:action", args=["clear"])
@@ -1677,7 +1691,9 @@ def test_phase6_responsive_matrix(page, site, orm):
     page.locator("#main a[href*='/orders/']").filter(has_text="AWIM-ORD-").click()
     expect(page).to_have_url(detail)
     _measure_checkout(page, "detail")
-    page.locator("[data-confirm-open='cancel-order']").click()
+    cancel = page.locator("[data-confirm-open='cancel-order']")
+    expect(cancel).to_have_attribute("data-feedback-ready", "true")
+    cancel.click()
     expect(page.locator("#cancel-order")).to_be_visible()
     _measure_checkout(page, "dialog")
 

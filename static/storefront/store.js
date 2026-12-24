@@ -399,6 +399,7 @@ const faDigits = value => document.documentElement?.lang === "en" ? String(value
 function enhanceCart() {
     document.querySelectorAll("[data-auto-quantity]").forEach(form => {
         form.querySelectorAll("[data-enhancement-fallback]").forEach(el => el.hidden = true);
+        form.querySelectorAll("[data-shopping-step]").forEach(button => button.disabled = false);
         form.dataset.cartReady = "true";
     });
 }
@@ -439,6 +440,7 @@ async function drainQuantities() {
             const focusId = focusedForm?.elements.variant.value;
             const focusStep = active?.dataset.shoppingStep;
             document.querySelector("#main").replaceWith(main);
+            enhanceCart();
             for (const key of ["desktop-cart-count","mobile-cart-count","desktop-favorite-count","mobile-favorite-count"]) {
                 const replacement = next.getElementById(key);
                 if (replacement) document.getElementById(key)?.replaceWith(replacement);
@@ -452,7 +454,6 @@ async function drainQuantities() {
                 }
             }
             window.htmx?.process(main);
-            enhanceCart();
             document.dispatchEvent(new CustomEvent("htmx:afterSwap"));
         }
     } catch {

@@ -23,11 +23,11 @@ jobs:
       POSTGRES_HOST: 127.0.0.1
       DJANGO_SECRET_KEY: ci-only-not-a-deployment-secret
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v6
-      - uses: actions/setup-node@v4
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - run: uv sync --locked

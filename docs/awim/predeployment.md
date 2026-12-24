@@ -214,3 +214,18 @@ No live commercial operations or public deployment were performed.
 
 The release is owner accepted. GitHub publication remains subject to
 final outgoing-history checks and successful remote verification.
+
+## Release candidate 2 verification
+
+The cart renders its native quantity field and Update submit button before
+enhancement. Step buttons start disabled because their actions depend on
+the delegated handler. Initial load and cart replacement enable them when
+ready, before restoring focus. The browser suite exercises normal loading,
+a held storefront script, a failed removal and a successful retry.
+
+Verify runs on pushes including tags. It uses Node 24 actions, GNU gettext,
+the tracked cleanup fixture and Playwright Chromium. Require a successful
+run for the exact release commit and check the tag run before publication.
+The temporary Pillow exception remains scoped to the advisory in
+[the deployment checklist](deployment-checklist.md). Hosted security
+clearance and external provider activation remain separate gates.
