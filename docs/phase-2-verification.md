@@ -18,7 +18,7 @@ The managed session collected 56 tests. All 31 database-independent cases passed
 
 A database-free HTTP smoke check using in-memory sessions rendered both login pages, confirmed distinct cookie names and paths, rejected crossed CSRF tokens, and served the generated stylesheet and Arabic font with HTTP 200. This check does not exercise PostgreSQL authentication or a live browser.
 
-Use the [README local commands and browser checklist](../README.md#phase-21-local-verification) before acceptance. The Phase 2.2 acceptance record below supersedes the earlier outstanding local migration and manual verification checks. The project still requires a verified production geography dataset and production SMS service.
+Use the [README local commands and browser checklist](https://github.com/samansmd94/AWIM_onlineshop/blob/8b537ef20315ca2c9c8b7144b7206427f112ac6e/README.md#phase-21-local-verification) before acceptance. The Phase 2.2 acceptance record below supersedes the earlier outstanding local migration and manual verification checks. The project still requires a verified production geography dataset and production SMS service.
 
 ## Phase 2.2 verified results
 
@@ -46,7 +46,7 @@ Docker socket access was denied. Playwright was unavailable and manual acceptanc
 
 The prior live superuser OTP restriction remains unexplained. The generic
 message covered several independent limits and there is no snapshot from the
-failed request. Use the [local diagnostic and browser checklist](../README.md#phase-22-local-acceptance)
+failed request. Use the [local diagnostic and browser checklist](https://github.com/samansmd94/AWIM_onlineshop/blob/8b537ef20315ca2c9c8b7144b7206427f112ac6e/README.md#phase-22-local-acceptance)
 if it recurs.
 
 ## Final Phase 2 acceptance

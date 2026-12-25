@@ -28,7 +28,7 @@ export DJANGO_SETTINGS_MODULE=scripts.demo.settings
 for i in {1..30}; do docker exec "$id" pg_isready -U postgres -h 127.0.0.1 >/dev/null && break; sleep 1; done
 manage_demo() { uv run --locked manage.py "$@"; }
 case "$1" in
-init) manage_demo migrate --noinput; manage_demo shell < scripts/demo/seed.py ;;
+init) manage_demo migrate --noinput; manage_demo shell -c "from scripts.demo.seed import seed; seed()" ;;
 admin) manage_demo createsuperuser ;;
 start) manage_demo runserver 127.0.0.1:8765 --noreload ;;
 migrate) manage_demo migrate --noinput ;;

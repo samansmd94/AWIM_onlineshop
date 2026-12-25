@@ -6,7 +6,13 @@ from pathlib import Path
 from config.settings.base import *  # noqa: F403
 from config.settings.base import postgres_config, required_env
 
-if os.environ.get("POSTGRES_DB") != "awim_demo" or os.environ.get("POSTGRES_HOST") != "127.0.0.1":
+if os.environ.get("POSTGRES_HOST") == "showcase-db":
+    for name in ("DJANGO_SECRET_KEY", "OTP_DIGEST_SECRET", "POSTGRES_PASSWORD"):
+        filename = "database" if name == "POSTGRES_PASSWORD" else name
+        os.environ[name] = (Path("/keys") / filename).read_text().strip()
+elif os.environ.get("POSTGRES_HOST") != "127.0.0.1":
+    raise RuntimeError("Dedicated demo storage required")
+if os.environ.get("POSTGRES_DB") != "awim_demo":
     raise RuntimeError("Dedicated demo storage required")
 SECRET_KEY = required_env("DJANGO_SECRET_KEY")
 OTP_DIGEST_SECRET = required_env("OTP_DIGEST_SECRET")

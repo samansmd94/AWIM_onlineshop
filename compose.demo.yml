@@ -1,0 +1,53 @@
+name: awimshop-showcase
+services:
+  showcase-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: awim_demo
+      POSTGRES_PASSWORD_FILE: /keys/database
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -s /keys/database ]; then
+          umask 077
+          od -An -N32 -tx1 /dev/urandom | tr -d ' \n' > /keys/database
+          chown 10001:10001 /keys
+          chown 10001:postgres /keys/database
+          chmod 640 /keys/database
+        fi
+        exec docker-entrypoint.sh postgres
+    volumes:
+      - database:/var/lib/postgresql/data
+      - keys:/keys
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "awim_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    depends_on:
+      showcase-db:
+        condition: service_healthy
+    environment:
+      DJANGO_SETTINGS_MODULE: scripts.demo.settings
+      AWIM_DEMO_ROOT: /app
+      POSTGRES_HOST: showcase-db
+      POSTGRES_DB: awim_demo
+      POSTGRES_USER: postgres
+    command: ["python", "-m", "scripts.demo.launch"]
+    volumes:
+      - ./scripts/demo:/app/scripts/demo:ro
+      - keys:/keys
+      - media:/app/media
+    ports:
+      - "127.0.0.1:8766:8766"
+    logging:
+      driver: none
+volumes:
+  database:
+  keys:
+  media:

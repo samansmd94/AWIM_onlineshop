@@ -1,9 +1,6 @@
-from io import BytesIO
-
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import connection, transaction
-from PIL import Image, ImageDraw
 
 from apps.catalog.models import (
     Attribute,
@@ -41,17 +38,28 @@ def seed():
     material = Attribute.objects.create(name="بسته‌بندی", name_en="Packaging")
     box = AttributeValue.objects.create(attribute=material, name="جعبه", name_en="Box")
     names = {
-        "electronics": ("هدفون", "Headphones"),
-        "fashion": ("پیراهن", "Shirt"),
-        "beauty": ("آینه", "Mirror"),
-        "sports": ("قمقمه", "Bottle"),
-        "bags": ("کیف", "Bag"),
-        "gifts": ("ماگ", "Mug"),
-        "home": ("گلدان", "Vase"),
+        "electronics": ("earbuds", "هدفون", "Earbuds"),
+        "fashion": ("shirt", "پیراهن", "Shirt"),
+        "beauty": ("cleanser", "پاک‌کننده", "Cleanser"),
+        "sports": ("bottle", "قمقمه", "Bottle"),
+        "bags": ("trail-pack", "کوله‌پشتی", "Backpack"),
+        "gifts": ("mug", "ماگ", "Mug"),
+        "home": ("espresso", "اسپرسوساز", "Espresso machine"),
+        "jewelry": ("bracelet", "دستبند", "Bracelet"),
+    }
+    simple = {
+        "electronics": ("phone", "گوشی", "Phone"),
+        "fashion": ("jeans", "شلوار جین", "Jeans"),
+        "beauty": ("sunscreen", "ضد آفتاب", "Sunscreen"),
+        "sports": ("exercise-mat", "زیرانداز ورزشی", "Exercise mat"),
+        "bags": ("luggage", "چمدان", "Suitcase"),
+        "gifts": ("candle", "شمع", "Candle"),
+        "home": ("cookware", "سرویس پخت و پز", "Cookware"),
+        "jewelry": ("earrings", "گوشواره", "Earrings"),
     }
     for i, c in enumerate(Category.objects.filter(parent=None, active=True).order_by("pk")):
-        fa, en = names.get(c.slug.removeprefix("awim-"), ("دستبند", "Bracelet"))
         for j in range(2):
+            asset, fa, en = (simple if j else names)[c.slug.removeprefix("awim-")]
             tag = f"{i + 1}0{j}"
             p = Product.objects.create(
                 primary_category=c,
@@ -70,26 +78,16 @@ def seed():
                     Variant(product=p, price=250000 + 10000 * k, stock=0 if j and i == 1 else 12),
                     values,
                 )
-            image = Image.new("RGB", (900, 900), "#f5ecd9")
-            draw = ImageDraw.Draw(image)
-            draw.rounded_rectangle(
-                (120, 120, 780, 780),
-                radius=140,
-                fill=("#245878", "#167467", "#884431", "#534587")[i % 4],
+            photo = (
+                settings.BASE_DIR / "static" / "awim" / "storefront" / "curated" / f"{asset}.webp"
             )
-            draw.text((450, 450), f"{en} {tag}", anchor="mm", font_size=60)
-            out = BytesIO()
-            image.save(out, "WEBP")
             ProductImage.objects.create(
                 product=p,
                 cover=True,
                 alt=p.title,
-                file=ContentFile(out.getvalue(), name=tag + ".webp"),
+                file=ContentFile(photo.read_bytes(), name=tag + ".webp"),
             )
             set_status(p.pk, "published")
             if i == 0 and j:
                 Discount.objects.create(product=p, kind="fixed", value=25000)
     print(Product.objects.count(), "synthetic products")
-
-
-seed()

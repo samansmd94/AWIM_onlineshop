@@ -1,5 +1,21 @@
 # AWIM private demonstration
 
+## Quick demo with Docker Compose
+
+From the repository root, run `docker compose -f compose.demo.yml up --build` in a private terminal. Wait for [readiness](http://127.0.0.1:8766/health/ready/) to return `{"status": "ok"}`. Open [the storefront](http://127.0.0.1:8766/) using 127.0.0.1. Follow the [sample purchase](../../README.md#try-the-demo). Use only synthetic data.
+
+Compose builds the existing deployment image with its compiled assets and mounts the demo scripts read-only. The launcher migrates a dedicated PostgreSQL database and seeds 16 synthetic products with bundled catalog images on first use. Database, generated keys and media persist in separate project volumes. Never share these volumes with other environments. No database port is published. Only the local web port is mapped. This is a private debug server for a trusted workstation.
+
+- Create an optional administrator with `docker compose -f compose.demo.yml exec web python manage.py createsuperuser`. Use a separate synthetic mobile number and a private password. There is no preset administrator.
+- Open [operations](http://127.0.0.1:8766/admin/operations/) or [catalog readiness](http://127.0.0.1:8766/admin/catalog-discovery/). Only local diagnostics are enabled.
+- Stop with Ctrl+C or `docker compose -f compose.demo.yml stop`. Restart with the original command. Do not remove the volumes.
+- If startup fails, check `docker info` and `docker compose -f compose.demo.yml ps -a`. Free port 8766 before retrying. Keep the default project name and avoid overrides in your shell or a local .env file.
+- If the code is missing, use the attached foreground command without `-d`. Web log storage is disabled. Request a fresh code after the resend interval. Keep the console private and never record or share codes.
+
+## Alternative host launcher
+
+The following instructions apply to the original slot-based launcher on port 8765 only. It uses separate resources from the quick demo.
+
 Use a trusted single-user workstation with Docker, uv, npm, OpenSSL and Bash. From the repository root build assets with `npm ci && npm run build` on first install. Keep localhost private. This DEBUG server and its private terminal are unsuitable for any shared or hosted deployment. Do not pipe terminal output into a log or record codes. Use synthetic data only.
 
 ## Start
